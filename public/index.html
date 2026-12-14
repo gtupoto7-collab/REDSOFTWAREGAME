@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>REDSOFTWAREGAME // 4D WOW BATTLEGROUND 10 HEROES + BOTS + TOWERS</title>
+  <title>REDSOFTWAREGAME // 4D CONTINENTS & BATTLEGROUND</title>
   <style>
     :root {
       --bg: #04050a;
@@ -46,13 +46,26 @@
     }
     h1 {
       margin: 0;
-      font-size: 1.55rem;
+      font-size: 1.5rem;
       letter-spacing: 1.1px;
       text-transform: uppercase;
     }
     h1 span { color: var(--red); }
     h1 em { font-style: normal; color: var(--gold); font-size: 0.78rem; margin-left: 8px; }
     .sub { color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+
+    .world-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(12, 16, 30, 0.95);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      margin-bottom: 10px;
+    }
 
     .wow-bar {
       display: grid;
@@ -190,21 +203,27 @@
   <div class="wrap">
     <div class="topbar">
       <div>
-        <h1>RED<span>SOFTWARE</span>GAME<em>// 4D WOW BATTLEGROUND</em></h1>
+        <h1>RED<span>SOFTWARE</span>GAME<em>// CONTINENTS & 4D BG</em></h1>
         <div class="sub">
-          10 героя (Танкове меле с/без магии, Маг/Уок/Поп/Хънтър, Друид/Шаман + DPS хилъри) · 10 робота (6 ходещи, 2 верижни, 2 дрона) · 10 дефендъра & 2 бази/кули
+          Континенти: MEGONIA · PERNIKONIA · SOFONIA · Територии за фракции и Battleground · 10 героя · 10 робота · 10 дефендъра
         </div>
       </div>
       <div class="group">
         <input type="text" id="nickInput" value="ADMIRALERROR" style="width:145px;" placeholder="Ник" />
-        <button class="btn-sec" id="teamBtn" type="button" onclick="switchTeam()">Отбор: RED</button>
+        <button class="btn-sec" id="teamBtn" type="button" onclick="switchTeam()">Отбор: RED (Horde)</button>
         <button class="btn-sec" id="soundBtn" type="button" onclick="toggleSound()">🔊 Звук: ВКЛ</button>
       </div>
     </div>
 
+    <!-- Континенти и Територии -->
+    <div class="world-bar">
+      <div class="group" id="continentStrip"></div>
+      <div class="group" id="zoneStrip"></div>
+    </div>
+
     <div class="wow-bar">
       <div class="wow-box">
-        <div id="wowHpText">⚔️ HP: 100 / 100</div>
+        <div id="wowHpText">⚔️ HP: 165 / 165</div>
         <div class="bar-track"><div class="bar-fill hp-fill" id="wowHpBar" style="width:100%"></div></div>
       </div>
       <div class="wow-box">
@@ -217,11 +236,10 @@
       </div>
       <div class="wow-box" style="justify-content:center;">
         <div id="wowGoldText" style="color:var(--gold);">🪙 GOLD: 0g | BG: RED 0 - 0 BLUE</div>
-        <div class="sub" id="wowClassText" style="color:var(--cyan);">Герой: BLOOD DK TANK</div>
+        <div class="sub" id="wowClassText" style="color:var(--cyan);">Континент: MEGONIA · Територия: Мегонски аванпост</div>
       </div>
     </div>
 
-    <!-- 10 вида героя -->
     <div class="hero-strip" id="heroStrip"></div>
 
     <div class="controls-row">
@@ -255,11 +273,11 @@
         <div id="scoresBox">Зареждане...</div>
       </div>
       <div class="panel">
-        <h3>🛡️ Battleground & Роботи Инфо</h3>
+        <h3>🌍 Континенти & Територии</h3>
         <div class="sub">
-          • <strong>10 героя:</strong> 4 танка (меле с/без магии), 4 RDPS/магии (Маг, Уок, Поп, Хънтър), 2 хилъра (Друид, Шаман) + DPS хилене от Уок/Поп.<br/>
-          • <strong>10 робота:</strong> 6 ходещи (`WALKER`), 2 верижни (`TRACK` като кучета), 2 дрона (`DRONE` с магии).<br/>
-          • <strong>10 дефендъра & 2 бази:</strong> пазят кулите на RED и BLUE — влез в чуждата кула, за да я превземеш!
+          • <strong>MEGONIA:</strong> континент с територии за Алианс, Орда и бойни поля.<br/>
+          • <strong>PERNIKONIA:</strong> планински и индустриални територии с висок риск.<br/>
+          • <strong>SOFONIA:</strong> континент с Battleground територии и кули.
         </div>
       </div>
     </div>
@@ -272,26 +290,58 @@
     const hudRight = document.getElementById('hudRight');
     const scoresBox = document.getElementById('scoresBox');
 
-    // 10 уникални героя
+    const CONTINENTS = {
+      MEGONIA: {
+        name: 'MEGONIA',
+        skyTop: '#160d1f',
+        floorBot: '#291724',
+        wallRGB: [215, 72, 118],
+        zones: [
+          { id: 'MEG_ALLIANCE', label: '🛡️ Алианс крепост' },
+          { id: 'MEG_HORDE', label: '🔥 Орда цитадела' },
+          { id: 'MEG_BG', label: '⚔️ Battleground поле' }
+        ]
+      },
+      PERNIKONIA: {
+        name: 'PERNIKONIA',
+        skyTop: '#0d131c',
+        floorBot: '#1d242b',
+        wallRGB: [155, 168, 184],
+        zones: [
+          { id: 'PER_IRON', label: '⛏️ Железни склонове' },
+          { id: 'PER_FOUNDRY', label: '🏭 Леярна долина' },
+          { id: 'PER_BG', label: '🚩 Бойна застава' }
+        ]
+      },
+      SOFONIA: {
+        name: 'SOFONIA',
+        skyTop: '#061320',
+        floorBot: '#0b2538',
+        wallRGB: [0, 195, 240],
+        zones: [
+          { id: 'SOF_CITADEL', label: '🏛️ Софонски бастион' },
+          { id: 'SOF_RIFT', label: '🌀 4D Разлом' },
+          { id: 'SOF_BG', label: '⚔️ Battleground арена' }
+        ]
+      }
+    };
+
     const HEROES = [
-      { key: 'BLOOD_DK', name: 'BLOOD DK TANK', role: 'Танк (Меле + Магия)', hp: 165, dmgMult: 1.15, canHeal: false, color: '#ff1844' },
-      { key: 'IRON_WAR', name: 'IRON WARRIOR TANK', role: 'Танк (Чисто меле, без магии)', hp: 180, dmgMult: 1.25, canHeal: false, color: '#f97316' },
-      { key: 'VOID_PALA', name: 'VOID PALADIN TANK', role: 'Танк (Меле + Магия)', hp: 160, dmgMult: 1.1, canHeal: true, color: '#ec4899' },
-      { key: 'STONE_GUARD', name: 'STONE GUARDIAN TANK', role: 'Танк (Чисто меле, без магии)', hp: 190, dmgMult: 1.2, canHeal: false, color: '#a8a29e' },
-      { key: 'FROST_MAGE', name: 'FROST MAGE', role: 'RDPS Маг (Ледена магия)', hp: 95, dmgMult: 1.35, canHeal: false, color: '#38bdf8' },
-      { key: 'SHADOW_WLOCK', name: 'SHADOW WARLOCK', role: 'RDPS Уок (Магия + DPS Хил)', hp: 105, dmgMult: 1.3, canHeal: true, color: '#a855f7' },
-      { key: 'HOLY_PRIEST', name: 'HOLY/SHADOW PRIEST', role: 'RDPS Поп (Магия + DPS Хил)', hp: 100, dmgMult: 1.2, canHeal: true, color: '#f8fafc' },
-      { key: 'STORM_HUNTER', name: 'STORM HUNTER', role: 'RDPS Хънтър (Далекобоен)', hp: 110, dmgMult: 1.3, canHeal: false, color: '#84cc16' },
-      { key: 'DRUID_HEALER', name: 'NATURE DRUID HEALER', role: 'Хилър (Друид)', hp: 115, dmgMult: 1.0, canHeal: true, color: '#22c55e' },
-      { key: 'SHAMAN_HEALER', name: 'TOTEM SHAMAN HEALER', role: 'Хилър (Шаман)', hp: 115, dmgMult: 1.05, canHeal: true, color: '#06b6d4' }
+      { key: 'BLOOD_DK', name: 'BLOOD DK TANK', role: 'Танк (Меле + Магия)', hp: 165, dmgMult: 1.15, canHeal: false },
+      { key: 'IRON_WAR', name: 'IRON WARRIOR TANK', role: 'Танк (Чисто меле)', hp: 180, dmgMult: 1.25, canHeal: false },
+      { key: 'VOID_PALA', name: 'VOID PALADIN TANK', role: 'Танк (Меле + Магия)', hp: 160, dmgMult: 1.1, canHeal: true },
+      { key: 'STONE_GUARD', name: 'STONE GUARDIAN TANK', role: 'Танк (Чисто меле)', hp: 190, dmgMult: 1.2, canHeal: false },
+      { key: 'FROST_MAGE', name: 'FROST MAGE', role: 'RDPS Маг', hp: 95, dmgMult: 1.35, canHeal: false },
+      { key: 'SHADOW_WLOCK', name: 'SHADOW WARLOCK', role: 'RDPS Уок + Хил', hp: 105, dmgMult: 1.3, canHeal: true },
+      { key: 'HOLY_PRIEST', name: 'HOLY/SHADOW PRIEST', role: 'RDPS Поп + Хил', hp: 100, dmgMult: 1.2, canHeal: true },
+      { key: 'STORM_HUNTER', name: 'STORM HUNTER', role: 'RDPS Хънтър', hp: 110, dmgMult: 1.3, canHeal: false },
+      { key: 'DRUID_HEALER', name: 'NATURE DRUID HEALER', role: 'Хилър Друид', hp: 115, dmgMult: 1.0, canHeal: true },
+      { key: 'SHAMAN_HEALER', name: 'TOTEM SHAMAN HEALER', role: 'Хилър Шаман', hp: 115, dmgMult: 1.05, canHeal: true }
     ];
 
     const MAPS = {
       DUST_BASTION: {
         name: 'DUST BASTION',
-        skyTop: '#16101c',
-        floorBot: '#291c18',
-        wallRGB: [185, 130, 88],
         grid: [
           [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
           [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],
@@ -308,9 +358,6 @@
       },
       REACTOR_MAZE: {
         name: 'REACTOR MAZE',
-        skyTop: '#05101b',
-        floorBot: '#09222c',
-        wallRGB: [0, 198, 232],
         grid: [
           [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
           [1,0,1,0,0,0,1,0,0,1,0,0,0,1,0,1],
@@ -327,9 +374,6 @@
       },
       FIGHTER_RING: {
         name: 'FIGHTER RING',
-        skyTop: '#160714',
-        floorBot: '#240c1e',
-        wallRGB: [235, 42, 95],
         grid: [
           [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
           [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
@@ -352,6 +396,8 @@
       awp: { name: 'AWP Снайпер', mag: 5, dmg: 120, cd: 34, barrelColor: '#00f0ff' }
     };
 
+    let continentKey = 'MEGONIA';
+    let zoneId = 'MEG_ALLIANCE';
     let heroIdx = 0;
     let mapKey = 'DUST_BASTION';
     let myTeam = 'RED';
@@ -374,19 +420,56 @@
     let bgRedScore = 0;
     let bgBlueScore = 0;
 
-    // 2 бази с кули в Battleground стил
     let towers = [
-      { id: 'RED_TOWER', name: 'RED BASE TOWER', x: 2.5, y: 5.0, owner: 'RED', color: '#ff1844' },
-      { id: 'BLUE_TOWER', name: 'BLUE BASE TOWER', x: 13.5, y: 5.0, owner: 'BLUE', color: '#00a8ff' }
+      { id: 'RED_TOWER', x: 2.5, y: 5.0, owner: 'RED' },
+      { id: 'BLUE_TOWER', x: 13.5, y: 5.0, owner: 'BLUE' }
     ];
 
     let cam = { x: 1.5, y: 1.5, angle: 0, hp: 165, maxHp: 165, alive: true, respawn: 0 };
     let kills = 0;
     let deaths = 0;
-    let units = []; // Съдържа 10 робота + 10 дефендъра + GETFIGHTER & бойци
+    let units = [];
     let lootShards = [];
     const keys = {};
     let mouseDown = false;
+
+    function buildContinentUI() {
+      const cStrip = document.getElementById('continentStrip');
+      cStrip.innerHTML = Object.keys(CONTINENTS).map(k =>
+        `<button class="btn-sec ${k === continentKey ? 'active' : ''}" id="cont-${k}" type="button" onclick="selectContinent('${k}')">🌍 ${CONTINENTS[k].name}</button>`
+      ).join('');
+      renderZoneUI();
+    }
+
+    function renderZoneUI() {
+      const zStrip = document.getElementById('zoneStrip');
+      const zones = CONTINENTS[continentKey].zones;
+      if (!zones.some(z => z.id === zoneId)) zoneId = zones[0].id;
+      zStrip.innerHTML = zones.map(z =>
+        `<button class="btn-sec ${z.id === zoneId ? 'active' : ''}" id="zone-${z.id}" type="button" onclick="selectZone('${z.id}')">${z.label}</button>`
+      ).join('');
+    }
+
+    function selectContinent(k) {
+      if (!CONTINENTS[k]) return;
+      continentKey = k;
+      zoneId = CONTINENTS[k].zones[0].id;
+      Object.keys(CONTINENTS).forEach(c => document.getElementById('cont-' + c)?.classList.toggle('active', c === k));
+      renderZoneUI();
+      spawnBattlegroundUnits();
+      respawnPlayer();
+      beep(740, 0.06);
+      updateHud();
+    }
+
+    function selectZone(id) {
+      zoneId = id;
+      CONTINENTS[continentKey].zones.forEach(z => document.getElementById('zone-' + z.id)?.classList.toggle('active', z.id === id));
+      spawnBattlegroundUnits();
+      respawnPlayer();
+      beep(680, 0.05);
+      updateHud();
+    }
 
     function buildHeroButtons() {
       const strip = document.getElementById('heroStrip');
@@ -402,7 +485,6 @@
       cam.maxHp = h.hp + (wowLevel - 1) * 15;
       cam.hp = cam.maxHp;
       HEROES.forEach((_, i) => document.getElementById('hero-' + i)?.classList.toggle('active', i === idx));
-      document.getElementById('wowClassText').textContent = `Герой: ${h.name} (${h.role})`;
       beep(740, 0.06);
       updateHud();
     }
@@ -415,13 +497,9 @@
         cam.hp = Math.min(cam.maxHp, cam.hp + 45);
         beep(960, 0.1, 'sine', 0.05);
       } else {
-        // Удар/магия напред към врагове в полезрението
-        const dx = Math.cos(cam.angle);
-        const dy = Math.sin(cam.angle);
         for (const u of units) {
           if (!u.alive || u.team === myTeam) continue;
-          const dist = Math.hypot(u.x - cam.x, u.y - cam.y);
-          if (dist < 6.5) {
+          if (Math.hypot(u.x - cam.x, u.y - cam.y) < 6.5) {
             u.hp -= 55 * h.dmgMult;
             if (u.hp <= 0) { u.alive = false; u.respawn = 160; kills++; grantXpAndGold(40, 20); }
           }
@@ -484,7 +562,7 @@
 
     function switchTeam() {
       myTeam = myTeam === 'RED' ? 'BLUE' : 'RED';
-      document.getElementById('teamBtn').textContent = myTeam === 'RED' ? 'Отбор: RED' : 'Отбор: BLUE';
+      document.getElementById('teamBtn').textContent = myTeam === 'RED' ? 'Отбор: RED (Horde)' : 'Отбор: BLUE (Alliance)';
       spawnBattlegroundUnits();
       respawnPlayer();
       updateHud();
@@ -548,32 +626,23 @@
       mag = WEAPONS[weaponKey].mag;
     }
 
-    // Създава точно:
-    // - 6 ходещи робота (WALKER)
-    // - 2 верижни робота (TRACK като кучета)
-    // - 2 дрона с магии (DRONE)
-    // - 10 дефендъра (DEFENDER около 2-те бази/кули)
     function spawnBattlegroundUnits() {
       const list = [];
-      // 6 ходещи робота
       for (let i = 0; i < 6; i++) {
         const team = i < 3 ? 'RED' : 'BLUE';
         const spot = randomFreeSpot(team === 'RED');
         list.push({ id: `WALKER_${i}`, kind: 'WALKER', team, x: spot.x, y: spot.y, hp: 110, maxHp: 110, alive: true, respawn: 0, dir: Math.random() * 6.28, stuck: 0, cd: 45 });
       }
-      // 2 верижни робота (бързи, като кучета)
       for (let i = 0; i < 2; i++) {
         const team = i === 0 ? 'RED' : 'BLUE';
         const spot = randomFreeSpot(team === 'RED');
         list.push({ id: `TRACK_${i}`, kind: 'TRACK', team, x: spot.x, y: spot.y, hp: 145, maxHp: 145, alive: true, respawn: 0, dir: Math.random() * 6.28, stuck: 0, cd: 30 });
       }
-      // 2 дрона с магии
       for (let i = 0; i < 2; i++) {
         const team = i === 0 ? 'RED' : 'BLUE';
         const spot = randomFreeSpot(team === 'RED');
         list.push({ id: `DRONE_${i}`, kind: 'DRONE', team, x: spot.x, y: spot.y, hp: 95, maxHp: 95, alive: true, respawn: 0, dir: Math.random() * 6.28, stuck: 0, cd: 36 });
       }
-      // 10 дефендъра около 2-те бази (5 за RED база, 5 за BLUE база)
       for (let i = 0; i < 10; i++) {
         const team = i < 5 ? 'RED' : 'BLUE';
         const anchor = team === 'RED' ? towers[0] : towers[1];
@@ -586,23 +655,13 @@
 
     function moveUnitSafely(u, speed) {
       if (u.kind === 'DEFENDER') {
-        // Дефендърите стоят и пазят базата/кулата си, а при приближаване на враг го атакуват
         const distHome = Math.hypot(u.x - u.homeX, u.y - u.homeY);
-        if (distHome > 2.4) {
-          u.dir = Math.atan2(u.homeY - u.y, u.homeX - u.x);
-        } else if (cam.alive && u.team !== myTeam && Math.hypot(cam.x - u.x, cam.y - u.y) < 4.5) {
-          u.dir = Math.atan2(cam.y - u.y, cam.x - u.x);
-        } else {
-          u.dir += 0.02;
-          return;
-        }
+        if (distHome > 2.4) u.dir = Math.atan2(u.homeY - u.y, u.homeX - u.x);
+        else if (cam.alive && u.team !== myTeam && Math.hypot(cam.x - u.x, cam.y - u.y) < 4.5) u.dir = Math.atan2(cam.y - u.y, cam.x - u.x);
+        else { u.dir += 0.02; return; }
       } else if (u.kind === 'TRACK') {
-        // Верижните роботи преследват враг като кучета
-        if (cam.alive && u.team !== myTeam && Math.hypot(cam.x - u.x, cam.y - u.y) < 8.5 && u.stuck < 6) {
-          u.dir = Math.atan2(cam.y - u.y, cam.x - u.x);
-        } else if (Math.random() < 0.03) {
-          u.dir = Math.random() * Math.PI * 2;
-        }
+        if (cam.alive && u.team !== myTeam && Math.hypot(cam.x - u.x, cam.y - u.y) < 8.5 && u.stuck < 6) u.dir = Math.atan2(cam.y - u.y, cam.x - u.x);
+        else if (Math.random() < 0.03) u.dir = Math.random() * Math.PI * 2;
       } else if (Math.random() < 0.025) {
         u.dir = Math.random() * Math.PI * 2;
       }
@@ -612,13 +671,8 @@
       let moved = false;
       if (isClearSpot(u.x + vx, u.y, 0.24)) { u.x += vx; moved = true; }
       if (isClearSpot(u.x, u.y + vy, 0.24)) { u.y += vy; moved = true; }
-
-      if (!moved) {
-        u.stuck++;
-        u.dir += Math.PI * 0.55 + Math.random() * 0.6;
-      } else {
-        u.stuck = 0;
-      }
+      if (!moved) { u.stuck++; u.dir += Math.PI * 0.55 + Math.random() * 0.6; }
+      else u.stuck = 0;
     }
 
     function shoot() {
@@ -649,7 +703,6 @@
           }
           if (!wallHit) {
             u.hp -= wpn.dmg * h.dmgMult;
-            // DPS хилъри (Warlock / Priest) лекуват играча при попадение
             if (h.canHeal) cam.hp = Math.min(cam.maxHp, cam.hp + 6);
             if (u.hp <= 0) {
               u.alive = false;
@@ -741,17 +794,14 @@
         }
         if (mouseDown) shoot();
 
-        // Превземане на бази/кули в Battleground стил
         for (const t of towers) {
           if (Math.hypot(t.x - cam.x, t.y - cam.y) < 1.35 && t.owner !== myTeam) {
             t.owner = myTeam;
-            t.color = myTeam === 'RED' ? '#ff1844' : '#00a8ff';
             grantXpAndGold(50, 30);
             beep(1180, 0.12, 'triangle', 0.06);
           }
         }
 
-        // Събиране на Loot кристали
         for (const shard of lootShards) {
           if (!shard.active) continue;
           if (Math.hypot(shard.x - cam.x, shard.y - cam.y) < 0.65) {
@@ -766,7 +816,6 @@
         }
       }
 
-      // Точки на база/кула за притежателя
       if (Math.random() < 0.02) {
         for (const t of towers) {
           if (t.owner === 'RED') bgRedScore++;
@@ -811,20 +860,20 @@
     }
 
     function render4DFps() {
-      const m = MAPS[mapKey];
+      const cont = CONTINENTS[continentKey];
       const w = canvas.width;
       const h = canvas.height;
       const halfH = h / 2;
 
       const skyGrad = ctx.createLinearGradient(0, 0, 0, halfH);
       skyGrad.addColorStop(0, '#03040a');
-      skyGrad.addColorStop(1, m.skyTop);
+      skyGrad.addColorStop(1, cont.skyTop);
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, w, halfH);
 
       const floorGrad = ctx.createLinearGradient(0, halfH, 0, h);
       floorGrad.addColorStop(0, '#070912');
-      floorGrad.addColorStop(1, m.floorBot);
+      floorGrad.addColorStop(1, cont.floorBot);
       ctx.fillStyle = floorGrad;
       ctx.fillRect(0, halfH, w, halfH);
 
@@ -855,12 +904,11 @@
         const wave4D = Math.sin(perpDist * 2.2 - phase4D * 3) * 6;
         const wallH = Math.min(h * 1.4, h / perpDist + wave4D);
         const shade = Math.max(0.18, 1 - perpDist / 15) * (hitSide ? 0.78 : 1);
-        const [r, g, b] = m.wallRGB;
+        const [r, g, b] = cont.wallRGB;
         ctx.fillStyle = `rgb(${Math.floor(r * shade)},${Math.floor(g * shade)},${Math.floor(b * shade)})`;
         ctx.fillRect(i * rayWidth, halfH - wallH / 2, rayWidth + 0.6, wallH);
       }
 
-      // Рендер на роботи и дефендъри в 3D
       const visible = [];
       for (const u of units) {
         if (!u.alive) continue;
@@ -870,9 +918,7 @@
         let angDiff = Math.atan2(dy, dx) - cam.angle;
         while (angDiff > Math.PI) angDiff -= Math.PI * 2;
         while (angDiff < -Math.PI) angDiff += Math.PI * 2;
-        if (Math.abs(angDiff) < fov * 0.65 && dist > 0.3 && dist < 16) {
-          visible.push({ u, dist, angDiff });
-        }
+        if (Math.abs(angDiff) < fov * 0.65 && dist > 0.3 && dist < 16) visible.push({ u, dist, angDiff });
       }
       visible.sort((a, b) => b.dist - a.dist);
 
@@ -889,7 +935,6 @@
         ctx.fillRect(screenX - spriteW / 2, topY, spriteW, spriteH);
       }
 
-      // Loot кристали
       for (const shard of lootShards) {
         if (!shard.active) continue;
         const dx = shard.x - cam.x;
@@ -908,7 +953,6 @@
         }
       }
 
-      // Оръжие от 1-во лице
       if (cam.alive) {
         const bobX = Math.cos(walkBob) * 8;
         const bobY = Math.abs(Math.sin(walkBob)) * 7 + recoil;
@@ -939,7 +983,6 @@
         ctx.fillRect(0, 0, w, h);
       }
 
-      // Център мерник
       ctx.strokeStyle = '#00ff9d';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -964,6 +1007,8 @@
       document.getElementById('wowXpBar').style.width = `${Math.min(100, (wowXp / needed) * 100)}%`;
 
       document.getElementById('wowGoldText').textContent = `🪙 GOLD: ${wowGold}g | BG: RED ${bgRedScore} - ${bgBlueScore} BLUE`;
+      const zoneObj = CONTINENTS[continentKey].zones.find(z => z.id === zoneId);
+      document.getElementById('wowClassText').textContent = `Континент: ${continentKey} · Територия: ${zoneObj ? zoneObj.label : zoneId}`;
 
       const aliveRobots = units.filter(u => u.alive && u.kind !== 'DEFENDER').length;
       const aliveDefs = units.filter(u => u.alive && u.kind === 'DEFENDER').length;
@@ -1015,13 +1060,14 @@
         await fetch('/api/scores', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ player, game: `BG_${HEROES[heroIdx].key}`, score: pts })
+          body: JSON.stringify({ player, game: `${continentKey}_${HEROES[heroIdx].key}`, score: pts })
         });
         beep(860, 0.1);
         loadScores();
       } catch {}
     }
 
+    buildContinentUI();
     buildHeroButtons();
     selectHero(0);
     spawnBattlegroundUnits();
