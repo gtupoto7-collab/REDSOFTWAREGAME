@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>REDSOFTWAREGAME // 4D VISUALS · ALLIANCE & HORDE</title>
+  <title>REDSOFTWAREGAME // 4D VISUALS · 60+ CLASSES · ALLIANCE & HORDE</title>
   <style>
     :root {
       --bg: #04060d;
@@ -246,23 +246,27 @@
           </select>
 
           <label for="customRaceName">Или напиши своя раса</label>
-          <input id="customRaceName" type="text" value="Ksaran" placeholder="Напиши раса..." />
+          <input id="customRaceName" type="text" value="Ksaran" placeholder="Напиши раса..." oninput="updateCharPreview()" />
         </div>
 
         <div class="box">
-          <h3>3. Избор на клас</h3>
-          <label for="classSelect">Клас на героя</label>
-          <select id="classSelect">
-            <option value="Warrior">Warrior</option>
-            <option value="Mage">Mage</option>
-            <option value="Rogue">Rogue</option>
-            <option value="Priest">Priest</option>
-            <option value="Hunter">Hunter</option>
-            <option value="Warlock">Warlock</option>
+          <h3>3. Школа и магически клас</h3>
+          <label for="schoolSelect">Школа (филтър)</label>
+          <select id="schoolSelect" onchange="populateClassSelect()">
+            <option value="ALL">Всички отключени школи</option>
+            <option value="Елементални">Елементални</option>
+            <option value="Тъмни">Тъмни</option>
+            <option value="Светли">Светли</option>
+            <option value="Пространство и време">Пространство и време</option>
+            <option value="Редки и брутални">Редки и брутални</option>
+            <option value="Легендарни скрити">Легендарни скрити (Ниво 10+ или DEV)</option>
           </select>
 
+          <label for="classSelect">Магически клас</label>
+          <select id="classSelect" onchange="updateCharPreview()"></select>
+
           <label for="charNick">Име на героя</label>
-          <input id="charNick" type="text" value="ADMIRALERROR" />
+          <input id="charNick" type="text" value="ADMIRALERROR" oninput="updateCharPreview()" />
 
           <div class="bar">
             <button type="button" onclick="generateCharacter()">⚡ Генерирай раса и клас</button>
@@ -271,12 +275,12 @@
         </div>
       </div>
 
-      <div class="status-msg" id="charPreview">Генериран герой: ADMIRALERROR · ALLIANCE · Раса: Ksaran · Клас: Warrior</div>
+      <div class="status-msg" id="charPreview">Генериран герой: ADMIRALERROR · ALLIANCE · Раса: Ksaran · Клас: Пироархимаг</div>
     </section>
 
     <section class="page-panel" id="view-game">
       <div class="bar" style="justify-content:space-between;">
-        <div id="gameHeaderInfo" style="font-weight:800; color:var(--gold);">ИГРА // ALLIANCE · Ksaran · Warrior</div>
+        <div id="gameHeaderInfo" style="font-weight:800; color:var(--gold);">ИГРА // ALLIANCE · Ksaran · Пироархимаг</div>
         <div class="bar" style="margin:0;">
           <a href="?page=alliance" onclick="openPage('alliance', event)"><button class="btn-sec" type="button">🛡️ Раси / Клас</button></a>
           <a href="?page=dev" onclick="openPage('dev', event)"><button class="btn-sec" type="button">🛠️ DEV</button></a>
@@ -288,7 +292,7 @@
 
       <div class="hud">
         <div id="hudLeft" style="color:var(--green);">HP: 180/180 | MANA: 100 | LVL 3 (XP: 0) | GOLD: 0g</div>
-        <div id="hudRight" style="color:var(--gold);">КОНТИНЕНТ: MEGONIA | ОРЪЖИЕ: AK-47 Kalashnik | УБИЙСТВА: 0</div>
+        <div id="hudRight" style="color:var(--gold);">КОНТИНЕНТ: MEGONIA | ОРЪЖИЕ: AK-47 Калашник | УБИЙСТВА: 0</div>
       </div>
     </section>
 
@@ -298,6 +302,14 @@
         <div class="bar" style="margin:0;">
           <a href="?page=game" onclick="openPage('game', event)"><button class="btn-start" type="button">▶️ КЪМ ИГРАТА</button></a>
           <a href="?page=home" onclick="openPage('home', event)"><button class="btn-sec" type="button">🏠 Начало</button></a>
+        </div>
+      </div>
+
+      <div class="dev-section">
+        <h3>✨ Скрити легендарни класове</h3>
+        <div class="bar">
+          <button type="button" id="devUnlockLegBtn" onclick="devUnlockLegendaries()">🔓 Отключи скритите легендарни класове</button>
+          <span class="sub" id="devLegStatus" style="margin:0;">Отключват се автоматично на Ниво 10+ или с бутона тук.</span>
         </div>
       </div>
 
@@ -334,6 +346,85 @@
   </div>
 
   <script>
+    const MAGIC_CLASSES = [
+      // Елементални
+      { name: 'Пироархимаг', school: 'Елементални', tier: 'BASE', hpBonus: 0, dmgMult: 1.32, color: '#ff3b1f', skill: 'Огнен взрив' },
+      { name: 'Криомант', school: 'Елементални', tier: 'BASE', hpBonus: 10, dmgMult: 1.20, color: '#38bdf8', skill: 'Леден шип' },
+      { name: 'Терамант', school: 'Елементални', tier: 'BASE', hpBonus: 35, dmgMult: 1.18, color: '#a16207', skill: 'Земетръсна броня' },
+      { name: 'Аеромант', school: 'Елементални', tier: 'BASE', hpBonus: 5, dmgMult: 1.24, color: '#7dd3fc', skill: 'Бурен порив' },
+      { name: 'Хидромант', school: 'Елементални', tier: 'BASE', hpBonus: 20, dmgMult: 1.18, color: '#0284c7', skill: 'Приливна вълна' },
+      { name: 'Буремаг', school: 'Елементални', tier: 'BASE', hpBonus: 0, dmgMult: 1.30, color: '#facc15', skill: 'Верижна светкавица' },
+      { name: 'Магма Лорд', school: 'Елементални', tier: 'RARE', hpBonus: 30, dmgMult: 1.34, color: '#ea580c', skill: 'Лавов разлом' },
+      { name: 'Пясъчен Маг', school: 'Елементални', tier: 'RARE', hpBonus: 15, dmgMult: 1.22, color: '#eab308', skill: 'Пясъчна буря' },
+      { name: 'Кристаломант', school: 'Елементални', tier: 'RARE', hpBonus: 25, dmgMult: 1.25, color: '#22d3ee', skill: 'Кристална призма' },
+      { name: 'Вулканичен Заклинател', school: 'Елементални', tier: 'RARE', hpBonus: 25, dmgMult: 1.33, color: '#dc2626', skill: 'Изригване' },
+
+      // Тъмни
+      { name: 'Некромант', school: 'Тъмни', tier: 'BASE', hpBonus: 10, dmgMult: 1.25, color: '#65a30d', skill: 'Костен залп' },
+      { name: 'Кръвомаг', school: 'Тъмни', tier: 'BASE', hpBonus: 25, dmgMult: 1.26, color: '#be123c', skill: 'Източване на кръв' },
+      { name: 'Душеядец', school: 'Тъмни', tier: 'RARE', hpBonus: 15, dmgMult: 1.30, color: '#7e22ce', skill: 'Поглъщане на душа' },
+      { name: 'Сенкомант', school: 'Тъмни', tier: 'BASE', hpBonus: 0, dmgMult: 1.28, color: '#475569', skill: 'Удар от сенките' },
+      { name: 'Маг на Кошмарите', school: 'Тъмни', tier: 'RARE', hpBonus: 5, dmgMult: 1.29, color: '#9333ea', skill: 'Ужасяващ сън' },
+      { name: 'Демонолог', school: 'Тъмни', tier: 'RARE', hpBonus: 20, dmgMult: 1.31, color: '#991b1b', skill: 'Пакт на бездната' },
+      { name: 'Прокълнат Архимаг', school: 'Тъмни', tier: 'RARE', hpBonus: 10, dmgMult: 1.32, color: '#6d28d9', skill: 'Вечно проклятие' },
+      { name: 'Войд Маг', school: 'Тъмни', tier: 'RARE', hpBonus: 15, dmgMult: 1.30, color: '#4338ca', skill: 'Пустотен импулс' },
+      { name: 'Безден Чародей', school: 'Тъмни', tier: 'RARE', hpBonus: 20, dmgMult: 1.33, color: '#312e81', skill: 'Разкъсване на бездната' },
+      { name: 'Повелител на Смъртта', school: 'Тъмни', tier: 'RARE', hpBonus: 30, dmgMult: 1.35, color: '#1e293b', skill: 'Жътва' },
+
+      // Светли
+      { name: 'Светломаг', school: 'Светли', tier: 'BASE', hpBonus: 20, dmgMult: 1.15, color: '#fef08a', skill: 'Сияен лъч' },
+      { name: 'Ангелски Заклинател', school: 'Светли', tier: 'RARE', hpBonus: 25, dmgMult: 1.20, color: '#fde68a', skill: 'Криле на светлината' },
+      { name: 'Лечител на Звезди', school: 'Светли', tier: 'RARE', hpBonus: 20, dmgMult: 1.16, color: '#93c5fd', skill: 'Звездно възстановяване' },
+      { name: 'Лунен Оракул', school: 'Светли', tier: 'BASE', hpBonus: 15, dmgMult: 1.22, color: '#c4b5fd', skill: 'Лунно прозрение' },
+      { name: 'Слънчев Мъдрец', school: 'Светли', tier: 'RARE', hpBonus: 20, dmgMult: 1.28, color: '#fbbf24', skill: 'Слънчева ерупция' },
+      { name: 'Свети Инквизитор', school: 'Светли', tier: 'RARE', hpBonus: 30, dmgMult: 1.27, color: '#f8fafc', skill: 'Праведен удар' },
+      { name: 'Звезден Маг', school: 'Светли', tier: 'RARE', hpBonus: 10, dmgMult: 1.30, color: '#60a5fa', skill: 'Метеорен дъжд' },
+      { name: 'Космически Жрец', school: 'Светли', tier: 'RARE', hpBonus: 25, dmgMult: 1.24, color: '#a5f3fc', skill: 'Космически щит' },
+      { name: 'Пазител на Душите', school: 'Светли', tier: 'RARE', hpBonus: 35, dmgMult: 1.18, color: '#6ee7b7', skill: 'Окова на духа' },
+      { name: 'Астрален Архимаг', school: 'Светли', tier: 'RARE', hpBonus: 20, dmgMult: 1.34, color: '#e879f9', skill: 'Астрална буря' },
+
+      // Пространство и време
+      { name: 'Хрономант', school: 'Пространство и време', tier: 'RARE', hpBonus: 10, dmgMult: 1.28, color: '#00f0ff', skill: 'Забавяне на времето' },
+      { name: 'Телепортатор', school: 'Пространство и време', tier: 'BASE', hpBonus: 5, dmgMult: 1.24, color: '#2dd4bf', skill: 'Мигновен скок' },
+      { name: 'Пространствен Архитект', school: 'Пространство и време', tier: 'RARE', hpBonus: 25, dmgMult: 1.27, color: '#38bdf8', skill: 'Пространствена бариера' },
+      { name: 'Манипулатор на Реалността', school: 'Пространство и време', tier: 'RARE', hpBonus: 20, dmgMult: 1.35, color: '#c084fc', skill: 'Изкривяване' },
+      { name: 'Разломен Маг', school: 'Пространство и време', tier: 'RARE', hpBonus: 15, dmgMult: 1.31, color: '#818cf8', skill: 'Разломна стрела' },
+      { name: 'Портален Господар', school: 'Пространство и време', tier: 'RARE', hpBonus: 15, dmgMult: 1.29, color: '#06b6d4', skill: 'Портален удар' },
+      { name: 'Маг на Паралелните Светове', school: 'Пространство и време', tier: 'RARE', hpBonus: 20, dmgMult: 1.32, color: '#a855f7', skill: 'Двоен образ' },
+      { name: 'Квантов Заклинател', school: 'Пространство и време', tier: 'RARE', hpBonus: 10, dmgMult: 1.34, color: '#00ff9d', skill: 'Квантов скок' },
+      { name: 'Ехо Маг', school: 'Пространство и време', tier: 'RARE', hpBonus: 15, dmgMult: 1.27, color: '#67e8f9', skill: 'Ехо заклинание' },
+      { name: 'Господар на Измеренията', school: 'Пространство и време', tier: 'RARE', hpBonus: 30, dmgMult: 1.36, color: '#f472b6', skill: 'Свиване на измерение' },
+
+      // Редки и брутални
+      { name: 'Биомант', school: 'Редки и брутални', tier: 'RARE', hpBonus: 40, dmgMult: 1.22, color: '#22c55e', skill: 'Мутация и регенерация' },
+      { name: 'Техномант', school: 'Редки и брутални', tier: 'RARE', hpBonus: 20, dmgMult: 1.30, color: '#00f0ff', skill: 'Плазмен разряд' },
+      { name: 'Вирусомант', school: 'Редки и брутални', tier: 'RARE', hpBonus: 10, dmgMult: 1.31, color: '#a3e635', skill: 'Заразна чума' },
+      { name: 'Гравимант', school: 'Редки и брутални', tier: 'RARE', hpBonus: 25, dmgMult: 1.29, color: '#6366f1', skill: 'Гравитационен натиск' },
+      { name: 'Геномаг', school: 'Редки и брутални', tier: 'RARE', hpBonus: 30, dmgMult: 1.28, color: '#10b981', skill: 'Пренаписване на ДНК' },
+      { name: 'Антимаг', school: 'Редки и брутални', tier: 'RARE', hpBonus: 20, dmgMult: 1.27, color: '#f43f5e', skill: 'Кражба на магия' },
+      { name: 'Етеромант', school: 'Редки и брутални', tier: 'RARE', hpBonus: 15, dmgMult: 1.30, color: '#38bdf8', skill: 'Етерен поток' },
+      { name: 'Психомант', school: 'Редки и брутални', tier: 'RARE', hpBonus: 10, dmgMult: 1.29, color: '#e879f9', skill: 'Умствен удар' },
+      { name: 'Хаосомант', school: 'Редки и брутални', tier: 'RARE', hpBonus: 15, dmgMult: 1.38, color: '#ff1844', skill: 'Хаотичен залп' },
+      { name: 'Омнимаг', school: 'Редки и брутални', tier: 'RARE', hpBonus: 30, dmgMult: 1.40, color: '#ffcc00', skill: 'Омни конвергенция' },
+      { name: 'Чернодупков Маг', school: 'Редки и брутални', tier: 'RARE', hpBonus: 25, dmgMult: 1.42, color: '#1e1b4b', skill: 'Сингулярно привличане' },
+      { name: 'Антиматериен Мъдрец', school: 'Редки и брутални', tier: 'RARE', hpBonus: 15, dmgMult: 1.44, color: '#f43f5e', skill: 'Анихилация' },
+      { name: 'Хакер на Реалността', school: 'Редки и брутални', tier: 'RARE', hpBonus: 20, dmgMult: 1.37, color: '#00ff9d', skill: 'Exploit на света' },
+      { name: 'Маг на Вероятностите', school: 'Редки и брутални', tier: 'RARE', hpBonus: 20, dmgMult: 1.36, color: '#fbbf24', skill: 'Критичен шанс 99%' },
+      { name: 'Ловец на Богове', school: 'Редки и брутални', tier: 'RARE', hpBonus: 35, dmgMult: 1.45, color: '#ff1844', skill: 'Божествен пробив' },
+
+      // Легендарни скрити класове
+      { name: 'Titan Mage', school: 'Легендарни скрити', tier: 'LEGENDARY', hpBonus: 90, dmgMult: 1.50, color: '#ffcc00', skill: 'Титаничен гняв' },
+      { name: 'Void Emperor', school: 'Легендарни скрити', tier: 'LEGENDARY', hpBonus: 70, dmgMult: 1.52, color: '#7c3aed', skill: 'Империя на пустотата' },
+      { name: 'Cosmic Overlord', school: 'Легендарни скрити', tier: 'LEGENDARY', hpBonus: 75, dmgMult: 1.55, color: '#00f0ff', skill: 'Космически колапс' },
+      { name: 'World Shaper', school: 'Легендарни скрити', tier: 'LEGENDARY', hpBonus: 85, dmgMult: 1.48, color: '#22c55e', skill: 'Прекрояване на терена' },
+      { name: 'Reality Breaker', school: 'Легендарни скрити', tier: 'LEGENDARY', hpBonus: 70, dmgMult: 1.58, color: '#ff1844', skill: 'Разбиване на реалността' },
+      { name: 'Godkiller Mage', school: 'Легендарни скрити', tier: 'LEGENDARY', hpBonus: 80, dmgMult: 1.62, color: '#f97316', skill: 'Екзекуция на бог' },
+      { name: 'Eternal Archmage', school: 'Легендарни скрити', tier: 'LEGENDARY', hpBonus: 85, dmgMult: 1.54, color: '#e2e8f0', skill: 'Вечна магия' },
+      { name: 'Creator of Stars', school: 'Легендарни скрити', tier: 'LEGENDARY', hpBonus: 80, dmgMult: 1.56, color: '#fde047', skill: 'Раждане на звезда' },
+      { name: 'Chaos Incarnate', school: 'Легендарни скрити', tier: 'LEGENDARY', hpBonus: 75, dmgMult: 1.60, color: '#e11d48', skill: 'Въплътен хаос' },
+      { name: 'The First Sorcerer', school: 'Легендарни скрити', tier: 'LEGENDARY', hpBonus: 100, dmgMult: 1.65, color: '#ffcc00', skill: 'Първородно заклинание' }
+    ];
+
     const canvas = document.getElementById('fpsView');
     const ctx = canvas.getContext('2d');
 
@@ -349,9 +440,9 @@
     ];
 
     const WORLD_THEMES = {
-      MEGONIA: { skyTop: '#16081a', skyBot: '#3b112c', floorTop: '#130916', floorBot: '#2e1328', wall: [225, 65, 118], accent: '#ff2a6d' },
-      PERNIKONIA: { skyTop: '#0b121c', skyBot: '#243447', floorTop: '#0c131d', floorBot: '#1f2d3d', wall: [145, 165, 190], accent: '#ffcc00' },
-      SOFONIA: { skyTop: '#041224', skyBot: '#093959', floorTop: '#051526', floorBot: '#0c2f4a', wall: [0, 200, 245], accent: '#00f0ff' }
+      MEGONIA: { skyTop: '#16081a', skyBot: '#3b112c', floorTop: '#130916', floorBot: '#2e1328', wall: [225, 65, 118] },
+      PERNIKONIA: { skyTop: '#0b121c', skyBot: '#243447', floorTop: '#0c131d', floorBot: '#1f2d3d', wall: [145, 165, 190] },
+      SOFONIA: { skyTop: '#041224', skyBot: '#093959', floorTop: '#051526', floorBot: '#0c2f4a', wall: [0, 200, 245] }
     };
 
     const targets = [
@@ -365,12 +456,13 @@
       user: 'ADMIRALERROR',
       faction: 'ALLIANCE',
       race: 'Ksaran',
-      heroClass: 'Warrior',
+      heroClass: MAGIC_CLASSES[0].name,
+      legendariesUnlocked: false,
       continent: 'MEGONIA',
       instance: 'Отворен свят',
       weapon: 'AK-47 Калашник',
-      hp: 180,
-      maxHp: 180,
+      hp: 150,
+      maxHp: 150,
       mana: 100,
       level: 3,
       xp: 0,
@@ -385,6 +477,48 @@
     };
 
     const keys = {};
+
+    function canUseLegendaries() {
+      return state.legendariesUnlocked || state.level >= 10;
+    }
+
+    function getClassObj(name) {
+      return MAGIC_CLASSES.find(c => c.name === name) || MAGIC_CLASSES[0];
+    }
+
+    function populateClassSelect() {
+      const schoolFilter = document.getElementById('schoolSelect').value;
+      const sel = document.getElementById('classSelect');
+      const unlocked = canUseLegendaries();
+
+      const filtered = MAGIC_CLASSES.filter(c => {
+        if (c.tier === 'LEGENDARY' && !unlocked) return false;
+        if (schoolFilter === 'ALL') return true;
+        return c.school === schoolFilter;
+      });
+
+      sel.innerHTML = filtered.map(c =>
+        `<option value="${c.name}">[${c.school}] ${c.name} — ${c.skill}</option>`
+      ).join('');
+
+      if (filtered.some(c => c.name === state.heroClass)) {
+        sel.value = state.heroClass;
+      } else if (filtered.length) {
+        state.heroClass = filtered[0].name;
+      }
+
+      document.getElementById('devLegStatus').textContent = unlocked
+        ? 'Легендарните класове са ОТКЛЮЧЕНИ!'
+        : 'Отключват се автоматично на Ниво 10+ или с бутона тук.';
+
+      updateCharPreview();
+    }
+
+    function devUnlockLegendaries() {
+      state.legendariesUnlocked = true;
+      populateClassSelect();
+      updateHud();
+    }
 
     function isWall(gx, gy) {
       const r = Math.floor(gy);
@@ -410,6 +544,7 @@
 
       if (state.page === 'alliance') setFactionChoice('ALLIANCE');
       if (state.page === 'horde') setFactionChoice('HORDE');
+      populateClassSelect();
       updateHud();
     }
 
@@ -429,13 +564,16 @@
 
     function generateCharacter() {
       const race = document.getElementById('customRaceName').value.trim() || document.getElementById('raceSelect').value;
-      const cls = document.getElementById('classSelect').value;
+      const clsName = document.getElementById('classSelect').value || state.heroClass;
       const nick = document.getElementById('charNick').value.trim() || state.user;
+      const clsObj = getClassObj(clsName);
+
       state.race = race;
-      state.heroClass = cls;
+      state.heroClass = clsObj.name;
       state.user = nick;
-      state.maxHp = cls === 'Warrior' ? 180 : (cls === 'Mage' || cls === 'Priest' ? 135 : 155);
+      state.maxHp = 140 + clsObj.hpBonus + (state.level - 1) * 12;
       state.hp = state.maxHp;
+
       updateCharPreview();
       updateHud();
     }
@@ -443,9 +581,9 @@
     function updateCharPreview() {
       const nick = document.getElementById('charNick')?.value.trim() || state.user;
       const race = document.getElementById('customRaceName')?.value.trim() || state.race;
-      const cls = document.getElementById('classSelect')?.value || state.heroClass;
+      const clsObj = getClassObj(document.getElementById('classSelect')?.value || state.heroClass);
       document.getElementById('charPreview').textContent =
-        `Генериран герой: ${nick} · ${state.faction} · Раса: ${race} · Клас: ${cls}`;
+        `Генериран герой: ${nick} · ${state.faction} · Раса: ${race} · Клас: ${clsObj.name} (${clsObj.school}) · Умение: ${clsObj.skill}`;
     }
 
     function enterGameWithCharacter() {
@@ -506,13 +644,15 @@
       if (state.xp >= 100) {
         state.level += Math.floor(state.xp / 100);
         state.xp %= 100;
+        populateClassSelect();
       }
       updateHud();
     }
 
     function updateHud() {
+      const clsObj = getClassObj(state.heroClass);
       document.getElementById('gameHeaderInfo').textContent =
-        `ИГРА // ${state.user} · ${state.faction} · ${state.race} · ${state.heroClass}`;
+        `ИГРА // ${state.user} · ${state.faction} · ${state.race} · ${clsObj.name} [${clsObj.skill}]`;
       document.getElementById('hudLeft').textContent =
         `HP: ${state.hp}/${state.maxHp} | MANA: ${state.mana} | LVL ${state.level} (XP: ${state.xp}) | GOLD: ${state.gold}g`;
       document.getElementById('hudRight').textContent =
@@ -546,6 +686,7 @@
 
     function renderGraphics() {
       const theme = WORLD_THEMES[state.continent] || WORLD_THEMES.MEGONIA;
+      const clsObj = getClassObj(state.heroClass);
       const w = canvas.width;
       const h = canvas.height;
       const halfH = h / 2;
@@ -562,7 +703,6 @@
       ctx.fillStyle = floorGrad;
       ctx.fillRect(0, halfH, w, halfH);
 
-      // Перспективни линии по пода за дълбочина
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
       ctx.lineWidth = 1;
       for (let i = -8; i <= 8; i++) {
@@ -600,7 +740,6 @@
         ctx.fillRect(i * rw, halfH - wh / 2, rw + 0.6, wh);
       }
 
-      // 3D спрайтове на същества/босове в сцената
       const list = targets
         .filter(t => t.alive)
         .map(t => {
@@ -630,11 +769,10 @@
         }
       }
 
-      // Оръжие от първо лице
       const gx = w * 0.63, gy = h * 0.67;
       ctx.fillStyle = '#252f45';
       ctx.fillRect(gx, gy, 150, 38);
-      ctx.fillStyle = state.faction === 'ALLIANCE' ? '#00f0ff' : '#ff1844';
+      ctx.fillStyle = clsObj.color || '#00f0ff';
       ctx.fillRect(gx + 132, gy + 8, 34, 14);
 
       if (state.flash > 0) {
@@ -643,7 +781,6 @@
         state.flash--;
       }
 
-      // Мерник
       ctx.strokeStyle = '#00ff9d';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -656,7 +793,7 @@
       state.phase += 0.03;
       if (state.page === 'game') {
         const spd = 0.055;
-        let mf = 0, ms = 0;
+        let mf = 0;
         if (keys['KeyW'] || keys['ArrowUp']) mf += 1;
         if (keys['KeyS'] || keys['ArrowDown']) mf -= 1;
         if (keys['KeyA'] || keys['ArrowLeft']) state.angle -= 0.04;
@@ -674,13 +811,15 @@
 
     canvas.addEventListener('click', () => {
       if (state.page !== 'game') return;
+      const clsObj = getClassObj(state.heroClass);
       state.flash = 4;
       state.kills += 1;
-      state.gold += 20;
-      state.xp += 35;
+      state.gold += Math.round(20 * clsObj.dmgMult);
+      state.xp += Math.round(35 * clsObj.dmgMult);
       if (state.xp >= 100) {
         state.level += Math.floor(state.xp / 100);
         state.xp %= 100;
+        populateClassSelect();
       }
       updateHud();
     });
