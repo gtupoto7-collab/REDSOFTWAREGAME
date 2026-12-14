@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>REDSOFTWAREGAME // 4D CONTINENTS & BATTLEGROUND</title>
+  <title>REDSOFTWAREGAME // 4D CONTINENTS, BOSS & BATTLEGROUND</title>
   <style>
     :root {
       --bg: #04050a;
@@ -203,9 +203,9 @@
   <div class="wrap">
     <div class="topbar">
       <div>
-        <h1>RED<span>SOFTWARE</span>GAME<em>// CONTINENTS & 4D BG</em></h1>
+        <h1>RED<span>SOFTWARE</span>GAME<em>// CONTINENTS + BOSSES + 4D BG</em></h1>
         <div class="sub">
-          Континенти: MEGONIA · PERNIKONIA · SOFONIA · Територии за фракции и Battleground · 10 героя · 10 робота · 10 дефендъра
+          MEGONIA · PERNIKONIA · SOFONIA · Териториален Boss · 10 героя · 10 робота · 10 дефендъра & кули
         </div>
       </div>
       <div class="group">
@@ -215,7 +215,6 @@
       </div>
     </div>
 
-    <!-- Континенти и Територии -->
     <div class="world-bar">
       <div class="group" id="continentStrip"></div>
       <div class="group" id="zoneStrip"></div>
@@ -236,7 +235,7 @@
       </div>
       <div class="wow-box" style="justify-content:center;">
         <div id="wowGoldText" style="color:var(--gold);">🪙 GOLD: 0g | BG: RED 0 - 0 BLUE</div>
-        <div class="sub" id="wowClassText" style="color:var(--cyan);">Континент: MEGONIA · Територия: Мегонски аванпост</div>
+        <div class="sub" id="wowClassText" style="color:var(--cyan);">Континент: MEGONIA · Бос: ЖИВ</div>
       </div>
     </div>
 
@@ -261,7 +260,7 @@
 
     <div class="hud">
       <div class="hud-stat" id="hudLeft">Оръжие: AK-47 Калашник (30/30) | Кули: RED vs BLUE</div>
-      <div class="hud-score" id="hudRight">УБИЙСТВА: 0 | СМЪРТИ: 0 | РОБОТИ: 10 | ДЕФЕНДЪРИ: 10</div>
+      <div class="hud-score" id="hudRight">УБИЙСТВА: 0 | СМЪРТИ: 0 | BOSS HP: 360</div>
       <div class="group">
         <button type="button" onclick="saveScore()">Запиши резултат</button>
       </div>
@@ -273,11 +272,10 @@
         <div id="scoresBox">Зареждане...</div>
       </div>
       <div class="panel">
-        <h3>🌍 Континенти & Територии</h3>
+        <h3>👹 Териториален Boss</h3>
         <div class="sub">
-          • <strong>MEGONIA:</strong> континент с територии за Алианс, Орда и бойни поля.<br/>
-          • <strong>PERNIKONIA:</strong> планински и индустриални територии с висок риск.<br/>
-          • <strong>SOFONIA:</strong> континент с Battleground територии и кули.
+          • Всеки континент има свой <strong>Boss / Elite</strong> (по-висок HP, по-силен удар и голям бонус XP + Gold при победа).<br/>
+          • След елиминиране босът се появява отново след няколко секунди.
         </div>
       </div>
     </div>
@@ -293,6 +291,7 @@
     const CONTINENTS = {
       MEGONIA: {
         name: 'MEGONIA',
+        bossName: 'OVERLORD OF MEGONIA',
         skyTop: '#160d1f',
         floorBot: '#291724',
         wallRGB: [215, 72, 118],
@@ -304,6 +303,7 @@
       },
       PERNIKONIA: {
         name: 'PERNIKONIA',
+        bossName: 'IRON TITAN OF PERNIKONIA',
         skyTop: '#0d131c',
         floorBot: '#1d242b',
         wallRGB: [155, 168, 184],
@@ -315,6 +315,7 @@
       },
       SOFONIA: {
         name: 'SOFONIA',
+        bossName: 'VOID ARCHON OF SOFONIA',
         skyTop: '#061320',
         floorBot: '#0b2538',
         wallRGB: [0, 195, 240],
@@ -501,7 +502,12 @@
           if (!u.alive || u.team === myTeam) continue;
           if (Math.hypot(u.x - cam.x, u.y - cam.y) < 6.5) {
             u.hp -= 55 * h.dmgMult;
-            if (u.hp <= 0) { u.alive = false; u.respawn = 160; kills++; grantXpAndGold(40, 20); }
+            if (u.hp <= 0) {
+              u.alive = false;
+              u.respawn = u.kind === 'BOSS' ? 260 : 160;
+              kills++;
+              grantXpAndGold(u.kind === 'BOSS' ? 120 : 40, u.kind === 'BOSS' ? 75 : 20);
+            }
           }
         }
         beep(320, 0.12, 'sawtooth', 0.05);
@@ -628,21 +634,43 @@
 
     function spawnBattlegroundUnits() {
       const list = [];
+      const foeTeam = myTeam === 'RED' ? 'BLUE' : 'RED';
+      // 1 Териториален Boss
+      const bossSpot = randomFreeSpot(foeTeam === 'RED');
+      list.push({
+        id: `BOSS_${continentKey}`,
+        name: CONTINENTS[continentKey].bossName,
+        kind: 'BOSS',
+        team: foeTeam,
+        x: bossSpot.x,
+        y: bossSpot.y,
+        hp: 360,
+        maxHp: 360,
+        alive: true,
+        respawn: 0,
+        dir: Math.random() * 6.28,
+        stuck: 0,
+        cd: 34
+      });
+      // 6 ходещи робота
       for (let i = 0; i < 6; i++) {
         const team = i < 3 ? 'RED' : 'BLUE';
         const spot = randomFreeSpot(team === 'RED');
         list.push({ id: `WALKER_${i}`, kind: 'WALKER', team, x: spot.x, y: spot.y, hp: 110, maxHp: 110, alive: true, respawn: 0, dir: Math.random() * 6.28, stuck: 0, cd: 45 });
       }
+      // 2 верижни робота
       for (let i = 0; i < 2; i++) {
         const team = i === 0 ? 'RED' : 'BLUE';
         const spot = randomFreeSpot(team === 'RED');
         list.push({ id: `TRACK_${i}`, kind: 'TRACK', team, x: spot.x, y: spot.y, hp: 145, maxHp: 145, alive: true, respawn: 0, dir: Math.random() * 6.28, stuck: 0, cd: 30 });
       }
+      // 2 дрона
       for (let i = 0; i < 2; i++) {
         const team = i === 0 ? 'RED' : 'BLUE';
         const spot = randomFreeSpot(team === 'RED');
         list.push({ id: `DRONE_${i}`, kind: 'DRONE', team, x: spot.x, y: spot.y, hp: 95, maxHp: 95, alive: true, respawn: 0, dir: Math.random() * 6.28, stuck: 0, cd: 36 });
       }
+      // 10 дефендъра около 2-те бази
       for (let i = 0; i < 10; i++) {
         const team = i < 5 ? 'RED' : 'BLUE';
         const anchor = team === 'RED' ? towers[0] : towers[1];
@@ -659,9 +687,8 @@
         if (distHome > 2.4) u.dir = Math.atan2(u.homeY - u.y, u.homeX - u.x);
         else if (cam.alive && u.team !== myTeam && Math.hypot(cam.x - u.x, cam.y - u.y) < 4.5) u.dir = Math.atan2(cam.y - u.y, cam.x - u.x);
         else { u.dir += 0.02; return; }
-      } else if (u.kind === 'TRACK') {
-        if (cam.alive && u.team !== myTeam && Math.hypot(cam.x - u.x, cam.y - u.y) < 8.5 && u.stuck < 6) u.dir = Math.atan2(cam.y - u.y, cam.x - u.x);
-        else if (Math.random() < 0.03) u.dir = Math.random() * Math.PI * 2;
+      } else if ((u.kind === 'TRACK' || u.kind === 'BOSS') && cam.alive && u.team !== myTeam && Math.hypot(cam.x - u.x, cam.y - u.y) < 10 && u.stuck < 6) {
+        u.dir = Math.atan2(cam.y - u.y, cam.x - u.x);
       } else if (Math.random() < 0.025) {
         u.dir = Math.random() * Math.PI * 2;
       }
@@ -696,7 +723,8 @@
         if (dist > 14) continue;
         const dot = (toX / dist) * dx + (toY / dist) * dy;
         const cross = Math.abs((toX / dist) * dy - (toY / dist) * dx);
-        if (dot > 0.96 && cross < 0.18 / Math.max(0.5, dist * 0.35)) {
+        const hitTol = u.kind === 'BOSS' ? 0.24 : 0.18;
+        if (dot > 0.96 && cross < hitTol / Math.max(0.5, dist * 0.35)) {
           let wallHit = false;
           for (let d = 0.2; d < dist; d += 0.2) {
             if (isWall(cam.x + dx * d, cam.y + dy * d)) { wallHit = true; break; }
@@ -706,9 +734,9 @@
             if (h.canHeal) cam.hp = Math.min(cam.maxHp, cam.hp + 6);
             if (u.hp <= 0) {
               u.alive = false;
-              u.respawn = 160;
-              kills++;
-              grantXpAndGold(35, 15);
+              u.respawn = u.kind === 'BOSS' ? 260 : 160;
+              kills += u.kind === 'BOSS' ? 3 : 1;
+              grantXpAndGold(u.kind === 'BOSS' ? 120 : 35, u.kind === 'BOSS' ? 75 : 15);
               beep(980, 0.09);
             }
           }
@@ -836,17 +864,17 @@
           }
           continue;
         }
-        const spd = u.kind === 'TRACK' ? 0.048 : (u.kind === 'DRONE' ? 0.036 : 0.028);
+        const spd = u.kind === 'BOSS' ? 0.042 : (u.kind === 'TRACK' ? 0.048 : (u.kind === 'DRONE' ? 0.036 : 0.028));
         moveUnitSafely(u, spd);
 
         u.cd--;
         if (u.cd <= 0) {
-          u.cd = u.kind === 'TRACK' ? 32 : 52;
+          u.cd = u.kind === 'BOSS' ? 30 : (u.kind === 'TRACK' ? 32 : 52);
           if (u.team !== myTeam && cam.alive) {
             const dist = Math.hypot(u.x - cam.x, u.y - cam.y);
-            const range = u.kind === 'DRONE' ? 9.5 : (u.kind === 'TRACK' ? 5.2 : 7.5);
-            if (dist < range && Math.random() < 0.28) {
-              cam.hp -= u.kind === 'TRACK' ? 12 : 8;
+            const range = u.kind === 'BOSS' ? 10.5 : (u.kind === 'DRONE' ? 9.5 : (u.kind === 'TRACK' ? 5.2 : 7.5));
+            if (dist < range && Math.random() < (u.kind === 'BOSS' ? 0.38 : 0.28)) {
+              cam.hp -= u.kind === 'BOSS' ? 18 : (u.kind === 'TRACK' ? 12 : 8);
               beep(180, 0.07, 'sawtooth', 0.04);
               if (cam.hp <= 0) { cam.alive = false; cam.respawn = 150; deaths++; }
             }
@@ -925,14 +953,20 @@
       for (const item of visible) {
         const { u, dist, angDiff } = item;
         const screenX = (0.5 + angDiff / fov) * w;
-        const spriteH = Math.min(h * 0.92, (h * 0.64) / dist);
-        const spriteW = spriteH * (u.kind === 'TRACK' ? 0.75 : 0.52);
-        const topY = halfH - spriteH * (u.kind === 'DRONE' ? 0.62 : 0.42);
+        const scale = u.kind === 'BOSS' ? 0.92 : 0.64;
+        const spriteH = Math.min(h * 0.96, (h * scale) / dist);
+        const spriteW = spriteH * (u.kind === 'BOSS' ? 0.75 : (u.kind === 'TRACK' ? 0.75 : 0.52));
+        const topY = halfH - spriteH * (u.kind === 'DRONE' ? 0.62 : 0.44);
         const rayIdx = Math.floor((screenX / w) * numRays);
         if (rayIdx >= 0 && rayIdx < numRays && zBuffer[rayIdx] < dist) continue;
 
-        ctx.fillStyle = u.kind === 'DRONE' ? '#00f0ff' : (u.kind === 'TRACK' ? '#ffcc00' : (u.team === 'RED' ? '#ff1844' : '#00a8ff'));
+        ctx.fillStyle = u.kind === 'BOSS' ? '#ff007f' : (u.kind === 'DRONE' ? '#00f0ff' : (u.kind === 'TRACK' ? '#ffcc00' : (u.team === 'RED' ? '#ff1844' : '#00a8ff')));
         ctx.fillRect(screenX - spriteW / 2, topY, spriteW, spriteH);
+        if (u.kind === 'BOSS') {
+          ctx.strokeStyle = '#ffcc00';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(screenX - spriteW / 2, topY, spriteW, spriteH);
+        }
       }
 
       for (const shard of lootShards) {
@@ -1007,13 +1041,13 @@
       document.getElementById('wowXpBar').style.width = `${Math.min(100, (wowXp / needed) * 100)}%`;
 
       document.getElementById('wowGoldText').textContent = `🪙 GOLD: ${wowGold}g | BG: RED ${bgRedScore} - ${bgBlueScore} BLUE`;
-      const zoneObj = CONTINENTS[continentKey].zones.find(z => z.id === zoneId);
-      document.getElementById('wowClassText').textContent = `Континент: ${continentKey} · Територия: ${zoneObj ? zoneObj.label : zoneId}`;
 
-      const aliveRobots = units.filter(u => u.alive && u.kind !== 'DEFENDER').length;
-      const aliveDefs = units.filter(u => u.alive && u.kind === 'DEFENDER').length;
+      const boss = units.find(u => u.kind === 'BOSS');
+      const bossStatus = boss && boss.alive ? `BOSS: ${boss.name} (${Math.max(0, Math.floor(boss.hp))} HP)` : 'BOSS: ПОБЕДЕН (РЕСПАУН)';
+      document.getElementById('wowClassText').textContent = `Континент: ${continentKey} · ${bossStatus}`;
+
       hudLeft.textContent = `Оръжие: ${WEAPONS[weaponKey].name} (${mag}/${WEAPONS[weaponKey].mag}) | Кули: RED=${towers[0].owner} / BLUE=${towers[1].owner}`;
-      hudRight.textContent = `УБИЙСТВА: ${kills} | СМЪРТИ: ${deaths} | РОБОТИ: ${aliveRobots}/10 | ДЕФЕНДЪРИ: ${aliveDefs}/10`;
+      hudRight.textContent = `УБИЙСТВА: ${kills} | СМЪРТИ: ${deaths} | ${bossStatus}`;
     }
 
     canvas.addEventListener('click', () => {
@@ -1060,7 +1094,7 @@
         await fetch('/api/scores', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ player, game: `${continentKey}_${HEROES[heroIdx].key}`, score: pts })
+          body: JSON.stringify({ player, game: `${continentKey}_BOSS_${HEROES[heroIdx].key}`, score: pts })
         });
         beep(860, 0.1);
         loadScores();
