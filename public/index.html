@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>REDSOFTWAREGAME // 5-MAN INSTANCES (3-81 LVL) + 4D BG</title>
+  <title>REDSOFTWAREGAME // CUSTOM ROSTER & 4D WORLD</title>
   <style>
     :root {
       --bg: #04050a;
@@ -103,7 +103,7 @@
       color: var(--text);
       padding: 6px 9px;
       border-radius: 8px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 800;
       cursor: pointer;
     }
@@ -203,25 +203,24 @@
   <div class="wrap">
     <div class="topbar">
       <div>
-        <h1>RED<span>SOFTWARE</span>GAME<em>// 5-MAN INSTANCES (3-81 LVL)</em></h1>
+        <h1>RED<span>SOFTWARE</span>GAME<em>// CUSTOM RACES, CYBORGS & 4D WORLD</em></h1>
         <div class="sub">
-          Инстанси за 5 човека (Tank + Healer + 3 DPS) · 3 боса + ~10 моба на етап · Континенти MEGONIA / PERNIKONIA / SOFONIA
+          Мъже & жени · Блъд/Найт елфи · Кифли · Кракен · Модерен робот · Жълти орки [МИНЬОР] · Духове с цилиндри · Лич Кинг · Златен немъртъв · Вълк · Самодива · Черен човек · Киборги
         </div>
       </div>
       <div class="group">
-        <input type="text" id="nickInput" value="ADMIRALERROR" style="width:145px;" placeholder="Ник" />
+        <input type="text" id="nickInput" value="ADMIRALERROR" style="width:140px;" placeholder="Ник" />
+        <button class="btn-sec" id="genderBtn" type="button" onclick="toggleGender()">Пол: МЪЖ</button>
         <button class="btn-sec" id="teamBtn" type="button" onclick="switchTeam()">Отбор: RED (Horde)</button>
         <button class="btn-sec" id="soundBtn" type="button" onclick="toggleSound()">🔊 Звук: ВКЛ</button>
       </div>
     </div>
 
-    <!-- Континенти и Територии -->
     <div class="world-bar">
       <div class="group" id="continentStrip"></div>
       <div class="group" id="zoneStrip"></div>
     </div>
 
-    <!-- Инстанси от 3 до 81 ниво -->
     <div class="world-bar">
       <div class="group" id="instanceStrip"></div>
       <div class="group">
@@ -245,7 +244,7 @@
       </div>
       <div class="wow-box" style="justify-content:center;">
         <div id="wowGoldText" style="color:var(--gold);">🪙 GOLD: 0g | BG: RED 0 - 0 BLUE</div>
-        <div class="sub" id="wowClassText" style="color:var(--cyan);">Режим: ОТКРИТ СВЯТ · Група: 5 (1T / 1H / 3DPS)</div>
+        <div class="sub" id="wowClassText" style="color:var(--cyan);">Вид: БЛЪД ЕЛФ (МЪЖ) · Свят: MEGONIA</div>
       </div>
     </div>
 
@@ -269,8 +268,8 @@
     <canvas id="fpsView" width="1260" height="520"></canvas>
 
     <div class="hud">
-      <div class="hud-stat" id="hudLeft">Оръжие: AK-47 Калашник (30/30) | Статус: Свят</div>
-      <div class="hud-score" id="hudRight">УБИЙСТВА: 0 | СМЪРТИ: 0 | ЕТАП: -</div>
+      <div class="hud-stat" id="hudLeft">Оръжие: AK-47 Калашник (30/30) | Вид: МЪЖ</div>
+      <div class="hud-score" id="hudRight">УБИЙСТВА: 0 | СМЪРТИ: 0 | СЪЩЕСТВА: АКТИВНИ</div>
       <div class="group">
         <button type="button" onclick="saveScore()">Запиши резултат</button>
       </div>
@@ -282,10 +281,9 @@
         <div id="scoresBox">Зареждане...</div>
       </div>
       <div class="panel">
-        <h3>🏰 5-Man Инстанси (3–81 LVL)</h3>
+        <h3>🧬 Видове, същества & киборги</h3>
         <div class="sub">
-          • Група от <strong>5 човека</strong>: <strong>1 Tank + 1 Healer + 3 DPS</strong> (AI съюзниците лекуват и помагат в боя).<br/>
-          • Всеки инстанс има <strong>3 боса</strong> и <strong>по 10 моба между тях</strong> (чистиш мобовете, после излиза босът — 3 етапа до пълно чистене).
+          • <strong>Герои/видове (мъже & жени):</strong> Блъд елфи, Найт елфи, Хумани, Кифли, Кракен (пипала), Модерен робот, Жълти орки [МИНЬОР], Духове с цилиндри (18 в.), Лич Кинг, Златен немъртъв, Вълк, Самодива, Черен човек и Киборги (половин човек / половин робот).
         </div>
       </div>
     </div>
@@ -344,17 +342,22 @@
       { id: 'INST_61_81', label: '👑 Цитадела 81 (Lvl 61-81)', minLvl: 61, maxLvl: 81, bosses: ['Древен Пазител', 'Астрален Повелител', 'Император 81'] }
     ];
 
+    // Разнообразни видове и същества по вкус на играча
     const HEROES = [
-      { key: 'BLOOD_DK', name: 'BLOOD DK TANK', role: 'Танк (Меле + Магия)', hp: 165, dmgMult: 1.15, canHeal: false },
-      { key: 'IRON_WAR', name: 'IRON WARRIOR TANK', role: 'Танк (Чисто меле)', hp: 180, dmgMult: 1.25, canHeal: false },
-      { key: 'VOID_PALA', name: 'VOID PALADIN TANK', role: 'Танк (Меле + Магия)', hp: 160, dmgMult: 1.1, canHeal: true },
-      { key: 'STONE_GUARD', name: 'STONE GUARDIAN TANK', role: 'Танк (Чисто меле)', hp: 190, dmgMult: 1.2, canHeal: false },
-      { key: 'FROST_MAGE', name: 'FROST MAGE', role: 'RDPS Маг', hp: 95, dmgMult: 1.35, canHeal: false },
-      { key: 'SHADOW_WLOCK', name: 'SHADOW WARLOCK', role: 'RDPS Уок + Хил', hp: 105, dmgMult: 1.3, canHeal: true },
-      { key: 'HOLY_PRIEST', name: 'HOLY/SHADOW PRIEST', role: 'RDPS Поп + Хил', hp: 100, dmgMult: 1.2, canHeal: true },
-      { key: 'STORM_HUNTER', name: 'STORM HUNTER', role: 'RDPS Хънтър', hp: 110, dmgMult: 1.3, canHeal: false },
-      { key: 'DRUID_HEALER', name: 'NATURE DRUID HEALER', role: 'Хилър Друид', hp: 115, dmgMult: 1.0, canHeal: true },
-      { key: 'SHAMAN_HEALER', name: 'TOTEM SHAMAN HEALER', role: 'Хилър Шаман', hp: 115, dmgMult: 1.05, canHeal: true }
+      { key: 'BLOOD_ELF', name: 'БЛЪД ЕЛФ', shape: 'ELF', hp: 140, dmgMult: 1.2, canHeal: false, color: '#ff2a55' },
+      { key: 'NIGHT_ELF', name: 'НАЙТ ЕЛФ', shape: 'ELF', hp: 135, dmgMult: 1.2, canHeal: false, color: '#4f46e5' },
+      { key: 'HUMAN', name: 'ХУМАН', shape: 'HUMAN', hp: 150, dmgMult: 1.15, canHeal: false, color: '#f2c19b' },
+      { key: 'KIFLA', name: 'КИФЛА', shape: 'KIFLA', hp: 130, dmgMult: 1.15, canHeal: true, color: '#ff9ebb' },
+      { key: 'KRAKEN', name: 'КРАКЕН', shape: 'KRAKEN', hp: 185, dmgMult: 1.3, canHeal: false, color: '#00d2ff' },
+      { key: 'MODERN_BOT', name: 'МОДЕРЕН РОБОТ', shape: 'BOT', hp: 175, dmgMult: 1.25, canHeal: false, color: '#e2e8f0' },
+      { key: 'MINER_ORC', name: 'ОРК [МИНЬОР]', shape: 'MINER', hp: 165, dmgMult: 1.2, canHeal: false, color: '#facc15' },
+      { key: 'GHOST_GENT', name: 'ДУХ ЦИЛИНДЪР', shape: 'GHOST', hp: 125, dmgMult: 1.25, canHeal: true, color: '#cbd5e1' },
+      { key: 'LICH_KING', name: 'ЛИЧ КИНГ', shape: 'LICH', hp: 200, dmgMult: 1.35, canHeal: false, color: '#38bdf8' },
+      { key: 'GOLD_UNDEAD', name: 'ЗЛАТЕН НЕМЪРТЪВ', shape: 'UNDEAD_GOLD', hp: 170, dmgMult: 1.25, canHeal: false, color: '#eab308' },
+      { key: 'WOLF', name: 'ВЪЛК', shape: 'WOLF', hp: 145, dmgMult: 1.3, canHeal: false, color: '#94a3b8' },
+      { key: 'SAMODIVA', name: 'САМОДИВА', shape: 'SAMODIVA', hp: 130, dmgMult: 1.2, canHeal: true, color: '#34d399' },
+      { key: 'BLACK_HUMAN', name: 'ЧЕРЕН ЧОВЕК', shape: 'DARK_HUMAN', hp: 155, dmgMult: 1.2, canHeal: false, color: '#3b2820' },
+      { key: 'CYBORG', name: 'КИБОРГ (1/2 РОБОТ)', shape: 'CYBORG', hp: 180, dmgMult: 1.3, canHeal: false, color: '#f59e0b' }
     ];
 
     const MAPS = {
@@ -414,11 +417,12 @@
       awp: { name: 'AWP Снайпер', mag: 5, dmg: 120, cd: 34, barrelColor: '#00f0ff' }
     };
 
+    let gender = 'МЪЖ'; // 'МЪЖ' или 'ЖЕНА'
     let continentKey = 'MEGONIA';
     let zoneId = 'MEG_ALLIANCE';
     let selectedInstanceId = INSTANCES[0].id;
-    let activeInstance = null; // null = открит свят; обект = в инстанс
-    let instStage = 1; // 1, 2 или 3 (3 боса в инстанса)
+    let activeInstance = null;
+    let instStage = 1;
     let instBossSpawned = false;
 
     let heroIdx = 0;
@@ -448,14 +452,21 @@
       { id: 'BLUE_TOWER', x: 13.5, y: 5.0, owner: 'BLUE' }
     ];
 
-    let cam = { x: 1.5, y: 1.5, angle: 0, hp: 165, maxHp: 165, alive: true, respawn: 0 };
+    let cam = { x: 1.5, y: 1.5, angle: 0, hp: 140, maxHp: 140, alive: true, respawn: 0 };
     let kills = 0;
     let deaths = 0;
     let units = [];
-    let partyAllies = []; // 4 AI съюзника + играча = 5 човека (Tank + Healer + 3 DPS)
+    let partyAllies = [];
     let lootShards = [];
     const keys = {};
     let mouseDown = false;
+
+    function toggleGender() {
+      gender = gender === 'МЪЖ' ? 'ЖЕНА' : 'МЪЖ';
+      document.getElementById('genderBtn').textContent = `Пол: ${gender}`;
+      beep(680, 0.05);
+      updateHud();
+    }
 
     function buildContinentUI() {
       const cStrip = document.getElementById('continentStrip');
@@ -488,7 +499,6 @@
     }
 
     function spawnPartyOfFive() {
-      // Съюзници за 5-членна група (Tank + Healer + 3 DPS)
       const roles = ['TANK', 'HEALER', 'DPS', 'DPS', 'DPS'];
       partyAllies = [];
       for (let i = 0; i < 4; i++) {
@@ -511,12 +521,14 @@
       const foeTeam = myTeam === 'RED' ? 'BLUE' : 'RED';
       const scale = 1 + (inst.maxLvl - 3) * 0.03 + (stageNum - 1) * 0.25;
       const list = [];
-      // 10 моба на етап между босовете
       for (let i = 0; i < 10; i++) {
         const spot = randomFreeSpot(foeTeam === 'RED');
+        const hDef = HEROES[i % HEROES.length];
         list.push({
           id: `INST_MOB_${stageNum}_${i}`,
           kind: 'MOB',
+          shape: hDef.shape,
+          color: hDef.color,
           team: foeTeam,
           x: spot.x,
           y: spot.y,
@@ -542,6 +554,8 @@
         id: `INST_BOSS_${stageNum}`,
         name: inst.bosses[stageNum - 1] || `BOSS ${stageNum}`,
         kind: 'BOSS',
+        shape: stageNum === 1 ? 'LICH' : (stageNum === 2 ? 'KRAKEN' : 'UNDEAD_GOLD'),
+        color: '#ff007f',
         team: foeTeam,
         x: spot.x,
         y: spot.y,
@@ -622,7 +636,6 @@
       mana -= 25;
       if (h.canHeal) {
         cam.hp = Math.min(cam.maxHp, cam.hp + 45);
-        for (const a of partyAllies) if (a.alive) a.hp = Math.min(a.maxHp, a.hp + 30);
         beep(960, 0.1, 'sine', 0.05);
       } else {
         for (const u of units) {
@@ -768,6 +781,8 @@
         id: `BOSS_${continentKey}`,
         name: CONTINENTS[continentKey].bossName,
         kind: 'BOSS',
+        shape: 'LICH',
+        color: '#ff007f',
         team: foeTeam,
         x: bossSpot.x,
         y: bossSpot.y,
@@ -779,27 +794,55 @@
         stuck: 0,
         cd: 34
       });
-      for (let i = 0; i < 6; i++) {
-        const team = i < 3 ? 'RED' : 'BLUE';
+
+      // Разнообразни видове на терена (Кракен, Модерен робот, Жълти орки-миньори, Духове с цилиндри, Вълк, Самодива, Черен човек, Киборги)
+      const mixShapes = ['KRAKEN', 'BOT', 'MINER', 'GHOST', 'WOLF', 'SAMODIVA', 'DARK_HUMAN', 'CYBORG', 'ELF', 'KIFLA'];
+      for (let i = 0; i < 10; i++) {
+        const team = i < 5 ? 'RED' : 'BLUE';
         const spot = randomFreeSpot(team === 'RED');
-        list.push({ id: `WALKER_${i}`, kind: 'WALKER', team, x: spot.x, y: spot.y, hp: 110, maxHp: 110, alive: true, respawn: 0, dir: Math.random() * 6.28, stuck: 0, cd: 45 });
+        const hDef = HEROES[i % mixShapes.length];
+        list.push({
+          id: `UNIT_${i}`,
+          kind: mixShapes[i % mixShapes.length],
+          shape: hDef.shape,
+          color: hDef.color,
+          team,
+          x: spot.x,
+          y: spot.y,
+          hp: 130,
+          maxHp: 130,
+          alive: true,
+          respawn: 0,
+          dir: Math.random() * 6.28,
+          stuck: 0,
+          cd: 38
+        });
       }
-      for (let i = 0; i < 2; i++) {
-        const team = i === 0 ? 'RED' : 'BLUE';
-        const spot = randomFreeSpot(team === 'RED');
-        list.push({ id: `TRACK_${i}`, kind: 'TRACK', team, x: spot.x, y: spot.y, hp: 145, maxHp: 145, alive: true, respawn: 0, dir: Math.random() * 6.28, stuck: 0, cd: 30 });
-      }
-      for (let i = 0; i < 2; i++) {
-        const team = i === 0 ? 'RED' : 'BLUE';
-        const spot = randomFreeSpot(team === 'RED');
-        list.push({ id: `DRONE_${i}`, kind: 'DRONE', team, x: spot.x, y: spot.y, hp: 95, maxHp: 95, alive: true, respawn: 0, dir: Math.random() * 6.28, stuck: 0, cd: 36 });
-      }
+
+      // 10 дефендъра около 2-те бази
       for (let i = 0; i < 10; i++) {
         const team = i < 5 ? 'RED' : 'BLUE';
         const anchor = team === 'RED' ? towers[0] : towers[1];
         const ang = (i % 5) * (Math.PI * 0.4);
         const spot = { x: anchor.x + Math.cos(ang) * 1.1, y: anchor.y + Math.sin(ang) * 1.1 };
-        list.push({ id: `DEF_${i}`, kind: 'DEFENDER', team, homeX: anchor.x, homeY: anchor.y, x: spot.x, y: spot.y, hp: 150, maxHp: 150, alive: true, respawn: 0, dir: ang, stuck: 0, cd: 32 });
+        list.push({
+          id: `DEF_${i}`,
+          kind: 'DEFENDER',
+          shape: i % 2 === 0 ? 'CYBORG' : 'UNDEAD_GOLD',
+          color: team === 'RED' ? '#ff1844' : '#00a8ff',
+          team,
+          homeX: anchor.x,
+          homeY: anchor.y,
+          x: spot.x,
+          y: spot.y,
+          hp: 150,
+          maxHp: 150,
+          alive: true,
+          respawn: 0,
+          dir: ang,
+          stuck: 0,
+          cd: 32
+        });
       }
       units = list;
     }
@@ -810,7 +853,7 @@
         if (distHome > 2.4) u.dir = Math.atan2(u.homeY - u.y, u.homeX - u.x);
         else if (cam.alive && u.team !== myTeam && Math.hypot(cam.x - u.x, cam.y - u.y) < 4.5) u.dir = Math.atan2(cam.y - u.y, cam.x - u.x);
         else { u.dir += 0.02; return; }
-      } else if ((u.kind === 'TRACK' || u.kind === 'BOSS') && cam.alive && u.team !== myTeam && Math.hypot(cam.x - u.x, cam.y - u.y) < 10 && u.stuck < 6) {
+      } else if ((u.kind === 'WOLF' || u.kind === 'KRAKEN' || u.kind === 'BOSS') && cam.alive && u.team !== myTeam && Math.hypot(cam.x - u.x, cam.y - u.y) < 10 && u.stuck < 6) {
         u.dir = Math.atan2(cam.y - u.y, cam.x - u.x);
       } else if (Math.random() < 0.025) {
         u.dir = Math.random() * Math.PI * 2;
@@ -913,6 +956,47 @@
       ctx.restore();
     }
 
+    // Визуален рендер на специфичните същества в 3D пространство
+    function drawEntitySprite(u, screenX, topY, spriteW, spriteH) {
+      const x = screenX - spriteW / 2;
+      ctx.fillStyle = u.color || '#ff1844';
+      ctx.fillRect(x, topY, spriteW, spriteH);
+
+      if (u.shape === 'KRAKEN') {
+        // Пипала като октопод отдолу
+        ctx.fillStyle = '#00f0ff';
+        for (let t = -2; t <= 2; t++) {
+          ctx.fillRect(screenX + t * (spriteW * 0.18) - 2, topY + spriteH * 0.65, 5, spriteH * 0.42);
+        }
+      } else if (u.shape === 'GHOST') {
+        // Цилиндър на джентълмен от 18 век
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(screenX - spriteW * 0.25, topY - spriteH * 0.22, spriteW * 0.5, spriteH * 0.22);
+        ctx.fillRect(screenX - spriteW * 0.35, topY, spriteW * 0.7, spriteH * 0.05);
+      } else if (u.shape === 'MINER') {
+        // Жълт орг с етикет МИНЬОР
+        ctx.fillStyle = '#ffcc00';
+        ctx.font = `bold ${Math.max(10, Math.floor(spriteW * 0.26))}px Segoe UI, sans-serif`;
+        ctx.fillText('МИНЬОР', x, topY - 4);
+      } else if (u.shape === 'CYBORG') {
+        // Половин човек (ляво) / половин робот (дясно)
+        ctx.fillStyle = '#00f0ff';
+        ctx.fillRect(screenX, topY, spriteW * 0.5, spriteH);
+      } else if (u.shape === 'KIFLA') {
+        // Акцент за кифлите
+        ctx.fillStyle = '#ffc0cb';
+        ctx.beginPath();
+        ctx.arc(screenX - spriteW * 0.18, topY + spriteH * 0.36, spriteW * 0.16, 0, Math.PI * 2);
+        ctx.arc(screenX + spriteW * 0.18, topY + spriteH * 0.36, spriteW * 0.16, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (u.shape === 'SAMODIVA') {
+        // Светещ ореол за самодива
+        ctx.strokeStyle = '#6ee7b7';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x - 2, topY - 2, spriteW + 4, spriteH + 4);
+      }
+    }
+
     function step() {
       phase4D += 0.035;
       if (mana < 100) mana = Math.min(100, mana + 0.14);
@@ -976,7 +1060,6 @@
         }
       }
 
-      // 5-man група AI помощници (Healer лекува, DPS удрят врагове)
       if (activeInstance && cam.alive) {
         for (const a of partyAllies) {
           if (!a.alive) continue;
@@ -1020,18 +1103,17 @@
           }
           continue;
         }
-        const spd = u.kind === 'BOSS' ? 0.042 : (u.kind === 'TRACK' ? 0.048 : (u.kind === 'DRONE' ? 0.036 : 0.028));
+        const spd = u.kind === 'BOSS' ? 0.042 : (u.kind === 'WOLF' ? 0.048 : 0.03);
         moveUnitSafely(u, spd);
 
         u.cd--;
         if (u.cd <= 0) {
-          u.cd = u.kind === 'BOSS' ? 30 : (u.kind === 'TRACK' ? 32 : 52);
+          u.cd = u.kind === 'BOSS' ? 30 : 50;
           if (u.team !== myTeam && cam.alive) {
             const dist = Math.hypot(u.x - cam.x, u.y - cam.y);
-            const range = u.kind === 'BOSS' ? 10.5 : (u.kind === 'DRONE' ? 9.5 : (u.kind === 'TRACK' ? 5.2 : 7.5));
+            const range = u.kind === 'BOSS' ? 10.5 : 8.0;
             if (dist < range && Math.random() < (u.kind === 'BOSS' ? 0.35 : 0.25)) {
-              const dmgTaken = u.kind === 'BOSS' ? 14 : 7;
-              cam.hp -= dmgTaken;
+              cam.hp -= u.kind === 'BOSS' ? 14 : 7;
               beep(180, 0.07, 'sawtooth', 0.04);
               if (cam.hp <= 0) { cam.alive = false; cam.respawn = 150; deaths++; }
             }
@@ -1039,19 +1121,12 @@
         }
       }
 
-      // Прогресия на инстанса: 10 моба -> Бос -> следващ етап (1 до 3)
       if (activeInstance) {
         const aliveEnemies = units.filter(u => u.alive && u.team !== myTeam).length;
         if (aliveEnemies === 0) {
-          if (!instBossSpawned) {
-            spawnInstanceBoss(instStage);
-          } else if (instStage < 3) {
-            instStage++;
-            spawnInstanceStage(instStage);
-          } else {
-            grantXpAndGold(200, 120);
-            exitInstance();
-          }
+          if (!instBossSpawned) spawnInstanceBoss(instStage);
+          else if (instStage < 3) { instStage++; spawnInstanceStage(instStage); }
+          else { grantXpAndGold(200, 120); exitInstance(); }
         }
       }
 
@@ -1128,18 +1203,12 @@
         const screenX = (0.5 + angDiff / fov) * w;
         const scale = u.kind === 'BOSS' ? 0.92 : 0.64;
         const spriteH = Math.min(h * 0.96, (h * scale) / dist);
-        const spriteW = spriteH * (u.kind === 'BOSS' ? 0.75 : (u.kind === 'TRACK' ? 0.75 : 0.52));
-        const topY = halfH - spriteH * (u.kind === 'DRONE' ? 0.62 : 0.44);
+        const spriteW = spriteH * (u.shape === 'WOLF' ? 0.78 : 0.54);
+        const topY = halfH - spriteH * (u.shape === 'WOLF' ? 0.25 : 0.44);
         const rayIdx = Math.floor((screenX / w) * numRays);
         if (rayIdx >= 0 && rayIdx < numRays && zBuffer[rayIdx] < dist) continue;
 
-        ctx.fillStyle = u.kind === 'BOSS' ? '#ff007f' : (u.kind === 'DRONE' ? '#00f0ff' : (u.kind === 'TRACK' ? '#ffcc00' : (u.team === 'RED' ? '#ff1844' : '#00a8ff')));
-        ctx.fillRect(screenX - spriteW / 2, topY, spriteW, spriteH);
-        if (u.kind === 'BOSS') {
-          ctx.strokeStyle = '#ffcc00';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(screenX - spriteW / 2, topY, spriteW, spriteH);
-        }
+        drawEntitySprite(u, screenX, topY, spriteW, spriteH);
       }
 
       for (const shard of lootShards) {
@@ -1214,16 +1283,11 @@
       document.getElementById('wowXpBar').style.width = `${Math.min(100, (wowXp / needed) * 100)}%`;
 
       document.getElementById('wowGoldText').textContent = `🪙 GOLD: ${wowGold}g | BG: RED ${bgRedScore} - ${bgBlueScore} BLUE`;
+      const h = HEROES[heroIdx];
+      document.getElementById('wowClassText').textContent = `Вид: ${h.name} (${gender}) · ${activeInstance ? activeInstance.label : continentKey}`;
 
-      if (activeInstance) {
-        document.getElementById('wowClassText').textContent = `ИНСТАНС: ${activeInstance.label} · ЕТАП ${instStage}/3 · 5p (1T/1H/3DPS)`;
-        hudLeft.textContent = `Оръжие: ${WEAPONS[weaponKey].name} (${mag}/${WEAPONS[weaponKey].mag}) | Инстанс: ${activeInstance.label}`;
-        hudRight.textContent = `УБИЙСТВА: ${kills} | СМЪРТИ: ${deaths} | БОС ЕТАП: ${instStage}/3`;
-      } else {
-        document.getElementById('wowClassText').textContent = `Континент: ${continentKey} · Територия: ${zoneId}`;
-        hudLeft.textContent = `Оръжие: ${WEAPONS[weaponKey].name} (${mag}/${WEAPONS[weaponKey].mag}) | Кули: RED=${towers[0].owner} / BLUE=${towers[1].owner}`;
-        hudRight.textContent = `УБИЙСТВА: ${kills} | СМЪРТИ: ${deaths} | СВЯТ`;
-      }
+      hudLeft.textContent = `Оръжие: ${WEAPONS[weaponKey].name} (${mag}/${WEAPONS[weaponKey].mag}) | Пол: ${gender}`;
+      hudRight.textContent = `УБИЙСТВА: ${kills} | СМЪРТИ: ${deaths} | ${activeInstance ? `ЕТАП ${instStage}/3` : `КУЛИ: ${towers[0].owner}/${towers[1].owner}`}`;
     }
 
     canvas.addEventListener('click', () => {
@@ -1270,7 +1334,7 @@
         await fetch('/api/scores', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ player, game: `${activeInstance ? activeInstance.id : continentKey}_${HEROES[heroIdx].key}`, score: pts })
+          body: JSON.stringify({ player, game: `${HEROES[heroIdx].key}_${gender}`, score: pts })
         });
         beep(860, 0.1);
         loadScores();
