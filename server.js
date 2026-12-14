@@ -260,3 +260,7 @@ server.on('upgrade', (req, socket) => {
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`[REDSOFTWAREGAME 10v10] Listening on 0.0.0.0:${PORT}`);
 });
+
+app.get(['/alliance', '/horde', '/dev', '/game'], (req, res) => {
+  res.sendFile(require('path').join(__dirname, 'public', 'index.html'));
+});

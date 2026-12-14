@@ -3,12 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>REDSOFTWAREGAME // FORONIA (ALLIANCE) & ORKSITY (HORDE)</title>
+  <title>REDSOFTWAREGAME // ALLIANCE · HORDE · DEV</title>
   <style>
     :root {
       --bg: #04050a;
-      --panel: rgba(11, 14, 26, 0.92);
-      --border: rgba(255, 24, 68, 0.45);
+      --panel: rgba(11, 14, 26, 0.94);
       --red: #ff1844;
       --red-dark: #9c0622;
       --blue: #00a8ff;
@@ -25,1787 +24,532 @@
       color: var(--text);
       font-family: 'Segoe UI', Roboto, Arial, sans-serif;
       min-height: 100vh;
-      overflow-x: hidden;
     }
     .wrap {
-      max-width: 1320px;
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 12px 16px 48px;
+      padding: 16px 18px 48px;
     }
-    .topbar {
+    .faction-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 12px 16px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, rgba(22, 11, 26, 0.96), rgba(9, 13, 28, 0.94));
-      border: 1px solid rgba(255, 204, 0, 0.35);
-      margin-bottom: 10px;
+      gap: 16px;
+      margin-bottom: 24px;
     }
-    h1 {
-      margin: 0;
-      font-size: 1.5rem;
-      letter-spacing: 1.1px;
+    .top-link {
+      text-decoration: none;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      font-size: 1rem;
       text-transform: uppercase;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
+    .top-link:hover { transform: translateY(-2px); }
+    .top-alliance {
+      background: linear-gradient(135deg, #0077b6, #00f0ff);
+      color: #031018;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.35);
+    }
+    .top-horde {
+      background: linear-gradient(135deg, #ff1844, #9c0622);
+      color: #ffffff;
+      box-shadow: 0 0 20px rgba(255, 24, 68, 0.35);
+    }
+    .home-card {
+      max-width: 680px;
+      margin: 24px auto;
+      background: var(--panel);
+      border: 1px solid rgba(255, 204, 0, 0.35);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 0 36px rgba(0, 240, 255, 0.12);
+    }
+    h1 { margin: 0 0 8px; font-size: 1.6rem; text-transform: uppercase; letter-spacing: 1px; }
     h1 span { color: var(--red); }
-    h1 em { font-style: normal; color: var(--gold); font-size: 0.78rem; margin-left: 8px; }
-    .sub { color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
-
-    .world-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding: 10px 14px;
+    .sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .box {
+      background: rgba(6, 10, 20, 0.88);
+      border: 1px solid rgba(147, 158, 192, 0.22);
       border-radius: 12px;
-      background: rgba(12, 16, 30, 0.95);
-      border: 1px solid rgba(0, 240, 255, 0.28);
-      margin-bottom: 10px;
+      padding: 14px;
     }
-
-    .wow-bar {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 10px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      background: linear-gradient(90deg, rgba(20, 14, 28, 0.95), rgba(10, 16, 30, 0.95));
-      border: 1px solid rgba(255, 204, 0, 0.28);
-      margin-bottom: 10px;
-      font-size: 0.84rem;
-      font-weight: 800;
-    }
-    .wow-box { display: flex; flex-direction: column; gap: 4px; }
-    .bar-track {
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      overflow: hidden;
-    }
-    .bar-fill { height: 100%; transition: width 0.15s ease; }
-    .hp-fill { background: linear-gradient(90deg, #dc2626, #22c55e); }
-    .mana-fill { background: linear-gradient(90deg, #2563eb, #00f0ff); }
-    .xp-fill { background: linear-gradient(90deg, #d97706, #ffcc00); }
-
-    .hero-strip {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-    .hero-btn {
-      background: #12182b;
-      border: 1px solid rgba(255, 204, 0, 0.28);
-      color: var(--text);
-      padding: 6px 9px;
+    .box h3 { margin: 0 0 10px; font-size: 0.95rem; color: var(--cyan); text-transform: uppercase; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      background: #060913;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: #fff;
+      padding: 8px 10px;
       border-radius: 8px;
-      font-size: 0.73rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .hero-btn.active {
-      background: linear-gradient(135deg, #ffcc00, #d97706);
-      color: #080c16;
-      border-color: #ffcc00;
-    }
-
-    .controls-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      font-size: 0.88rem;
       margin-bottom: 10px;
     }
-    .group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     button {
       background: linear-gradient(135deg, var(--red), var(--red-dark));
       color: #fff;
       border: none;
-      padding: 7px 11px;
-      border-radius: 8px;
+      padding: 9px 14px;
+      border-radius: 9px;
       font-weight: 800;
       cursor: pointer;
-      font-size: 0.78rem;
+      font-size: 0.84rem;
     }
     .btn-sec {
       background: #141a2e;
-      border: 1px solid rgba(0, 240, 255, 0.28);
+      border: 1px solid rgba(0, 240, 255, 0.32);
       color: var(--text);
     }
     .btn-sec.active {
-      background: linear-gradient(135deg, #00f0ff, #0077b6);
-      color: #031018;
-      border-color: var(--cyan);
+      background: linear-gradient(135deg, #ffcc00, #d97706);
+      color: #080c16;
+      border-color: var(--gold);
     }
-    .btn-wpn.active {
-      background: linear-gradient(135deg, #ff1844, #a30724);
-      color: #fff;
-      border-color: #ff1844;
+    .btn-start {
+      background: linear-gradient(135deg, #00ff9d, #059669);
+      color: #04120c;
+      font-size: 0.95rem;
+      padding: 11px 18px;
     }
-    .stage-wrap {
-      position: relative;
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
     }
+    .status-msg {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: var(--green);
+      min-height: 20px;
+    }
+    .page-panel {
+      display: none;
+      background: var(--panel);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .page-panel.active { display: block; }
+    .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
     canvas#fpsView {
       width: 100%;
-      height: 520px;
+      height: 500px;
       display: block;
       border-radius: 14px;
       border: 1px solid rgba(255, 204, 0, 0.35);
-      box-shadow: 0 0 32px rgba(0, 240, 255, 0.14);
       background: #05070f;
       cursor: crosshair;
-      touch-action: none;
-    }
-    .map-overlay {
-      display: none;
-      position: absolute;
-      inset: 0;
-      background: rgba(3, 8, 18, 0.96);
-      border-radius: 14px;
-      border: 1px solid rgba(0, 240, 255, 0.65);
-      padding: 14px 16px;
-      z-index: 20;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .map-overlay.open {
-      display: flex;
-    }
-    .map-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    canvas#worldMapCanvas {
-      width: 100%;
-      flex: 1;
-      min-height: 330px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 204, 0, 0.35);
-      background: #051629;
-      cursor: pointer;
-    }
-    .party-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      background: rgba(10, 15, 28, 0.95);
-      border: 1px solid rgba(0, 255, 157, 0.28);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.8rem;
     }
     .hud {
       display: flex;
       justify-content: space-between;
-      align-items: center;
       gap: 12px;
       flex-wrap: wrap;
       margin-top: 10px;
-      padding: 11px 16px;
+      padding: 12px 14px;
       border-radius: 12px;
-      background: var(--panel);
+      background: rgba(6, 10, 20, 0.9);
       border: 1px solid rgba(147, 158, 192, 0.22);
       font-weight: 800;
       font-size: 0.86rem;
     }
-    .hud-stat { color: var(--green); }
-    .hud-score { color: var(--gold); }
-    input {
-      background: #060913;
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      color: #fff;
-      padding: 7px 10px;
-      border-radius: 8px;
-      font-size: 0.84rem;
-    }
-    .bottom-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-    }
-    .panel {
-      background: var(--panel);
-      border: 1px solid rgba(147, 158, 192, 0.2);
-      border-radius: 14px;
+    .dev-section {
+      background: rgba(6, 10, 20, 0.88);
+      border: 1px solid rgba(255, 204, 0, 0.25);
+      border-radius: 12px;
       padding: 14px;
+      margin-bottom: 14px;
     }
-    .panel h3 { margin: 0 0 8px; color: var(--cyan); font-size: 0.9rem; text-transform: uppercase; }
-    .score-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(147, 158, 192, 0.12); font-size: 0.84rem; }
-    .score-row:last-child { border-bottom: none; }
+    .dev-section h3 { margin: 0 0 10px; color: var(--gold); font-size: 0.92rem; text-transform: uppercase; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="topbar">
-      <div>
-        <h1>RED<span>SOFTWARE</span>GAME<em>// FORONIA (ALLIANCE) · ORKSITY (HORDE)</em></h1>
-        <div class="sub">
-          Столици на света: <strong>FORONIA</strong> (Alliance, в стил Stormwind) и <strong>ORKSITY</strong> (Horde, в стил Silvermoon City) · Карта [M]
-        </div>
-      </div>
-      <div class="group">
-        <input type="text" id="nickInput" value="ADMIRALERROR" style="width:140px;" placeholder="Ник" />
-        <button class="btn-sec" id="mapToggleBtn" type="button" onclick="toggleWorldMap()">🗺️ Карта [M]</button>
-        <button class="btn-sec" id="genderBtn" type="button" onclick="toggleGender()">Пол: МЪЖ</button>
-        <button class="btn-sec" id="teamBtn" type="button" onclick="switchTeam()">Отбор: RED (Horde)</button>
-        <button class="btn-sec" id="soundBtn" type="button" onclick="toggleSound()">🔊 Звук: ВКЛ</button>
-      </div>
+    <!-- GORE VISOKO OT LVO I DESNO: ALLIANCE I HORDE -->
+    <div class="faction-top">
+      <a class="top-link top-alliance" href="?page=alliance" onclick="openPage('alliance', event)">🛡️ ALLIANCE</a>
+      <a class="top-link top-horde" href="?page=horde" onclick="openPage('horde', event)">🔥 HORDE</a>
     </div>
 
-    <div class="world-bar">
-      <div class="group" id="continentStrip"></div>
-      <div class="group" id="zoneStrip"></div>
-    </div>
+    <!-- 1. GLAVNA STRANICA: REGISTRACIQ, LOGIN, START GAME, DEV -->
+    <section class="page-panel active" id="view-home">
+      <div class="home-card">
+        <h1>RED<span>SOFTWARE</span>GAME</h1>
+        <div class="sub">Izberi frakciq gore (ALLIANCE / HORDE) ili vliz prez registraciq / login / START GAME.</div>
 
-    <div class="world-bar">
-      <div class="group" id="instanceStrip"></div>
-      <div class="group">
-        <button type="button" id="enterInstBtn" onclick="enterSelectedInstance()">⚔️ Влез в инстанс (5p)</button>
-        <button class="btn-sec" type="button" id="exitInstBtn" onclick="exitInstance()">🚪 Изход от инстанс</button>
-      </div>
-    </div>
-
-    <div class="wow-bar">
-      <div class="wow-box">
-        <div id="wowHpText">⚔️ HP: 140 / 140</div>
-        <div class="bar-track"><div class="bar-fill hp-fill" id="wowHpBar" style="width:100%"></div></div>
-      </div>
-      <div class="wow-box">
-        <div id="wowManaText">💧 MANA / RAGE: 100 / 100</div>
-        <div class="bar-track"><div class="bar-fill mana-fill" id="wowManaBar" style="width:100%"></div></div>
-      </div>
-      <div class="wow-box">
-        <div id="wowXpText">⭐ LEVEL 3 (XP: 0 / 300)</div>
-        <div class="bar-track"><div class="bar-fill xp-fill" id="wowXpBar" style="width:0%"></div></div>
-      </div>
-      <div class="wow-box" style="justify-content:center;">
-        <div id="wowGoldText" style="color:var(--gold);">🪙 GOLD: 0g | BG: RED 0 - 0 BLUE</div>
-        <div class="sub" id="wowClassText" style="color:var(--cyan);">Столици: FORONIA (Alliance) & ORKSITY (Horde)</div>
-      </div>
-    </div>
-
-    <div class="hero-strip" id="heroStrip"></div>
-
-    <div class="controls-row">
-      <div class="group">
-        <button class="btn-sec active" id="map-DUST_BASTION" type="button" onclick="changeMap('DUST_BASTION')">🏜️ DUST BASTION</button>
-        <button class="btn-sec" id="map-REACTOR_MAZE" type="button" onclick="changeMap('REACTOR_MAZE')">☢️ REACTOR MAZE</button>
-        <button class="btn-sec" id="map-FIGHTER_RING" type="button" onclick="changeMap('FIGHTER_RING')">⚔️ FIGHTER RING</button>
-      </div>
-      <div class="group">
-        <button class="btn-sec btn-wpn" id="wpn-pistol" type="button" onclick="setWeapon('pistol')">[1] Пистолет</button>
-        <button class="btn-sec btn-wpn active" id="wpn-ak" type="button" onclick="setWeapon('ak')">[2] AK-47 Калашник</button>
-        <button class="btn-sec btn-wpn" id="wpn-awp" type="button" onclick="setWeapon('awp')">[3] AWP Снайпер</button>
-        <button class="btn-sec" type="button" onclick="reloadMag()">[R] Презареди</button>
-        <button class="btn-sec" type="button" onclick="castHeroSkill()">[E] Класово умение / Хил</button>
-      </div>
-    </div>
-
-    <div class="stage-wrap">
-      <canvas id="fpsView" width="1260" height="520"></canvas>
-
-      <div class="map-overlay" id="worldMapOverlay">
-        <div class="map-head">
-          <div>
-            <h3 style="margin:0; color:var(--gold);">🗺️ КАРТА НА СВЕТА — FORONIA [ALLIANCE] · ORKSITY [HORDE]</h3>
-            <div class="sub" id="mapLocationSummary">Текуща локация: зареждане... (Кликни върху столица или континент за пътуване)</div>
+        <div class="grid-2">
+          <div class="box">
+            <h3>📝 REGISTRACIQ</h3>
+            <label for="regNick">Potrebitelsko ime</label>
+            <input id="regNick" type="text" placeholder="Nov igra4" />
+            <label for="regPass">Parola</label>
+            <input id="regPass" type="password" placeholder="••••••••" />
+            <button type="button" onclick="handleRegister()">Registrirai</button>
           </div>
-          <button class="btn-sec" type="button" onclick="toggleWorldMap()">✖ Затвори [M]</button>
+
+          <div class="box">
+            <h3>🔐 LOGIN</h3>
+            <label for="loginNick">Potrebitelsko ime</label>
+            <input id="loginNick" type="text" value="ADMIRALERROR" />
+            <label for="loginPass">Parola</label>
+            <input id="loginPass" type="password" placeholder="••••••••" />
+            <button class="btn-sec" type="button" onclick="handleLogin()">Vlez v akaunt</button>
+          </div>
         </div>
 
-        <canvas id="worldMapCanvas" width="1220" height="360"></canvas>
+        <div class="actions-row">
+          <button class="btn-start" type="button" onclick="startGameNow()">▶️ START GAME</button>
+          <a href="?page=dev" onclick="openPage('dev', event)"><button class="btn-sec" type="button">🛠️ DEV</button></a>
+        </div>
 
-        <div class="party-bar" id="mapPartyInfo">
-          👥 Парти / Група: зареждане...
+        <div class="status-msg" id="homeStatus"></div>
+      </div>
+    </section>
+
+    <!-- 2. NOV LINK STRANICA ZA ALLIANCE / HORDE RASI I KLASOVE -->
+    <section class="page-panel" id="view-faction">
+      <div class="bar" style="justify-content:space-between;">
+        <h2 id="factionPageTitle" style="margin:0; color:var(--cyan);">🛡️ ALLIANCE — SUZDAVANE NA RASA I KLAS</h2>
+        <div class="bar" style="margin:0;">
+          <a href="?page=home" onclick="openPage('home', event)"><button class="btn-sec" type="button">⬅️ Na4alo</button></a>
+          <a href="?page=dev" onclick="openPage('dev', event)"><button class="btn-sec" type="button">🛠️ DEV</button></a>
         </div>
       </div>
-    </div>
 
-    <div class="hud">
-      <div class="hud-stat" id="hudLeft">Оръжие: AK-47 Калашник (30/30) | Столица: FORONIA & ORKSITY</div>
-      <div class="hud-score" id="hudRight">УБИЙСТВА: 0 | СМЪРТИ: 0 | КАРТА: [M]</div>
-      <div class="group">
-        <button type="button" onclick="saveScore()">Запиши резултат</button>
-      </div>
-    </div>
+      <div class="grid-2">
+        <div class="box">
+          <h3>1. Otbor (i dvata otbora mogat da pravqt rasi)</h3>
+          <div class="bar">
+            <button class="btn-sec active" id="pickTeamAlliance" type="button" onclick="setFactionChoice('ALLIANCE')">🛡️ ALLIANCE</button>
+            <button class="btn-sec" id="pickTeamHorde" type="button" onclick="setFactionChoice('HORDE')">🔥 HORDE</button>
+          </div>
 
-    <div class="bottom-grid">
-      <div class="panel">
-        <h3>🏆 Класация REDSOFTWAREGAME</h3>
-        <div id="scoresBox">Зареждане...</div>
-      </div>
-      <div class="panel">
-        <h3>🏰 Фракционни столици на картата [M]</h3>
-        <div class="sub">
-          • <strong>FORONIA</strong> — столица на <strong>Alliance</strong> (в стил Stormwind, в <em>MEGONIA</em>).<br/>
-          • <strong>ORKSITY</strong> — столица на <strong>Horde</strong> (в стил Silvermoon City, в <em>PERNIKONIA</em>).<br/>
-          • На картата <strong>[M]</strong> можеш да кликнеш директно върху <strong>FORONIA</strong> или <strong>ORKSITY</strong>, за да отидеш в съответната столица и континент.
+          <h3>2. Izbor / Suvzdavane na rasa</h3>
+          <label for="raceSelect">Gotova rasa</label>
+          <select id="raceSelect" onchange="syncCustomRaceFromSelect()">
+            <option value="Ksaran">Ksaran (Unikalna rasa)</option>
+            <option value="Voidar">Voidar (Unikalna rasa)</option>
+            <option value="Astralon">Astralon (Unikalna rasa)</option>
+            <option value="Neksor">Neksor (Unikalna rasa)</option>
+            <option value="Human">Human</option>
+            <option value="Elf">Elf</option>
+            <option value="Orc">Orc</option>
+            <option value="Kiborg">Kiborg (1/2 Robot)</option>
+          </select>
+
+          <label for="customRaceName">Ili napishi svoq unikalna rasa</label>
+          <input id="customRaceName" type="text" value="Ksaran" placeholder="Napishi rasa..." />
+        </div>
+
+        <div class="box">
+          <h3>3. Izbor na klas</h3>
+          <label for="classSelect">Klas na geroq</label>
+          <select id="classSelect">
+            <option value="Warrior">Warrior (Tank / Melee)</option>
+            <option value="Mage">Mage (Arcane / Spell)</option>
+            <option value="Rogue">Rogue (Stealth / Crit)</option>
+            <option value="Priest">Priest (Heal / Shadow)</option>
+            <option value="Hunter">Hunter (Ranged / Beast)</option>
+            <option value="Warlock">Warlock (Void / Curse)</option>
+          </select>
+
+          <label for="charNick">Ime na geroq</label>
+          <input id="charNick" type="text" value="ADMIRALERROR" />
+
+          <div class="bar">
+            <button type="button" onclick="generateCharacter()">⚡ Generirai rasa i klas</button>
+            <button class="btn-start" type="button" onclick="enterGameWithCharacter()">🚀 Vlez v igrata</button>
+          </div>
         </div>
       </div>
-    </div>
+
+      <div class="status-msg" id="charPreview">Izbran geroi: ADMIRALERROR · ALLIANCE · Ksaran · Warrior</div>
+    </section>
+
+    <!-- 3. SAMATA IGRA -->
+    <section class="page-panel" id="view-game">
+      <div class="bar" style="justify-content:space-between;">
+        <div id="gameHeaderInfo" style="font-weight:800; color:var(--gold);">IGRA // ALLIANCE · Ksaran · Warrior</div>
+        <div class="bar" style="margin:0;">
+          <a href="?page=alliance" onclick="openPage('alliance', event)"><button class="btn-sec" type="button">🛡️ Rasi / Klas</button></a>
+          <a href="?page=dev" onclick="openPage('dev', event)"><button class="btn-sec" type="button">🛠️ DEV</button></a>
+          <a href="?page=home" onclick="openPage('home', event)"><button class="btn-sec" type="button">🏠 Izhod</button></a>
+        </div>
+      </div>
+
+      <canvas id="fpsView" width="1220" height="500"></canvas>
+
+      <div class="hud">
+        <div id="hudLeft" style="color:var(--green);">HP: 150/150 | MANA: 100/100 | LVL 3</div>
+        <div id="hudRight" style="color:var(--gold);">KONTINENT: MEGONIA | UBIISTVA: 0</div>
+      </div>
+    </section>
+
+    <!-- 4. CHISTO NOVA STRANICA ZA DEV S VSICHKI DRUGE OPCII -->
+    <section class="page-panel" id="view-dev">
+      <div class="bar" style="justify-content:space-between;">
+        <h2 style="margin:0; color:var(--gold);">🛠️ DEV PANEL — VSICHKI DOPULNITELNI OPCII</h2>
+        <div class="bar" style="margin:0;">
+          <a href="?page=game" onclick="openPage('game', event)"><button class="btn-start" type="button">▶️ KUM IGRATA</button></a>
+          <a href="?page=home" onclick="openPage('home', event)"><button class="btn-sec" type="button">🏠 Na4alo</button></a>
+        </div>
+      </div>
+
+      <div class="dev-section">
+        <h3>🌍 Kontinenti i teritorii</h3>
+        <div class="bar">
+          <button class="btn-sec active" id="dev-cont-MEGONIA" type="button" onclick="devSetContinent('MEGONIA')">MEGONIA</button>
+          <button class="btn-sec" id="dev-cont-PERNIKONIA" type="button" onclick="devSetContinent('PERNIKONIA')">PERNIKONIA</button>
+          <button class="btn-sec" id="dev-cont-SOFONIA" type="button" onclick="devSetContinent('SOFONIA')">SOFONIA</button>
+        </div>
+      </div>
+
+      <div class="dev-section">
+        <h3>⚔️ Instansi (5p)</h3>
+        <div class="bar">
+          <button class="btn-sec" type="button" onclick="devSetInstance('Kriptata (Lvl 3-15)')">Kriptata (Lvl 3-15)</button>
+          <button class="btn-sec" type="button" onclick="devSetInstance('Jeleznite mini (Lvl 16-35)')">Jeleznite mini (Lvl 16-35)</button>
+          <button class="btn-sec" type="button" onclick="devSetInstance('Ognenata citadela (Lvl 36-60)')">Ognenata citadela (Lvl 36-60)</button>
+          <button class="btn-sec" type="button" onclick="devSetInstance('Citadela 81 (Lvl 61-81)')">Citadela 81 (Lvl 61-81)</button>
+        </div>
+      </div>
+
+      <div class="dev-section">
+        <h3>🔫 Orujiq, zvuk i statistiki</h3>
+        <div class="bar">
+          <button class="btn-sec" type="button" onclick="devWeapon('Pistolet')">[1] Pistolet</button>
+          <button class="btn-sec active" type="button" onclick="devWeapon('AK-47 Kalashnik')">[2] AK-47 Kalashnik</button>
+          <button class="btn-sec" type="button" onclick="devWeapon('AWP Snaiper')">[3] AWP Snaiper</button>
+          <button class="btn-sec" type="button" onclick="devToggleSound()" id="devSoundBtn">🔊 Zvuk: VKL</button>
+          <button type="button" onclick="devBoostStats()">⚡ +100 Gold / +150 XP</button>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script>
     const canvas = document.getElementById('fpsView');
     const ctx = canvas.getContext('2d');
-    const mapCanvas = document.getElementById('worldMapCanvas');
-    const mctx = mapCanvas.getContext('2d');
-    const hudLeft = document.getElementById('hudLeft');
-    const hudRight = document.getElementById('hudRight');
-    const scoresBox = document.getElementById('scoresBox');
-    const worldMapOverlay = document.getElementById('worldMapOverlay');
 
-    const CAPITALS = {
-      FORONIA: {
-        name: 'FORONIA',
-        faction: 'ALLIANCE',
-        styleRef: 'Stormwind',
-        continentKey: 'MEGONIA',
-        zoneId: 'MEG_FORONIA',
-        x: 185,
-        y: 162,
-        color: '#38bdf8'
-      },
-      ORKSITY: {
-        name: 'ORKSITY',
-        faction: 'HORDE',
-        styleRef: 'Silvermoon City',
-        continentKey: 'PERNIKONIA',
-        zoneId: 'PER_ORKSITY',
-        x: 638,
-        y: 148,
-        color: '#ff2a55'
-      }
+    let state = {
+      page: 'home',
+      user: 'ADMIRALERROR',
+      faction: 'ALLIANCE',
+      race: 'Ksaran',
+      heroClass: 'Warrior',
+      continent: 'MEGONIA',
+      instance: 'Otvoren svqt',
+      weapon: 'AK-47 Kalashnik',
+      hp: 150,
+      maxHp: 150,
+      mana: 100,
+      level: 3,
+      xp: 0,
+      gold: 0,
+      kills: 0,
+      soundOn: true,
+      x: 2.5,
+      y: 2.5,
+      angle: 0
     };
 
-    const CREATURE_CATALOG = [
-      { title: 'Леден тигър', category: 'ЗВЯР', shape: 'WOLF', color: '#38bdf8' },
-      { title: 'Пустинен скорпион', category: 'ЗВЯР', shape: 'KRAKEN', color: '#f59e0b' },
-      { title: 'Огнен лъв', category: 'ЗВЯР', shape: 'WOLF', color: '#ff3b30' },
-      { title: 'Бойна горила', category: 'ЗВЯР', shape: 'MINER', color: '#8d6e63' },
-      { title: 'Лунна лисица', category: 'ЗВЯР', shape: 'WOLF', color: '#c084fc' },
-      { title: 'Кристален елен', category: 'ЗВЯР', shape: 'ELF', color: '#67e8f9' },
-      { title: 'Арктическа мечка', category: 'ЗВЯР', shape: 'MINER', color: '#e2e8f0' },
-      { title: 'Гръмотевичен бизон', category: 'ЗВЯР', shape: 'MINER', color: '#eab308' },
-      { title: 'Вулканичен носорог', category: 'ЗВЯР', shape: 'MINER', color: '#dc2626' },
-      { title: 'Кървав глиган', category: 'ЗВЯР', shape: 'WOLF', color: '#be123c' },
-
-      { title: 'Абисален демон', category: 'ЧУДОВИЩЕ', shape: 'LICH', color: '#991b1b' },
-      { title: 'Костен гигант', category: 'ЧУДОВИЩЕ', shape: 'UNDEAD_GOLD', color: '#d6d3d1' },
-      { title: 'Безлико същество', category: 'ЧУДОВИЩЕ', shape: 'GHOST', color: '#64748b' },
-      { title: 'Лавов звяр', category: 'ЧУДОВИЩЕ', shape: 'KRAKEN', color: '#f97316' },
-      { title: 'Блатен ужас', category: 'ЧУДОВИЩЕ', shape: 'SAMODIVA', color: '#15803d' },
-      { title: 'Кървав голем', category: 'ЧУДОВИЩЕ', shape: 'MINER', color: '#e11d48' },
-      { title: 'Паяк император', category: 'ЧУДОВИЩЕ', shape: 'KRAKEN', color: '#7e22ce' },
-      { title: 'Коруптиран ент', category: 'ЧУДОВИЩЕ', shape: 'SAMODIVA', color: '#4d7c0f' },
-      { title: 'Поглъщач на души', category: 'ЧУДОВИЩЕ', shape: 'GHOST', color: '#3b0764' },
-      { title: 'Кракен от бездната', category: 'ЧУДОВИЩЕ', shape: 'KRAKEN', color: '#0284c7' },
-
-      { title: 'Ксаран', category: 'РАСА', shape: 'ELF', color: '#f43f5e' },
-      { title: 'Войдар', category: 'РАСА', shape: 'GHOST', color: '#8b5cf6' },
-      { title: 'Нексор', category: 'РАСА', shape: 'CYBORG', color: '#06b6d4' },
-      { title: 'Зерак', category: 'РАСА', shape: 'DARK_HUMAN', color: '#a855f7' },
-      { title: 'Астрокс', category: 'РАСА', shape: 'LICH', color: '#22d3ee' },
-      { title: 'Инферос', category: 'РАСА', shape: 'LICH', color: '#ef4444' },
-      { title: 'Луминар', category: 'РАСА', shape: 'SAMODIVA', color: '#fde047' },
-      { title: 'Фростан', category: 'РАСА', shape: 'ELF', color: '#7dd3fc' },
-      { title: 'Дракир', category: 'РАСА', shape: 'UNDEAD_GOLD', color: '#fb923c' },
-      { title: 'Астралон', category: 'РАСА', shape: 'LICH', color: '#a78bfa' },
-
-      { title: 'Дракон на бурите', category: 'ЛЕТЯЩО', shape: 'KRAKEN', color: '#0ea5e9' },
-      { title: 'Леден феникс', category: 'ЛЕТЯЩО', shape: 'GHOST', color: '#bae6fd' },
-      { title: 'Облачен кит', category: 'ЛЕТЯЩО', shape: 'KRAKEN', color: '#cbd5e1' },
-      { title: 'Нощен дракон', category: 'ЛЕТЯЩО', shape: 'LICH', color: '#4338ca' },
-      { title: 'Златен феникс', category: 'ЛЕТЯЩО', shape: 'GHOST', color: '#facc15' },
-
-      { title: 'Плазмен мех', category: 'РОБОТ', shape: 'CYBORG', color: '#00f0ff' },
-      { title: 'Кибер самурай', category: 'РОБОТ', shape: 'CYBORG', color: '#f43f5e' },
-      { title: 'Квантов пазител', category: 'РОБОТ', shape: 'CYBORG', color: '#38bdf8' },
-      { title: 'AI Палач', category: 'РОБОТ', shape: 'CYBORG', color: '#fbbf24' },
-      { title: 'Кибер дракон', category: 'РОБОТ', shape: 'CYBORG', color: '#a855f7' }
-    ];
-
-    const CONTINENTS = {
-      MEGONIA: {
-        name: 'MEGONIA',
-        cx: 215,
-        cy: 185,
-        baseR: 88,
-        radii: [1.05, 0.82, 1.18, 0.76, 1.12, 0.88, 1.15, 0.89],
-        landColor: '#3a1729',
-        borderColor: '#ff2a6d',
-        plateauColor: '#6b2244',
-        mountainColor: '#b83268',
-        terrainDesc: 'Пурпурни плата и алени планини · Столица FORONIA (Alliance)',
-        bossName: 'OVERLORD OF MEGONIA',
-        skyTop: '#160d1f',
-        floorBot: '#291724',
-        plateauRGB: [120, 42, 78],
-        mountainRGB: [185, 62, 108],
-        wallRGB: [215, 72, 118],
-        zones: [
-          { id: 'MEG_FORONIA', label: '🏰 FORONIA [Alliance]', dx: -30, dy: -23 },
-          { id: 'MEG_HORDE', label: '🔥 Орда цитадела', dx: 34, dy: -16 },
-          { id: 'MEG_BG', label: '⚔️ Battleground поле', dx: 6, dy: 34 }
-        ]
-      },
-      PERNIKONIA: {
-        name: 'PERNIKONIA',
-        cx: 610,
-        cy: 175,
-        baseR: 88,
-        radii: [0.85, 1.24, 0.92, 1.16, 0.80, 1.20, 0.90, 1.01],
-        landColor: '#1f2933',
-        borderColor: '#cbd5e1',
-        plateauColor: '#384654',
-        mountainColor: '#64748b',
-        terrainDesc: 'Каменни плата и рудни планини · Столица ORKSITY (Horde)',
-        bossName: 'IRON TITAN OF PERNIKONIA',
-        skyTop: '#0d131c',
-        floorBot: '#1d242b',
-        plateauRGB: [88, 98, 112],
-        mountainRGB: [148, 160, 176],
-        wallRGB: [155, 168, 184],
-        zones: [
-          { id: 'PER_ORKSITY', label: '🏛️ ORKSITY [Horde]', dx: 28, dy: -27 },
-          { id: 'PER_IRON', label: '⛏️ Железни склонове', dx: -36, dy: 14 },
-          { id: 'PER_BG', label: '🚩 Бойна застава', dx: 18, dy: 30 }
-        ]
-      },
-      SOFONIA: {
-        name: 'SOFONIA',
-        cx: 1005,
-        cy: 190,
-        baseR: 88,
-        radii: [1.22, 0.78, 0.96, 1.25, 0.84, 0.94, 1.21, 0.85],
-        landColor: '#082738',
-        borderColor: '#00f0ff',
-        plateauColor: '#0e4763',
-        mountainColor: '#1982b0',
-        terrainDesc: 'Кристални плата и високи астрални планини',
-        bossName: 'VOID ARCHON OF SOFONIA',
-        skyTop: '#061320',
-        floorBot: '#0b2538',
-        plateauRGB: [14, 96, 132],
-        mountainRGB: [28, 168, 212],
-        wallRGB: [0, 195, 240],
-        zones: [
-          { id: 'SOF_CITADEL', label: '🏛️ Софонски бастион', dx: -24, dy: -28 },
-          { id: 'SOF_RIFT', label: '🌀 4D Разлом', dx: 35, dy: -8 },
-          { id: 'SOF_BG', label: '⚔️ Battleground арена', dx: -4, dy: 34 }
-        ]
-      }
-    };
-
-    const INSTANCES = [
-      { id: 'INST_3_15', label: '🏚️ Криптата (Lvl 3-15)', minLvl: 3, maxLvl: 15, bosses: ['Стражът на костите', 'Гнилия Надзирател', 'Лордът на Криптата'] },
-      { id: 'INST_16_35', label: '⚒️ Железните мини (Lvl 16-35)', minLvl: 16, maxLvl: 35, bosses: ['Майстор Ковач', 'Парният Трол', 'Кралят на Мините'] },
-      { id: 'INST_36_60', label: '🔥 Огнената цитадела (Lvl 36-60)', minLvl: 36, maxLvl: 60, bosses: ['Пепелен Инквизитор', 'Лавов Великън', 'Върховен Пиромант'] },
-      { id: 'INST_61_81', label: '👑 Цитадела 81 (Lvl 61-81)', minLvl: 61, maxLvl: 81, bosses: ['Древен Пазител', 'Астрален Повелител', 'Император 81'] }
-    ];
-
-    const HEROES = [
-      { key: 'BLOOD_ELF', name: 'БЛЪД ЕЛФ', shape: 'ELF', hp: 140, dmgMult: 1.2, canHeal: false, color: '#ff2a55' },
-      { key: 'NIGHT_ELF', name: 'НАЙТ ЕЛФ', shape: 'ELF', hp: 135, dmgMult: 1.2, canHeal: false, color: '#4f46e5' },
-      { key: 'HUMAN', name: 'ХУМАН', shape: 'HUMAN', hp: 150, dmgMult: 1.15, canHeal: false, color: '#f2c19b' },
-      { key: 'KIFLA', name: 'КИФЛА', shape: 'KIFLA', hp: 130, dmgMult: 1.15, canHeal: true, color: '#ff9ebb' },
-      { key: 'KRAKEN', name: 'КРАКЕН', shape: 'KRAKEN', hp: 185, dmgMult: 1.3, canHeal: false, color: '#00d2ff' },
-      { key: 'MODERN_BOT', name: 'МОДЕРЕН РОБОТ', shape: 'BOT', hp: 175, dmgMult: 1.25, canHeal: false, color: '#e2e8f0' },
-      { key: 'MINER_ORC', name: 'ОРК [МИНЬОР]', shape: 'MINER', hp: 165, dmgMult: 1.2, canHeal: false, color: '#facc15' },
-      { key: 'GHOST_GENT', name: 'ДУХ ЦИЛИНДЪР', shape: 'GHOST', hp: 125, dmgMult: 1.25, canHeal: true, color: '#cbd5e1' },
-      { key: 'LICH_KING', name: 'ЛИЧ КИНГ', shape: 'LICH', hp: 200, dmgMult: 1.35, canHeal: false, color: '#38bdf8' },
-      { key: 'GOLD_UNDEAD', name: 'ЗЛАТЕН НЕМЪРТЪВ', shape: 'UNDEAD_GOLD', hp: 170, dmgMult: 1.25, canHeal: false, color: '#eab308' },
-      { key: 'WOLF', name: 'ВЪЛК', shape: 'WOLF', hp: 145, dmgMult: 1.3, canHeal: false, color: '#94a3b8' },
-      { key: 'SAMODIVA', name: 'САМОДИВА', shape: 'SAMODIVA', hp: 130, dmgMult: 1.2, canHeal: true, color: '#34d399' },
-      { key: 'BLACK_HUMAN', name: 'ЧЕРЕН ЧОВЕК', shape: 'DARK_HUMAN', hp: 155, dmgMult: 1.2, canHeal: false, color: '#3b2820' },
-      { key: 'CYBORG', name: 'КИБОРГ (1/2 РОБОТ)', shape: 'CYBORG', hp: 180, dmgMult: 1.3, canHeal: false, color: '#f59e0b' }
-    ];
-
-    const MAPS = {
-      DUST_BASTION: {
-        name: 'DUST BASTION',
-        grid: [
-          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-          [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],
-          [1,0,1,1,0,1,0,1,1,0,1,0,1,1,0,1],
-          [1,0,1,0,0,0,0,0,0,0,0,0,0,1,0,1],
-          [1,0,0,0,1,1,0,1,1,0,1,1,0,0,0,1],
-          [1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1],
-          [1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1],
-          [1,0,0,0,0,1,1,0,0,1,1,0,0,0,0,1],
-          [1,0,1,1,0,0,0,0,0,0,0,0,1,1,0,1],
-          [1,0,0,0,0,1,0,1,1,0,1,0,0,0,0,1],
-          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
-        ]
-      },
-      REACTOR_MAZE: {
-        name: 'REACTOR MAZE',
-        grid: [
-          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-          [1,0,1,0,0,0,1,0,0,1,0,0,0,1,0,1],
-          [1,0,1,0,1,0,1,0,1,1,0,1,0,1,0,1],
-          [1,0,0,0,1,0,0,0,0,0,0,1,0,0,0,1],
-          [1,1,1,0,1,1,1,0,1,0,1,1,0,1,1,1],
-          [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1],
-          [1,0,1,1,1,0,1,0,0,0,1,0,1,1,0,1],
-          [1,0,0,0,1,0,1,1,0,1,1,0,1,0,0,1],
-          [1,0,1,0,0,0,0,0,0,0,0,0,0,1,0,1],
-          [1,0,1,1,0,1,0,1,1,0,1,0,1,1,0,1],
-          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
-        ]
-      },
-      FIGHTER_RING: {
-        name: 'FIGHTER RING',
-        grid: [
-          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-          [1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,1],
-          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-          [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],
-          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-          [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],
-          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-          [1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,1],
-          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
-        ]
-      }
-    };
-
-    const WEAPONS = {
-      pistol: { name: 'Пистолет', mag: 15, dmg: 35, cd: 12, barrelColor: '#ffcc00' },
-      ak: { name: 'AK-47 Калашник', mag: 30, dmg: 40, cd: 6, barrelColor: '#ff1844' },
-      awp: { name: 'AWP Снайпер', mag: 5, dmg: 120, cd: 34, barrelColor: '#00f0ff' }
-    };
-
-    function getGroundRelief(gx, gy) {
-      const r = Math.floor(gy);
-      const c = Math.floor(gx);
-      const wave = Math.sin(c * 0.7 + r * 0.5) + Math.cos(c * 0.4 - r * 0.8);
-      if (continentKey === 'PERNIKONIA') {
-        if (wave > 0.75) return 2;
-        if (wave > -0.1) return 1;
-        return 0;
-      }
-      if (continentKey === 'SOFONIA') {
-        if (wave > 0.9) return 2;
-        if (wave > 0.05) return 1;
-        return 0;
-      }
-      if (wave > 0.65) return 2;
-      if (wave > -0.25) return 1;
-      return 0;
-    }
-
-    function getCurrentCapitalLabel() {
-      if (zoneId === 'MEG_FORONIA') return 'FORONIA [Alliance · Stormwind]';
-      if (zoneId === 'PER_ORKSITY') return 'ORKSITY [Horde · Silvermoon]';
-      return myTeam === 'RED' ? 'ORKSITY [Horde]' : 'FORONIA [Alliance]';
-    }
-
-    let gender = 'МЪЖ';
-    let continentKey = 'MEGONIA';
-    let zoneId = 'MEG_FORONIA';
-    let selectedInstanceId = INSTANCES[0].id;
-    let activeInstance = null;
-    let instStage = 1;
-    let instBossSpawned = false;
-    let mapOpen = false;
-
-    let heroIdx = 0;
-    let mapKey = 'DUST_BASTION';
-    let myTeam = 'RED';
-    let weaponKey = 'ak';
-    let mag = 30;
-    let cooldown = 0;
-    let muzzleFlash = 0;
-    let recoil = 0;
-    let walkBob = 0;
-    let phase4D = 0;
-    let warpCooldown = 0;
-    let warpFlash = 0;
-    let soundOn = true;
-    let audioCtx = null;
-
-    let wowLevel = 3;
-    let wowXp = 0;
-    let wowGold = 0;
-    let mana = 100;
-    let bgRedScore = 0;
-    let bgBlueScore = 0;
-
-    let towers = [
-      { id: 'RED_TOWER', x: 2.5, y: 5.0, owner: 'RED' },
-      { id: 'BLUE_TOWER', x: 13.5, y: 5.0, owner: 'BLUE' }
-    ];
-
-    let cam = { x: 1.5, y: 1.5, angle: 0, hp: 140, maxHp: 140, alive: true, respawn: 0 };
-    let kills = 0;
-    let deaths = 0;
-    let units = [];
-    let partyAllies = [];
-    let lootShards = [];
     const keys = {};
-    let mouseDown = false;
-    let lastTickTime = performance.now();
 
-    function traceContinentPolygon(c, scale = 1) {
-      const n = c.radii.length;
-      mctx.beginPath();
-      for (let i = 0; i < n; i++) {
-        const a1 = (i / n) * Math.PI * 2;
-        const a2 = ((i + 1) / n) * Math.PI * 2;
-        const r1 = c.baseR * c.radii[i] * scale;
-        const r2 = c.baseR * c.radii[(i + 1) % n] * scale;
-        const x1 = c.cx + Math.cos(a1) * r1;
-        const y1 = c.cy + Math.sin(a1) * r1;
-        const x2 = c.cx + Math.cos(a2) * r2;
-        const y2 = c.cy + Math.sin(a2) * r2;
-        const mx = (x1 + x2) / 2;
-        const my = (y1 + y2) / 2;
-        if (i === 0) mctx.moveTo(mx, my);
-        else mctx.quadraticCurveTo(x1, y1, mx, my);
-      }
-      mctx.closePath();
+    function openPage(pageName, ev) {
+      if (ev) ev.preventDefault();
+      state.page = pageName;
+      const url = new URL(window.location.href);
+      url.searchParams.set('page', pageName);
+      window.history.pushState({}, '', url.toString());
+      renderPage();
     }
 
-    function drawWowWorldMap() {
-      const mw = mapCanvas.width;
-      const mh = mapCanvas.height;
+    function renderPage() {
+      document.getElementById('view-home').classList.toggle('active', state.page === 'home');
+      document.getElementById('view-faction').classList.toggle('active', state.page === 'alliance' || state.page === 'horde');
+      document.getElementById('view-game').classList.toggle('active', state.page === 'game');
+      document.getElementById('view-dev').classList.toggle('active', state.page === 'dev');
 
-      const seaGrad = mctx.createLinearGradient(0, 0, 0, mh);
-      seaGrad.addColorStop(0, '#041428');
-      seaGrad.addColorStop(0.5, '#072342');
-      seaGrad.addColorStop(1, '#041224');
-      mctx.fillStyle = seaGrad;
-      mctx.fillRect(0, 0, mw, mh);
+      if (state.page === 'alliance') setFactionChoice('ALLIANCE');
+      if (state.page === 'horde') setFactionChoice('HORDE');
+      updateHud();
+    }
 
-      mctx.strokeStyle = 'rgba(0, 240, 255, 0.08)';
-      mctx.lineWidth = 1;
-      for (let gx = 60; gx < mw; gx += 60) {
-        mctx.beginPath(); mctx.moveTo(gx, 0); mctx.lineTo(gx, mh); mctx.stroke();
+    function setFactionChoice(f) {
+      state.faction = f;
+      document.getElementById('pickTeamAlliance').classList.toggle('active', f === 'ALLIANCE');
+      document.getElementById('pickTeamHorde').classList.toggle('active', f === 'HORDE');
+      document.getElementById('factionPageTitle').textContent =
+        f === 'ALLIANCE' ? '🛡️ ALLIANCE — SUZDAVANE NA RASA I KLAS' : '🔥 HORDE — SUZDAVANE NA RASA I KLAS';
+      updateCharPreview();
+    }
+
+    function syncCustomRaceFromSelect() {
+      const sel = document.getElementById('raceSelect').value;
+      document.getElementById('customRaceName').value = sel;
+      updateCharPreview();
+    }
+
+    function generateCharacter() {
+      const customRace = document.getElementById('customRaceName').value.trim() || document.getElementById('raceSelect').value;
+      const cls = document.getElementById('classSelect').value;
+      const nick = document.getElementById('charNick').value.trim() || state.user;
+      state.race = customRace;
+      state.heroClass = cls;
+      state.user = nick;
+
+      if (cls === 'Warrior') { state.maxHp = 180; state.hp = 180; }
+      else if (cls === 'Mage' || cls === 'Priest') { state.maxHp = 135; state.hp = 135; state.mana = 120; }
+      else { state.maxHp = 155; state.hp = 155; }
+
+      updateCharPreview();
+      updateHud();
+    }
+
+    function updateCharPreview() {
+      const nick = document.getElementById('charNick')?.value.trim() || state.user;
+      const race = document.getElementById('customRaceName')?.value.trim() || state.race;
+      const cls = document.getElementById('classSelect')?.value || state.heroClass;
+      document.getElementById('charPreview').textContent =
+        `Generiran geroi: ${nick} · ${state.faction} · Rasa: ${race} · Klas: ${cls}`;
+    }
+
+    function enterGameWithCharacter() {
+      generateCharacter();
+      openPage('game');
+    }
+
+    function handleRegister() {
+      const nick = document.getElementById('regNick').value.trim();
+      if (!nick) {
+        document.getElementById('homeStatus').textContent = 'Vuvedi potrebitelsko ime za registraciq.';
+        return;
       }
-      for (let gy = 60; gy < mh; gy += 60) {
-        mctx.beginPath(); mctx.moveTo(0, gy); mctx.lineTo(mw, gy); mctx.stroke();
-      }
+      state.user = nick;
+      document.getElementById('loginNick').value = nick;
+      document.getElementById('charNick').value = nick;
+      document.getElementById('homeStatus').textContent = `Registriran profil: ${nick}. Natisni START GAME ili izberi frakciq gore.`;
+    }
 
-      mctx.save();
-      mctx.setLineDash([7, 7]);
-      mctx.strokeStyle = 'rgba(255, 204, 0, 0.35)';
-      mctx.lineWidth = 2;
-      mctx.beginPath();
-      mctx.moveTo(CAPITALS.FORONIA.x, CAPITALS.FORONIA.y);
-      mctx.quadraticCurveTo(410, 235, CAPITALS.ORKSITY.x, CAPITALS.ORKSITY.y);
-      mctx.quadraticCurveTo(820, 125, CONTINENTS.SOFONIA.cx, CONTINENTS.SOFONIA.cy);
-      mctx.stroke();
-      mctx.restore();
+    function handleLogin() {
+      const nick = document.getElementById('loginNick').value.trim() || 'ADMIRALERROR';
+      state.user = nick;
+      document.getElementById('charNick').value = nick;
+      document.getElementById('homeStatus').textContent = `Vlezna v profil: ${nick}.`;
+    }
 
-      mctx.fillStyle = 'rgba(125, 211, 252, 0.55)';
-      mctx.font = 'bold 13px Segoe UI, sans-serif';
-      mctx.fillText('🌊 ГОЛЯМОТО МОРЕ', 360, 325);
-      mctx.fillText('🌊 ИЗТОЧЕН ПРОЛИВ', 755, 325);
+    function startGameNow() {
+      const nick = document.getElementById('loginNick').value.trim() || state.user;
+      state.user = nick;
+      openPage('game');
+    }
 
-      Object.keys(CONTINENTS).forEach(k => {
-        const c = CONTINENTS[k];
-        const isCurrentCont = !activeInstance && k === continentKey;
-
-        traceContinentPolygon(c, 1.12);
-        mctx.fillStyle = 'rgba(0, 168, 255, 0.14)';
-        mctx.fill();
-
-        traceContinentPolygon(c, 1.0);
-        mctx.fillStyle = c.landColor;
-        mctx.fill();
-        mctx.lineWidth = isCurrentCont ? 3.5 : 2;
-        mctx.strokeStyle = isCurrentCont ? '#ffcc00' : c.borderColor;
-        mctx.stroke();
-
-        traceContinentPolygon(c, 0.58);
-        mctx.fillStyle = c.plateauColor;
-        mctx.fill();
-
-        mctx.fillStyle = c.mountainColor;
-        mctx.beginPath();
-        mctx.moveTo(c.cx, c.cy - 22);
-        mctx.lineTo(c.cx - 18, c.cy + 10);
-        mctx.lineTo(c.cx + 18, c.cy + 10);
-        mctx.closePath();
-        mctx.fill();
-
-        mctx.fillStyle = isCurrentCont ? '#ffcc00' : '#ffffff';
-        mctx.font = 'bold 15px Segoe UI, sans-serif';
-        mctx.textAlign = 'center';
-        mctx.fillText(`${c.name}${isCurrentCont ? ' [ТУК СИ]' : ''}`, c.cx, c.cy - c.baseR - 14);
-
-        c.zones.forEach(z => {
-          const zx = c.cx + z.dx;
-          const zy = c.cy + z.dy;
-          const activeZ = isCurrentCont && z.id === zoneId;
-          mctx.beginPath();
-          mctx.arc(zx, zy, activeZ ? 7 : 5, 0, Math.PI * 2);
-          mctx.fillStyle = activeZ ? '#00ff9d' : '#ffcc00';
-          mctx.fill();
-          mctx.font = 'bold 11px Segoe UI, sans-serif';
-          mctx.fillStyle = activeZ ? '#00ff9d' : '#e2e8f0';
-          mctx.fillText(z.label.replace(/^[^\s]+\s/, ''), zx, zy + 16);
-        });
+    function devSetContinent(c) {
+      state.continent = c;
+      ['MEGONIA', 'PERNIKONIA', 'SOFONIA'].forEach(k => {
+        document.getElementById('dev-cont-' + k)?.classList.toggle('active', k === c);
       });
-
-      // Столици FORONIA (Alliance) и ORKSITY (Horde)
-      Object.values(CAPITALS).forEach(cap => {
-        mctx.save();
-        mctx.fillStyle = cap.color;
-        mctx.strokeStyle = '#ffcc00';
-        mctx.lineWidth = 2;
-        mctx.beginPath();
-        mctx.moveTo(cap.x, cap.y - 12);
-        mctx.lineTo(cap.x + 11, cap.y);
-        mctx.lineTo(cap.x, cap.y + 12);
-        mctx.lineTo(cap.x - 11, cap.y);
-        mctx.closePath();
-        mctx.fill();
-        mctx.stroke();
-
-        mctx.font = 'bold 12px Segoe UI, sans-serif';
-        mctx.textAlign = 'center';
-        mctx.fillStyle = cap.color;
-        mctx.fillText(`🏰 ${cap.name} [${cap.faction}]`, cap.x, cap.y - 17);
-        mctx.restore();
-      });
-
-      const curC = CONTINENTS[continentKey] || CONTINENTS.MEGONIA;
-      const curZ = curC.zones.find(z => z.id === zoneId) || curC.zones[0];
-      const px = curC.cx + curZ.dx + ((cam.x - 8) / 8) * 14;
-      const py = curC.cy + curZ.dy + ((cam.y - 5.5) / 5.5) * 10;
-
-      mctx.save();
-      mctx.strokeStyle = '#ff1844';
-      mctx.lineWidth = 2.5;
-      mctx.beginPath();
-      mctx.arc(px, py, 12 + Math.sin(phase4D * 2) * 2.5, 0, Math.PI * 2);
-      mctx.stroke();
-
-      mctx.fillStyle = '#00ff9d';
-      mctx.beginPath();
-      mctx.arc(px, py, 6, 0, Math.PI * 2);
-      mctx.fill();
-
-      mctx.strokeStyle = '#00ff9d';
-      mctx.beginPath();
-      mctx.moveTo(px, py);
-      mctx.lineTo(px + Math.cos(cam.angle) * 18, py + Math.sin(cam.angle) * 18);
-      mctx.stroke();
-      mctx.restore();
-
-      partyAllies.forEach((a, idx) => {
-        const ax = px + ((idx % 2 === 0 ? -1 : 1) * 12);
-        const ay = py + (idx < 2 ? -10 : 12);
-        mctx.fillStyle = a.alive ? '#00f0ff' : '#ff2a55';
-        mctx.beginPath();
-        mctx.arc(ax, ay, 5, 0, Math.PI * 2);
-        mctx.fill();
-        mctx.font = 'bold 10px Segoe UI, sans-serif';
-        mctx.fillStyle = '#00f0ff';
-        mctx.fillText(a.role, ax, ay - 7);
-      });
-
-      mctx.textAlign = 'left';
-
-      const nick = document.getElementById('nickInput').value.trim() || 'ADMIRALERROR';
-      const aliveMobs = units.filter(u => u.alive && u.team !== myTeam).length;
-      const waitingMobs = units.filter(u => !u.alive && u.team !== myTeam).length;
-      document.getElementById('mapLocationSummary').textContent = activeInstance
-        ? `📍 ${nick} — ИНСТАНС: ${activeInstance.label} (Етап ${instStage}/3) · Координати (${cam.x.toFixed(1)}, ${cam.y.toFixed(1)})`
-        : `📍 ${nick} — ${continentKey} · ${curZ.label} · Активни мобове: ${aliveMobs} (респаун 120s: ${waitingMobs})`;
-
-      const partyEl = document.getElementById('mapPartyInfo');
-      if (partyAllies.length) {
-        const list = partyAllies.map(a =>
-          `<span style="color:${a.alive ? 'var(--green)' : '#ff4d6d'};">[${a.role}: ${a.alive ? `${Math.max(0, Math.floor(a.hp))} HP` : 'МЪРТЪВ'} @ (${a.x.toFixed(1)}, ${a.y.toFixed(1)})]</span>`
-        ).join(' ');
-        partyEl.innerHTML = `<strong>👥 Парти (5p):</strong> <span style="color:var(--gold);">[ТИ: ${HEROES[heroIdx].name} @ (${cam.x.toFixed(1)}, ${cam.y.toFixed(1)})]</span> ${list}`;
-      } else {
-        partyEl.innerHTML = `<strong>👥 Парти:</strong> <span style="color:var(--gold);">[ТИ: ${HEROES[heroIdx].name} @ (${cam.x.toFixed(1)}, ${cam.y.toFixed(1)})]</span> <span class="sub">(Влез в инстанс за 5p парти с Tank/Healer/DPS)</span>`;
-      }
-    }
-
-    mapCanvas.addEventListener('click', (e) => {
-      const rect = mapCanvas.getBoundingClientRect();
-      const clickX = ((e.clientX - rect.left) / rect.width) * mapCanvas.width;
-      const clickY = ((e.clientY - rect.top) / rect.height) * mapCanvas.height;
-
-      for (const cap of Object.values(CAPITALS)) {
-        if (Math.hypot(clickX - cap.x, clickY - cap.y) <= 22) {
-          continentKey = cap.continentKey;
-          zoneId = cap.zoneId;
-          Object.keys(CONTINENTS).forEach(c => document.getElementById('cont-' + c)?.classList.toggle('active', c === continentKey));
-          renderZoneUI();
-          if (!activeInstance) spawnBattlegroundUnits();
-          respawnPlayer();
-          beep(820, 0.07);
-          updateHud();
-          drawWowWorldMap();
-          return;
-        }
-      }
-
-      for (const k of Object.keys(CONTINENTS)) {
-        const c = CONTINENTS[k];
-        if (Math.hypot(clickX - c.cx, clickY - c.cy) <= c.baseR * 1.25) {
-          selectContinent(k);
-          drawWowWorldMap();
-          break;
-        }
-      }
-    });
-
-    function toggleWorldMap(forceState) {
-      mapOpen = typeof forceState === 'boolean' ? forceState : !mapOpen;
-      worldMapOverlay.classList.toggle('open', mapOpen);
-      if (mapOpen) {
-        if (document.pointerLockElement === canvas) document.exitPointerLock?.();
-        drawWowWorldMap();
-      }
-      beep(mapOpen ? 760 : 520, 0.05);
-    }
-
-    function toggleGender() {
-      gender = gender === 'МЪЖ' ? 'ЖЕНА' : 'МЪЖ';
-      document.getElementById('genderBtn').textContent = `Пол: ${gender}`;
-      beep(680, 0.05);
       updateHud();
     }
 
-    function buildContinentUI() {
-      const cStrip = document.getElementById('continentStrip');
-      cStrip.innerHTML = Object.keys(CONTINENTS).map(k =>
-        `<button class="btn-sec ${k === continentKey ? 'active' : ''}" id="cont-${k}" type="button" onclick="selectContinent('${k}')">🌍 ${CONTINENTS[k].name}</button>`
-      ).join('');
-      renderZoneUI();
-    }
-
-    function renderZoneUI() {
-      const zStrip = document.getElementById('zoneStrip');
-      const zones = CONTINENTS[continentKey].zones;
-      if (!zones.some(z => z.id === zoneId)) zoneId = zones[0].id;
-      zStrip.innerHTML = zones.map(z =>
-        `<button class="btn-sec ${z.id === zoneId ? 'active' : ''}" id="zone-${z.id}" type="button" onclick="selectZone('${z.id}')">${z.label}</button>`
-      ).join('');
-    }
-
-    function buildInstanceUI() {
-      const iStrip = document.getElementById('instanceStrip');
-      iStrip.innerHTML = INSTANCES.map(inst =>
-        `<button class="btn-sec ${inst.id === selectedInstanceId ? 'active' : ''}" id="inst-${inst.id}" type="button" onclick="selectInstance('${inst.id}')">${inst.label}</button>`
-      ).join('');
-    }
-
-    function selectInstance(id) {
-      selectedInstanceId = id;
-      INSTANCES.forEach(inst => document.getElementById('inst-' + inst.id)?.classList.toggle('active', inst.id === id));
-      beep(680, 0.05);
-    }
-
-    function spawnPartyOfFive() {
-      const roles = ['TANK', 'HEALER', 'DPS', 'DPS', 'DPS'];
-      partyAllies = [];
-      for (let i = 0; i < 4; i++) {
-        const role = roles[i + 1] || 'DPS';
-        partyAllies.push({
-          id: `ALLY_${i}`,
-          role,
-          x: cam.x + (i % 2 === 0 ? 0.5 : -0.4),
-          y: cam.y + (i < 2 ? 0.5 : -0.4),
-          hp: role === 'TANK' ? 220 : 120,
-          maxHp: role === 'TANK' ? 220 : 120,
-          alive: true,
-          cd: 28
-        });
-      }
-    }
-
-    function spawnInstanceStage(stageNum) {
-      const inst = activeInstance || INSTANCES[0];
-      const foeTeam = myTeam === 'RED' ? 'BLUE' : 'RED';
-      const scale = 1 + (inst.maxLvl - 3) * 0.03 + (stageNum - 1) * 0.25;
-      const list = [];
-      for (let i = 0; i < 10; i++) {
-        const spot = randomFreeSpot(foeTeam === 'RED');
-        const cItem = CREATURE_CATALOG[(i + stageNum * 7) % CREATURE_CATALOG.length];
-        list.push({
-          id: `INST_MOB_${stageNum}_${i}`,
-          name: cItem.title,
-          category: cItem.category,
-          kind: 'MOB',
-          shape: cItem.shape,
-          color: cItem.color,
-          team: foeTeam,
-          x: spot.x,
-          y: spot.y,
-          hp: Math.floor(90 * scale),
-          maxHp: Math.floor(90 * scale),
-          alive: true,
-          respawnSec: 0,
-          dir: Math.random() * 6.28,
-          stuck: 0,
-          cd: 42
-        });
-      }
-      units = list;
-      instBossSpawned = false;
-    }
-
-    function spawnInstanceBoss(stageNum) {
-      const inst = activeInstance || INSTANCES[0];
-      const foeTeam = myTeam === 'RED' ? 'BLUE' : 'RED';
-      const scale = 1 + (inst.maxLvl - 3) * 0.04 + (stageNum - 1) * 0.35;
-      const spot = randomFreeSpot(foeTeam === 'RED');
-      units.push({
-        id: `INST_BOSS_${stageNum}`,
-        name: inst.bosses[stageNum - 1] || `BOSS ${stageNum}`,
-        category: 'БОС',
-        kind: 'BOSS',
-        shape: stageNum === 1 ? 'LICH' : (stageNum === 2 ? 'KRAKEN' : 'UNDEAD_GOLD'),
-        color: '#ff007f',
-        team: foeTeam,
-        x: spot.x,
-        y: spot.y,
-        hp: Math.floor(380 * scale),
-        maxHp: Math.floor(380 * scale),
-        alive: true,
-        respawnSec: 0,
-        dir: Math.random() * 6.28,
-        stuck: 0,
-        cd: 30
-      });
-      instBossSpawned = true;
-      beep(920, 0.14, 'triangle', 0.06);
-    }
-
-    function enterSelectedInstance() {
-      const inst = INSTANCES.find(i => i.id === selectedInstanceId) || INSTANCES[0];
-      activeInstance = inst;
-      instStage = 1;
-      respawnPlayer();
-      spawnPartyOfFive();
-      spawnInstanceStage(1);
-      beep(860, 0.1, 'triangle', 0.05);
+    function devSetInstance(inst) {
+      state.instance = inst;
       updateHud();
     }
 
-    function exitInstance() {
-      activeInstance = null;
-      partyAllies = [];
-      respawnPlayer();
-      spawnBattlegroundUnits();
-      beep(520, 0.08);
+    function devWeapon(w) {
+      state.weapon = w;
       updateHud();
     }
 
-    function selectContinent(k) {
-      if (!CONTINENTS[k]) return;
-      continentKey = k;
-      zoneId = CONTINENTS[k].zones[0].id;
-      Object.keys(CONTINENTS).forEach(c => document.getElementById('cont-' + c)?.classList.toggle('active', c === k));
-      renderZoneUI();
-      if (!activeInstance) spawnBattlegroundUnits();
-      respawnPlayer();
-      beep(740, 0.06);
-      updateHud();
+    function devToggleSound() {
+      state.soundOn = !state.soundOn;
+      document.getElementById('devSoundBtn').textContent = state.soundOn ? '🔊 Zvuk: VKL' : '🔇 Zvuk: IZKL';
     }
 
-    function selectZone(id) {
-      zoneId = id;
-      CONTINENTS[continentKey].zones.forEach(z => document.getElementById('zone-' + z.id)?.classList.toggle('active', z.id === id));
-      if (!activeInstance) spawnBattlegroundUnits();
-      respawnPlayer();
-      beep(680, 0.05);
-      updateHud();
-    }
-
-    function buildHeroButtons() {
-      const strip = document.getElementById('heroStrip');
-      strip.innerHTML = HEROES.map((h, idx) =>
-        `<button class="hero-btn ${idx === heroIdx ? 'active' : ''}" id="hero-${idx}" type="button" onclick="selectHero(${idx})">${idx + 1}. ${h.name}</button>`
-      ).join('');
-    }
-
-    function selectHero(idx) {
-      if (!HEROES[idx]) return;
-      heroIdx = idx;
-      const h = HEROES[heroIdx];
-      cam.maxHp = h.hp + (wowLevel - 1) * 15;
-      cam.hp = cam.maxHp;
-      HEROES.forEach((_, i) => document.getElementById('hero-' + i)?.classList.toggle('active', i === idx));
-      beep(740, 0.06);
-      updateHud();
-    }
-
-    function castHeroSkill() {
-      if (!cam.alive || mana < 25) return;
-      const h = HEROES[heroIdx];
-      mana -= 25;
-      if (h.canHeal) {
-        cam.hp = Math.min(cam.maxHp, cam.hp + 45);
-        beep(960, 0.1, 'sine', 0.05);
-      } else {
-        for (const u of units) {
-          if (!u.alive || u.team === myTeam) continue;
-          if (Math.hypot(u.x - cam.x, u.y - cam.y) < 6.5) {
-            u.hp -= 55 * h.dmgMult;
-            if (u.hp <= 0) {
-              u.alive = false;
-              u.respawnSec = activeInstance ? 999999 : 120;
-              kills++;
-              grantXpAndGold(u.kind === 'BOSS' ? 140 : 40, u.kind === 'BOSS' ? 85 : 20);
-            }
-          }
-        }
-        beep(320, 0.12, 'sawtooth', 0.05);
+    function devBoostStats() {
+      state.gold += 100;
+      state.xp += 150;
+      if (state.xp >= 100) {
+        state.level += Math.floor(state.xp / 100);
+        state.xp = state.xp % 100;
       }
       updateHud();
-    }
-
-    function beep(freq = 520, dur = 0.06, type = 'square', vol = 0.035) {
-      if (!soundOn) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + dur);
-      } catch {}
-    }
-
-    function toggleSound() {
-      soundOn = !soundOn;
-      document.getElementById('soundBtn').textContent = soundOn ? '🔊 Звук: ВКЛ' : '🔇 Звук: ИЗКЛ';
-    }
-
-    function grantXpAndGold(xpGain, goldGain) {
-      wowXp += xpGain;
-      wowGold += goldGain;
-      const needed = wowLevel * 100;
-      while (wowXp >= needed && wowLevel < 81) {
-        wowXp -= needed;
-        wowLevel++;
-        cam.maxHp += 15;
-        cam.hp = cam.maxHp;
-        beep(1040, 0.14, 'triangle', 0.05);
-      }
-    }
-
-    function setWeapon(k) {
-      if (!WEAPONS[k]) return;
-      weaponKey = k;
-      mag = WEAPONS[k].mag;
-      ['pistol', 'ak', 'awp'].forEach(id => document.getElementById('wpn-' + id)?.classList.toggle('active', id === k));
-      beep(660, 0.05);
-      updateHud();
-    }
-
-    function reloadMag() {
-      mag = WEAPONS[weaponKey].mag;
-      beep(420, 0.1, 'triangle', 0.04);
-      updateHud();
-    }
-
-    function switchTeam() {
-      myTeam = myTeam === 'RED' ? 'BLUE' : 'RED';
-      document.getElementById('teamBtn').textContent = myTeam === 'RED' ? 'Отбор: RED (Horde)' : 'Отбор: BLUE (Alliance)';
-      if (!activeInstance) spawnBattlegroundUnits();
-      respawnPlayer();
-      updateHud();
-    }
-
-    function changeMap(k) {
-      if (!MAPS[k]) return;
-      mapKey = k;
-      Object.keys(MAPS).forEach(m => document.getElementById('map-' + m)?.classList.toggle('active', m === k));
-      if (activeInstance) spawnInstanceStage(instStage);
-      else spawnBattlegroundUnits();
-      spawnLootShards(6);
-      respawnPlayer();
-      beep(720, 0.06);
-      updateHud();
-    }
-
-    function isWall(gx, gy) {
-      const grid = MAPS[mapKey].grid;
-      const r = Math.floor(gy);
-      const c = Math.floor(gx);
-      if (r < 0 || r >= grid.length || c < 0 || c >= grid[0].length) return true;
-      return grid[r][c] === 1;
-    }
-
-    function isClearSpot(x, y, pad = 0.28) {
-      return !isWall(x - pad, y - pad) && !isWall(x + pad, y - pad) &&
-             !isWall(x - pad, y + pad) && !isWall(x + pad, y + pad);
-    }
-
-    function randomFreeSpot(preferRed) {
-      const grid = MAPS[mapKey].grid;
-      for (let attempt = 0; attempt < 150; attempt++) {
-        const cMin = preferRed ? 1 : Math.floor(grid[0].length * 0.55);
-        const cMax = preferRed ? Math.floor(grid[0].length * 0.45) : grid[0].length - 2;
-        const gx = cMin + Math.random() * Math.max(1, cMax - cMin) + 0.5;
-        const gy = 1.5 + Math.random() * (grid.length - 3);
-        if (isClearSpot(gx, gy, 0.3)) return { x: gx, y: gy };
-      }
-      return { x: 1.5, y: 1.5 };
-    }
-
-    function spawnLootShards(count = 6) {
-      lootShards = [];
-      for (let i = 0; i < count; i++) {
-        const s = randomFreeSpot(Math.random() < 0.5);
-        lootShards.push({ x: s.x, y: s.y, gold: 15 + Math.floor(Math.random() * 20), xp: 25, active: true });
-      }
-    }
-
-    function respawnPlayer() {
-      const h = HEROES[heroIdx];
-      const spot = randomFreeSpot(myTeam === 'RED');
-      cam.x = spot.x;
-      cam.y = spot.y;
-      cam.angle = myTeam === 'RED' ? 0 : Math.PI;
-      cam.maxHp = h.hp + (wowLevel - 1) * 15;
-      cam.hp = cam.maxHp;
-      mana = 100;
-      cam.alive = true;
-      cam.respawn = 0;
-      mag = WEAPONS[weaponKey].mag;
-    }
-
-    function spawnBattlegroundUnits() {
-      const list = [];
-      const foeTeam = myTeam === 'RED' ? 'BLUE' : 'RED';
-      const contSeed = continentKey === 'MEGONIA' ? 0 : (continentKey === 'PERNIKONIA' ? 11 : 23);
-
-      const bossSpot = randomFreeSpot(foeTeam === 'RED');
-      list.push({
-        id: `BOSS_${continentKey}`,
-        name: CONTINENTS[continentKey].bossName,
-        category: 'БОС',
-        kind: 'BOSS',
-        shape: 'LICH',
-        color: '#ff007f',
-        team: foeTeam,
-        x: bossSpot.x,
-        y: bossSpot.y,
-        hp: 360,
-        maxHp: 360,
-        alive: true,
-        respawnSec: 0,
-        dir: Math.random() * 6.28,
-        stuck: 0,
-        cd: 34
-      });
-
-      for (let i = 0; i < 20; i++) {
-        const team = i % 2 === 0 ? foeTeam : myTeam;
-        const spot = randomFreeSpot(team === 'RED');
-        const cItem = CREATURE_CATALOG[(contSeed + i * 3) % CREATURE_CATALOG.length];
-        list.push({
-          id: `MOB_${continentKey}_${i}`,
-          name: cItem.title,
-          category: cItem.category,
-          kind: cItem.category === 'ЗВЯР' ? 'WOLF' : cItem.category,
-          shape: cItem.shape,
-          color: cItem.color,
-          team,
-          homeX: spot.x,
-          homeY: spot.y,
-          x: spot.x,
-          y: spot.y,
-          hp: 130,
-          maxHp: 130,
-          alive: true,
-          respawnSec: 0,
-          dir: Math.random() * 6.28,
-          stuck: 0,
-          cd: 38
-        });
-      }
-
-      for (let i = 0; i < 8; i++) {
-        const team = i < 4 ? 'RED' : 'BLUE';
-        const anchor = team === 'RED' ? towers[0] : towers[1];
-        const ang = (i % 4) * (Math.PI * 0.5);
-        const spot = { x: anchor.x + Math.cos(ang) * 1.1, y: anchor.y + Math.sin(ang) * 1.1 };
-        const cItem = CREATURE_CATALOG[(contSeed + i * 5 + 2) % CREATURE_CATALOG.length];
-        list.push({
-          id: `DEF_${i}`,
-          name: cItem.title,
-          category: cItem.category,
-          kind: 'DEFENDER',
-          shape: cItem.shape,
-          color: team === 'RED' ? '#ff1844' : '#00a8ff',
-          team,
-          homeX: anchor.x,
-          homeY: anchor.y,
-          x: spot.x,
-          y: spot.y,
-          hp: 150,
-          maxHp: 150,
-          alive: true,
-          respawnSec: 0,
-          dir: ang,
-          stuck: 0,
-          cd: 32
-        });
-      }
-      units = list;
-    }
-
-    function moveUnitSafely(u, speed) {
-      if (u.kind === 'DEFENDER') {
-        const distHome = Math.hypot(u.x - u.homeX, u.y - u.homeY);
-        if (distHome > 2.4) u.dir = Math.atan2(u.homeY - u.y, u.homeX - u.x);
-        else if (cam.alive && u.team !== myTeam && Math.hypot(cam.x - u.x, cam.y - u.y) < 4.5) u.dir = Math.atan2(cam.y - u.y, cam.x - u.x);
-        else { u.dir += 0.02; return; }
-      } else if ((u.kind === 'WOLF' || u.kind === 'BOSS') && cam.alive && u.team !== myTeam && Math.hypot(cam.x - u.x, cam.y - u.y) < 10 && u.stuck < 6) {
-        u.dir = Math.atan2(cam.y - u.y, cam.x - u.x);
-      } else if (Math.random() < 0.025) {
-        u.dir = Math.random() * Math.PI * 2;
-      }
-
-      const vx = Math.cos(u.dir) * speed;
-      const vy = Math.sin(u.dir) * speed;
-      let moved = false;
-      if (isClearSpot(u.x + vx, u.y, 0.24)) { u.x += vx; moved = true; }
-      if (isClearSpot(u.x, u.y + vy, 0.24)) { u.y += vy; moved = true; }
-      if (!moved) { u.stuck++; u.dir += Math.PI * 0.55 + Math.random() * 0.6; }
-      else u.stuck = 0;
-    }
-
-    function shoot() {
-      if (mapOpen || !cam.alive || cooldown > 0) return;
-      if (mag <= 0) { beep(170, 0.1, 'sawtooth'); return; }
-      const wpn = WEAPONS[weaponKey];
-      const h = HEROES[heroIdx];
-      mag--;
-      cooldown = wpn.cd;
-      muzzleFlash = 3;
-      recoil = weaponKey === 'awp' ? 18 : 9;
-      beep(weaponKey === 'awp' ? 210 : (weaponKey === 'ak' ? 620 : 880), 0.055, 'square', 0.04);
-
-      const dx = Math.cos(cam.angle);
-      const dy = Math.sin(cam.angle);
-      for (const u of units) {
-        if (!u.alive || u.team === myTeam) continue;
-        const toX = u.x - cam.x;
-        const toY = u.y - cam.y;
-        const dist = Math.hypot(toX, toY);
-        if (dist > 14) continue;
-        const dot = (toX / dist) * dx + (toY / dist) * dy;
-        const cross = Math.abs((toX / dist) * dy - (toY / dist) * dx);
-        const hitTol = u.kind === 'BOSS' ? 0.24 : 0.18;
-        if (dot > 0.96 && cross < hitTol / Math.max(0.5, dist * 0.35)) {
-          let wallHit = false;
-          for (let d = 0.2; d < dist; d += 0.2) {
-            if (isWall(cam.x + dx * d, cam.y + dy * d)) { wallHit = true; break; }
-          }
-          if (!wallHit) {
-            u.hp -= wpn.dmg * h.dmgMult;
-            if (h.canHeal) cam.hp = Math.min(cam.maxHp, cam.hp + 6);
-            if (u.hp <= 0) {
-              u.alive = false;
-              u.respawnSec = activeInstance ? 999999 : 120;
-              kills += u.kind === 'BOSS' ? 3 : 1;
-              grantXpAndGold(u.kind === 'BOSS' ? 140 : 35, u.kind === 'BOSS' ? 85 : 15);
-              beep(980, 0.09);
-            }
-          }
-        }
-      }
-      updateHud();
-    }
-
-    function trigger4DWarp() {
-      if (mapOpen || !cam.alive || warpCooldown > 0 || mana < 25) return;
-      mana -= 25;
-      const stepDist = 1.25;
-      const nx = cam.x + Math.cos(cam.angle) * stepDist;
-      const ny = cam.y + Math.sin(cam.angle) * stepDist;
-      if (isClearSpot(nx, ny, 0.25)) { cam.x = nx; cam.y = ny; }
-      warpCooldown = 90;
-      warpFlash = 10;
-      beep(1120, 0.09, 'sine', 0.05);
-      updateHud();
-    }
-
-    function draw4DTesseract(cx, cy, size, rot) {
-      const pts4D = [
-        [-1,-1,-1,-1],[1,-1,-1,-1],[1,1,-1,-1],[-1,1,-1,-1],
-        [-1,-1,1,-1],[1,-1,1,-1],[1,1,1,-1],[-1,1,1,-1],
-        [-1,-1,-1,1],[1,-1,-1,1],[1,1,-1,1],[-1,1,-1,1],
-        [-1,-1,1,1],[1,-1,1,1],[1,1,1,1],[-1,1,1,1]
-      ];
-      const cosR = Math.cos(rot), sinR = Math.sin(rot);
-      const proj = pts4D.map(([x, y, z, w]) => {
-        const xw = x * cosR - w * sinR;
-        const ww = x * sinR + w * cosR;
-        const scale4 = 2.4 / (3.2 - ww);
-        return [cx + xw * scale4 * size, cy + (y + z * 0.35) * scale4 * size];
-      });
-      ctx.save();
-      ctx.strokeStyle = 'rgba(0, 240, 255, 0.32)';
-      ctx.lineWidth = 1.2;
-      for (let i = 0; i < 16; i++) {
-        for (let j = i + 1; j < 16; j++) {
-          let diff = 0;
-          for (let k = 0; k < 4; k++) if (pts4D[i][k] !== pts4D[j][k]) diff++;
-          if (diff === 1) {
-            ctx.beginPath();
-            ctx.moveTo(proj[i][0], proj[i][1]);
-            ctx.lineTo(proj[j][0], proj[j][1]);
-            ctx.stroke();
-          }
-        }
-      }
-      ctx.restore();
-    }
-
-    function drawEntitySprite(u, screenX, topY, spriteW, spriteH) {
-      const x = screenX - spriteW / 2;
-      ctx.fillStyle = u.color || '#ff1844';
-      ctx.fillRect(x, topY, spriteW, spriteH);
-
-      if (u.shape === 'KRAKEN') {
-        ctx.fillStyle = '#00f0ff';
-        for (let t = -2; t <= 2; t++) {
-          ctx.fillRect(screenX + t * (spriteW * 0.18) - 2, topY + spriteH * 0.65, 5, spriteH * 0.42);
-        }
-      } else if (u.shape === 'GHOST') {
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(screenX - spriteW * 0.25, topY - spriteH * 0.22, spriteW * 0.5, spriteH * 0.22);
-        ctx.fillRect(screenX - spriteW * 0.35, topY, spriteW * 0.7, spriteH * 0.05);
-      } else if (u.shape === 'MINER') {
-        ctx.fillStyle = '#ffcc00';
-        ctx.font = `bold ${Math.max(10, Math.floor(spriteW * 0.26))}px Segoe UI, sans-serif`;
-        ctx.fillText('ЗВЯР', x, topY - 4);
-      } else if (u.shape === 'CYBORG') {
-        ctx.fillStyle = '#00f0ff';
-        ctx.fillRect(screenX, topY, spriteW * 0.5, spriteH);
-      } else if (u.shape === 'KIFLA') {
-        ctx.fillStyle = '#ffc0cb';
-        ctx.beginPath();
-        ctx.arc(screenX - spriteW * 0.18, topY + spriteH * 0.36, spriteW * 0.16, 0, Math.PI * 2);
-        ctx.arc(screenX + spriteW * 0.18, topY + spriteH * 0.36, spriteW * 0.16, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (u.shape === 'SAMODIVA') {
-        ctx.strokeStyle = '#6ee7b7';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(x - 2, topY - 2, spriteW + 4, spriteH + 4);
-      }
-    }
-
-    function step(now = performance.now()) {
-      const dt = Math.min(0.25, (now - lastTickTime) / 1000);
-      lastTickTime = now;
-
-      phase4D += 0.035;
-      if (mana < 100) mana = Math.min(100, mana + 0.14);
-      if (cooldown > 0) cooldown--;
-      if (warpCooldown > 0) warpCooldown--;
-      if (warpFlash > 0) warpFlash--;
-      if (muzzleFlash > 0) muzzleFlash--;
-      if (recoil > 0.3) recoil *= 0.82;
-
-      if (!mapOpen) {
-        if (!cam.alive) {
-          cam.respawn--;
-          if (cam.respawn <= 0) { respawnPlayer(); updateHud(); }
-        } else {
-          if (keys['ArrowLeft']) cam.angle -= 0.045;
-          if (keys['ArrowRight']) cam.angle += 0.045;
-
-          let moveF = 0, moveS = 0;
-          if (keys['KeyW'] || keys['ArrowUp']) moveF += 1;
-          if (keys['KeyS'] || keys['ArrowDown']) moveF -= 1;
-          if (keys['KeyD']) moveS += 1;
-          if (keys['KeyA']) moveS -= 1;
-
-          if (moveF !== 0 || moveS !== 0) {
-            walkBob += 0.16;
-            const speed = 0.068;
-            const vx = (Math.cos(cam.angle) * moveF - Math.sin(cam.angle) * moveS) * speed;
-            const vy = (Math.sin(cam.angle) * moveF + Math.cos(cam.angle) * moveS) * speed;
-            if (isClearSpot(cam.x + vx, cam.y, 0.25)) cam.x += vx;
-            if (isClearSpot(cam.x, cam.y + vy, 0.25)) cam.y += vy;
-          }
-          if (mouseDown) shoot();
-
-          if (!activeInstance) {
-            for (const t of towers) {
-              if (Math.hypot(t.x - cam.x, t.y - cam.y) < 1.35 && t.owner !== myTeam) {
-                t.owner = myTeam;
-                grantXpAndGold(50, 30);
-                beep(1180, 0.12, 'triangle', 0.06);
-              }
-            }
-          }
-
-          for (const shard of lootShards) {
-            if (!shard.active) continue;
-            if (Math.hypot(shard.x - cam.x, shard.y - cam.y) < 0.65) {
-              shard.active = false;
-              grantXpAndGold(shard.xp, shard.gold);
-              beep(880, 0.08, 'sine', 0.05);
-              setTimeout(() => {
-                const s = randomFreeSpot(Math.random() < 0.5);
-                shard.x = s.x; shard.y = s.y; shard.active = true;
-              }, 6000);
-            }
-          }
-        }
-      }
-
-      if (!activeInstance && Math.random() < 0.02) {
-        for (const t of towers) {
-          if (t.owner === 'RED') bgRedScore++;
-          else bgBlueScore++;
-        }
-      }
-
-      if (activeInstance && cam.alive) {
-        for (const a of partyAllies) {
-          if (!a.alive) continue;
-          const targetX = cam.x + Math.cos(cam.angle + 2.4) * 0.7;
-          const targetY = cam.y + Math.sin(cam.angle + 2.4) * 0.7;
-          a.x += (targetX - a.x) * 0.06;
-          a.y += (targetY - a.y) * 0.06;
-          a.cd--;
-          if (a.cd <= 0) {
-            a.cd = 45;
-            if (a.role === 'HEALER') {
-              cam.hp = Math.min(cam.maxHp, cam.hp + 10);
-            } else {
-              const foe = units.find(u => u.alive && u.team !== myTeam);
-              if (foe) {
-                foe.hp -= 12;
-                if (foe.hp <= 0) {
-                  foe.alive = false;
-                  foe.respawnSec = 999999;
-                  kills++;
-                  grantXpAndGold(25, 10);
-                }
-              }
-            }
-          }
-        }
-      }
-
-      for (const u of units) {
-        if (!u.alive) {
-          if (!activeInstance) {
-            u.respawnSec -= dt;
-            if (u.respawnSec <= 0) {
-              const s = randomFreeSpot(u.team === 'RED');
-              u.x = u.homeX ?? s.x;
-              u.y = u.homeY ?? s.y;
-              u.hp = u.maxHp;
-              u.alive = true;
-              u.respawnSec = 0;
-              u.stuck = 0;
-            }
-          }
-          continue;
-        }
-        const spd = u.kind === 'BOSS' ? 0.042 : (u.kind === 'WOLF' ? 0.048 : 0.03);
-        moveUnitSafely(u, spd);
-
-        u.cd--;
-        if (u.cd <= 0) {
-          u.cd = u.kind === 'BOSS' ? 30 : 50;
-          if (u.team !== myTeam && cam.alive) {
-            const dist = Math.hypot(u.x - cam.x, u.y - cam.y);
-            const range = u.kind === 'BOSS' ? 10.5 : 8.0;
-            if (dist < range && Math.random() < (u.kind === 'BOSS' ? 0.35 : 0.25)) {
-              cam.hp -= u.kind === 'BOSS' ? 14 : 7;
-              beep(180, 0.07, 'sawtooth', 0.04);
-              if (cam.hp <= 0) { cam.alive = false; cam.respawn = 150; deaths++; }
-            }
-          }
-        }
-      }
-
-      if (activeInstance) {
-        const aliveEnemies = units.filter(u => u.alive && u.team !== myTeam).length;
-        if (aliveEnemies === 0) {
-          if (!instBossSpawned) spawnInstanceBoss(instStage);
-          else if (instStage < 3) { instStage++; spawnInstanceStage(instStage); }
-          else { grantXpAndGold(200, 120); exitInstance(); }
-        }
-      }
-
-      render4DFps();
-      updateHud();
-      if (mapOpen) drawWowWorldMap();
-      requestAnimationFrame(step);
-    }
-
-    function render4DFps() {
-      const cont = CONTINENTS[continentKey];
-      const w = canvas.width;
-      const h = canvas.height;
-      const halfH = h / 2;
-
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, halfH);
-      skyGrad.addColorStop(0, '#03040a');
-      skyGrad.addColorStop(1, cont.skyTop);
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, w, halfH);
-
-      const floorGrad = ctx.createLinearGradient(0, halfH, 0, h);
-      floorGrad.addColorStop(0, '#070912');
-      floorGrad.addColorStop(1, cont.floorBot);
-      ctx.fillStyle = floorGrad;
-      ctx.fillRect(0, halfH, w, halfH);
-
-      const [pr, pg, pb] = cont.plateauRGB;
-      const [mr, mg, mb] = cont.mountainRGB;
-      for (let strip = 1; strip <= 26; strip++) {
-        const t = strip / 26;
-        const dist = 0.6 + t * 11;
-        const yGround = halfH + (h * 0.48) / dist;
-        const sampleX = cam.x + Math.cos(cam.angle) * dist;
-        const sampleY = cam.y + Math.sin(cam.angle) * dist;
-        const rel = getGroundRelief(sampleX, sampleY);
-        if (rel === 1) {
-          ctx.fillStyle = `rgba(${pr}, ${pg}, ${pb}, 0.22)`;
-          ctx.fillRect(0, yGround - 5, w, 10);
-        } else if (rel === 2) {
-          ctx.fillStyle = `rgba(${mr}, ${mg}, ${mb}, 0.30)`;
-          ctx.fillRect(0, yGround - 10, w, 18);
-        }
-      }
-
-      draw4DTesseract(w / 2 + Math.sin(phase4D) * 45, halfH - 22, 28, phase4D);
-
-      const fov = Math.PI / 2.7;
-      const numRays = 295;
-      const rayWidth = w / numRays;
-      const zBuffer = new Array(numRays).fill(20);
-
-      for (let i = 0; i < numRays; i++) {
-        const rayAngle = cam.angle - fov / 2 + (i / numRays) * fov;
-        const eyeX = Math.cos(rayAngle);
-        const eyeY = Math.sin(rayAngle);
-        let dist = 0;
-        let hitSide = 0;
-        while (dist < 18) {
-          dist += 0.04;
-          const tx = cam.x + eyeX * dist;
-          const ty = cam.y + eyeY * dist;
-          if (isWall(tx, ty)) {
-            hitSide = Math.abs(Math.floor(tx + eyeX * 0.04) - Math.floor(tx)) > 0 ? 1 : 0;
-            break;
-          }
-        }
-        const perpDist = Math.max(0.15, dist * Math.cos(rayAngle - cam.angle));
-        zBuffer[i] = perpDist;
-        const wave4D = Math.sin(perpDist * 2.2 - phase4D * 3) * 6;
-        const wallH = Math.min(h * 1.4, h / perpDist + wave4D);
-        const shade = Math.max(0.18, 1 - perpDist / 15) * (hitSide ? 0.78 : 1);
-        const [r, g, b] = cont.wallRGB;
-        ctx.fillStyle = `rgb(${Math.floor(r * shade)},${Math.floor(g * shade)},${Math.floor(b * shade)})`;
-        ctx.fillRect(i * rayWidth, halfH - wallH / 2, rayWidth + 0.6, wallH);
-      }
-
-      const visible = [];
-      for (const u of units) {
-        if (!u.alive) continue;
-        const dx = u.x - cam.x;
-        const dy = u.y - cam.y;
-        const dist = Math.hypot(dx, dy);
-        let angDiff = Math.atan2(dy, dx) - cam.angle;
-        while (angDiff > Math.PI) angDiff -= Math.PI * 2;
-        while (angDiff < -Math.PI) angDiff += Math.PI * 2;
-        if (Math.abs(angDiff) < fov * 0.65 && dist > 0.3 && dist < 16) visible.push({ u, dist, angDiff });
-      }
-      visible.sort((a, b) => b.dist - a.dist);
-
-      for (const item of visible) {
-        const { u, dist, angDiff } = item;
-        const screenX = (0.5 + angDiff / fov) * w;
-        const scale = u.kind === 'BOSS' ? 0.92 : 0.64;
-        const spriteH = Math.min(h * 0.96, (h * scale) / dist);
-        const spriteW = spriteH * (u.shape === 'WOLF' ? 0.78 : 0.54);
-        const topY = halfH - spriteH * (u.shape === 'WOLF' ? 0.25 : 0.44);
-        const rayIdx = Math.floor((screenX / w) * numRays);
-        if (rayIdx >= 0 && rayIdx < numRays && zBuffer[rayIdx] < dist) continue;
-
-        drawEntitySprite(u, screenX, topY, spriteW, spriteH);
-      }
-
-      for (const shard of lootShards) {
-        if (!shard.active) continue;
-        const dx = shard.x - cam.x;
-        const dy = shard.y - cam.y;
-        const dist = Math.hypot(dx, dy);
-        let angDiff = Math.atan2(dy, dx) - cam.angle;
-        while (angDiff > Math.PI) angDiff -= Math.PI * 2;
-        while (angDiff < -Math.PI) angDiff += Math.PI * 2;
-        if (Math.abs(angDiff) < fov * 0.6 && dist > 0.3 && dist < 14) {
-          const sx = (0.5 + angDiff / fov) * w;
-          const sz = Math.min(44, 90 / dist);
-          ctx.fillStyle = '#ffcc00';
-          ctx.beginPath();
-          ctx.arc(sx, halfH + 110 / dist, sz * 0.35, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      if (cam.alive) {
-        const bobX = Math.cos(walkBob) * 8;
-        const bobY = Math.abs(Math.sin(walkBob)) * 7 + recoil;
-        const gx = w * 0.62 + bobX;
-        const gy = h * 0.66 + bobY;
-        ctx.fillStyle = '#1f2638';
-        ctx.fillRect(gx, gy, 155, 42);
-        ctx.fillStyle = weaponKey === 'ak' ? '#8b4513' : '#2d3748';
-        ctx.fillRect(gx - 35, gy + 18, 95, 32);
-        ctx.fillStyle = WEAPONS[weaponKey].barrelColor;
-        ctx.fillRect(gx + 135, gy + 8, 36, 14);
-        if (muzzleFlash > 0) {
-          ctx.fillStyle = '#ffcc00';
-          ctx.beginPath();
-          ctx.arc(gx + 182, gy + 15, 28, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      } else {
-        ctx.fillStyle = 'rgba(4, 5, 10, 0.72)';
-        ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = '#ff1844';
-        ctx.font = 'bold 28px Segoe UI, sans-serif';
-        ctx.fillText(`РЕСПАУН СЛЕД ${Math.max(1, Math.ceil(cam.respawn / 60))} СЕК...`, w / 2 - 165, h / 2);
-      }
-
-      if (warpFlash > 0) {
-        ctx.fillStyle = `rgba(0, 240, 255, ${warpFlash * 0.035})`;
-        ctx.fillRect(0, 0, w, h);
-      }
-
-      ctx.strokeStyle = '#00ff9d';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(w / 2 - 12, h / 2); ctx.lineTo(w / 2 - 4, h / 2);
-      ctx.moveTo(w / 2 + 4, h / 2); ctx.lineTo(w / 2 + 12, h / 2);
-      ctx.moveTo(w / 2, h / 2 - 12); ctx.lineTo(w / 2, h / 2 - 4);
-      ctx.moveTo(w / 2, h / 2 + 4); ctx.lineTo(w / 2, h / 2 + 12);
-      ctx.stroke();
     }
 
     function updateHud() {
-      const hpSafe = Math.max(0, cam.hp);
-      document.getElementById('wowHpText').textContent = `⚔️ HP: ${hpSafe} / ${cam.maxHp}`;
-      document.getElementById('wowHpBar').style.width = `${Math.min(100, (hpSafe / cam.maxHp) * 100)}%`;
+      document.getElementById('gameHeaderInfo').textContent =
+        `IGRA // ${state.user} · ${state.faction} · ${state.race} · ${state.heroClass}`;
+      document.getElementById('hudLeft').textContent =
+        `HP: ${state.hp}/${state.maxHp} | MANA: ${state.mana} | LVL ${state.level} (XP: ${state.xp}) | GOLD: ${state.gold}g`;
+      document.getElementById('hudRight').textContent =
+        `KONTINENT: ${state.continent} · ${state.instance} | ORUJIE: ${state.weapon} | UBIISTVA: ${state.kills}`;
+    }
 
-      const manaSafe = Math.floor(mana);
-      document.getElementById('wowManaText').textContent = `💧 MANA / RAGE: ${manaSafe} / 100`;
-      document.getElementById('wowManaBar').style.width = `${manaSafe}%`;
+    function drawGameFrame() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.fillStyle = '#070b16';
+      ctx.fillRect(0, 0, w, h / 2);
+      ctx.fillStyle = state.continent === 'PERNIKONIA' ? '#1e293b' : (state.continent === 'SOFONIA' ? '#082f49' : '#261322');
+      ctx.fillRect(0, h / 2, w, h / 2);
 
-      const needed = wowLevel * 100;
-      document.getElementById('wowXpText').textContent = `⭐ LEVEL ${wowLevel} (XP: ${wowXp} / ${needed})`;
-      document.getElementById('wowXpBar').style.width = `${Math.min(100, (wowXp / needed) * 100)}%`;
+      // Visoki strukturi/steni v arenata
+      ctx.fillStyle = state.faction === 'ALLIANCE' ? '#0284c7' : '#e11d48';
+      ctx.fillRect(190, 120, 120, 220);
+      ctx.fillRect(910, 120, 120, 220);
 
-      document.getElementById('wowGoldText').textContent = `🪙 GOLD: ${wowGold}g | BG: RED ${bgRedScore} - ${bgBlueScore} BLUE`;
-      document.getElementById('wowClassText').textContent = `Столица: ${getCurrentCapitalLabel()} · Пол: ${gender}`;
+      // Merska to4ka
+      ctx.strokeStyle = '#00ff9d';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(w / 2 - 12, h / 2); ctx.lineTo(w / 2 + 12, h / 2);
+      ctx.moveTo(w / 2, h / 2 - 12); ctx.lineTo(w / 2, h / 2 + 12);
+      ctx.stroke();
+    }
 
-      hudLeft.textContent = `Оръжие: ${WEAPONS[weaponKey].name} (${mag}/${WEAPONS[weaponKey].mag}) | ${getCurrentCapitalLabel()}`;
-      hudRight.textContent = `УБИЙСТВА: ${kills} | СМЪРТИ: ${deaths} | КАРТА: [M]`;
+    function loop() {
+      if (state.page === 'game') {
+        if (keys['KeyW'] || keys['ArrowUp']) state.y -= 0.05;
+        if (keys['KeyS'] || keys['ArrowDown']) state.y += 0.05;
+        if (keys['KeyA'] || keys['ArrowLeft']) state.angle -= 0.04;
+        if (keys['KeyD'] || keys['ArrowRight']) state.angle += 0.04;
+        drawGameFrame();
+      }
+      requestAnimationFrame(loop);
     }
 
     canvas.addEventListener('click', () => {
-      if (mapOpen) return;
-      if (document.pointerLockElement !== canvas) canvas.requestPointerLock?.();
-      shoot();
+      if (state.page !== 'game') return;
+      state.kills += 1;
+      state.gold += 15;
+      state.xp += 35;
+      if (state.xp >= 100) {
+        state.level += Math.floor(state.xp / 100);
+        state.xp = state.xp % 100;
+      }
+      updateHud();
     });
-    window.addEventListener('mousemove', (e) => {
-      if (!mapOpen && document.pointerLockElement === canvas) cam.angle += e.movementX * 0.0026;
-    });
-    canvas.addEventListener('pointerdown', () => { if (!mapOpen) { mouseDown = true; shoot(); } });
-    window.addEventListener('pointerup', () => { mouseDown = false; });
 
-    window.addEventListener('keydown', (e) => {
-      if (document.activeElement?.tagName === 'INPUT') return;
-      if (e.code === 'KeyM') {
-        e.preventDefault();
-        toggleWorldMap();
-        return;
-      }
-      if (mapOpen && e.code === 'Escape') {
-        toggleWorldMap(false);
-        return;
-      }
-      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
-        e.preventDefault();
-      }
-      keys[e.code] = true;
-      if (e.code === 'Digit1') setWeapon('pistol');
-      if (e.code === 'Digit2') setWeapon('ak');
-      if (e.code === 'Digit3') setWeapon('awp');
-      if (e.code === 'KeyR') reloadMag();
-      if (e.code === 'KeyE') castHeroSkill();
-      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'Space') trigger4DWarp();
-    });
+    window.addEventListener('keydown', (e) => { keys[e.code] = true; });
     window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+    window.addEventListener('popstate', () => {
+      const p = new URLSearchParams(window.location.search).get('page') || 'home';
+      state.page = p;
+      renderPage();
+    });
 
-    async function loadScores() {
-      try {
-        const r = await fetch('/api/scores');
-        const d = await r.json();
-        const rows = d.scores || [];
-        if (!rows.length) { scoresBox.innerHTML = '<div class="sub">Няма записани резултати още.</div>'; return; }
-        scoresBox.innerHTML = rows.map(s =>
-          `<div class="score-row"><span><strong>${s.player}</strong> (${s.game})</span><span style="color:var(--green); font-weight:800;">${s.score} pts</span></div>`
-        ).join('');
-      } catch { scoresBox.innerHTML = '<div class="sub">Готов за нови резултати.</div>'; }
-    }
-
-    async function saveScore() {
-      const player = document.getElementById('nickInput').value.trim() || 'ADMIRALERROR';
-      const pts = kills * 30 + wowGold + (bgRedScore + bgBlueScore);
-      if (pts <= 0) return;
-      try {
-        await fetch('/api/scores', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ player, game: `${continentKey}_${HEROES[heroIdx].key}`, score: pts })
-        });
-        beep(860, 0.1);
-        loadScores();
-      } catch {}
-    }
-
-    buildContinentUI();
-    buildInstanceUI();
-    buildHeroButtons();
-    selectHero(0);
-    spawnBattlegroundUnits();
-    spawnLootShards(6);
-    respawnPlayer();
-    updateHud();
-    loadScores();
-    requestAnimationFrame(step);
+    const initialPage = new URLSearchParams(window.location.search).get('page') || 'home';
+    state.page = initialPage;
+    renderPage();
+    loop();
   </script>
 </body>
 </html>
