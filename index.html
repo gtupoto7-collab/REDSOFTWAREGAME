@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>REDSOFTWAREGAME // 3 CONTINENTS · ROUTES · NEUTRAL & HIDDEN ZONES</title>
+  <title>REDSOFTWAREGAME // NEUTRAL HUBS · HIDDEN VILLAGES · LIVE WORLD</title>
   <style>
     :root {
       --bg: #04060e;
@@ -13,6 +13,7 @@
       --cyan: #00f0ff;
       --green: #00ff9d;
       --gold: #ffcc00;
+      --purple: #b56cff;
       --text: #f5f7ff;
       --muted: #9aa6c9;
     }
@@ -67,7 +68,7 @@
     h1 span { color: var(--red); }
     .sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 14px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
     .box {
       background: rgba(6, 10, 20, 0.9);
       border: 1px solid rgba(147, 158, 192, 0.24);
@@ -76,12 +77,12 @@
     }
     .box h3 { margin: 0 0 8px; font-size: 0.94rem; color: var(--cyan); text-transform: uppercase; }
     .meta { font-size: 0.82rem; color: var(--gold); margin-bottom: 8px; font-weight: 700; }
-    ul { margin: 0; padding-left: 18px; font-size: 0.84rem; line-height: 1.5; color: var(--text); }
-    label { display: block; font-size: 0.78rem; color: var(--muted); margin: 8px 0 4px; }
-    select, button {
-      border-radius: 9px;
-      font-size: 0.84rem;
-    }
+    ul { margin: 0; padding-left: 18px; font-size: 0.84rem; line-height: 1.52; }
+    .badge-ok { color: var(--green); font-weight: 800; }
+    .badge-locked { color: var(--red); font-weight: 800; }
+    .badge-special { color: var(--purple); font-weight: 800; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin: 10px 0 4px; }
+    select, button { border-radius: 9px; font-size: 0.84rem; }
     select {
       width: 100%;
       background: #060913;
@@ -134,91 +135,74 @@
 <body>
   <div class="wrap">
     <div class="faction-top">
-      <a class="top-link top-alliance" href="#emerald" onclick="selectContinent('EMERALD_WILDLANDS', event)">ALLIANCE</a>
-      <a class="top-link top-horde" href="#titan" onclick="selectContinent('TITAN_DOMINION', event)">HORDE</a>
+      <a class="top-link top-alliance" href="#merchant-island" onclick="focusZone('Merchant Island', event)">ALLIANCE</a>
+      <a class="top-link top-horde" href="#arena-champions" onclick="focusZone('Arena of Champions', event)">HORDE</a>
     </div>
 
     <section class="panel">
-      <h1>RED<span>SOFTWARE</span>GAME — СВЯТ НА ТРИ КОНТИНЕНТА</h1>
+      <h1>RED<span>SOFTWARE</span>GAME — НЕУТРАЛНИ ЗОНИ &amp; СКРИТИ СЕЛА</h1>
       <div class="sub">3 Континента · 3 Столици · 30 Основни села · 10 Скрити села · 50+ лагера/постове · 15+ пристанища · 200+ точки · 20+ световни боса · 100+ подземия/руини.</div>
 
       <div class="grid-3">
         <div class="box">
-          <h3>1. Emerald Wildlands</h3>
-          <div class="meta">Столица: Emerald Grove · Пристанище: Port Evergreen</div>
+          <h3>Merchant Island</h3>
+          <div class="meta">Неутрален остров между 3-те континента</div>
           <ul>
-            <li>1. Oakheart Village · 2. Riverwood</li>
-            <li>3. Thornwood Village · 4. Forestwatch</li>
-            <li>5. Greenhill Farm · 6. Silver Creek</li>
-            <li>7. Moonleaf Hamlet · 8. Stagrun</li>
-            <li>9. Willowbrook · 10. Port Evergreen</li>
+            <li>Огромен пазар и общ аукцион</li>
+            <li>Банка за съхранение и валута</li>
+            <li>Наемници за охрана на кервани</li>
           </ul>
         </div>
 
         <div class="box">
-          <h3>2. Frost Empire</h3>
-          <div class="meta">Столица: Frost Citadel · Пристанища: Ice Harbor, Glacier Port</div>
+          <h3>Arena of Champions</h3>
+          <div class="meta">Гигантска неутрална PvP арена</div>
           <ul>
-            <li>1. Frostford · 2. Wolfpine</li>
-            <li>3. Icewatch Camp · 4. Snowpeak</li>
-            <li>5. Frozen Crossing · 6. Ice Harbor</li>
-            <li>7. Whitefang · 8. Glacier Rest</li>
-            <li>9. Stormcamp · 10. Glacier Port</li>
+            <li>Турнирни скоби и рангове</li>
+            <li>1v1 / групови дуели</li>
+            <li>Сезонни шампионски титли и награди</li>
           </ul>
         </div>
 
         <div class="box">
-          <h3>3. Titan Dominion</h3>
-          <div class="meta">Столица: Titan Prime · Пристанище: Titan Port</div>
+          <h3>Titan Bridge</h3>
+          <div class="meta">Древен мост над океана</div>
           <ul>
-            <li>1. Gearhaven · 2. Copper Junction</li>
-            <li>3. Spark Town · 4. Steamhold</li>
-            <li>5. Iron Yard · 6. Shock Valley</li>
-            <li>7. Cogtown · 8. Brass Reach</li>
-            <li>9. Foundry Camp · 10. Titan Port</li>
+            <li>Световни босове по моста</li>
+            <li>Тайни пещери в опорите</li>
+            <li>Подводни храмове под моста</li>
           </ul>
         </div>
       </div>
 
       <div class="grid-2" style="margin-top:14px;">
         <div class="box">
-          <h3>Морски маршрути и Неутрални зони</h3>
-          <ul>
-            <li><strong>Морски маршрути:</strong> Port Evergreen ↔ Titan Port · Port Evergreen ↔ Ice Harbor · Titan Port ↔ Glacier Port</li>
-            <li><strong>Merchant Island:</strong> огромен пазар, аукцион, банка, наемници</li>
-            <li><strong>Arena of Champions:</strong> турнири, дуели, сезонни шампиони</li>
-            <li><strong>Titan Bridge:</strong> световни босове, тайни пещери и подводни храмове под моста</li>
-          </ul>
+          <h3>Скрити села и условия за достъп</h3>
+          <ul id="hiddenStatusList"></ul>
         </div>
 
         <div class="box">
-          <h3>Скрити села и Пътуване</h3>
-          <ul>
-            <li><strong>Void Refuge:</strong> скрито в измерение на Безднта</li>
-            <li><strong>Skyreach:</strong> село върху летящ остров</li>
-            <li><strong>Bloodmoon Hamlet:</strong> появява се само по време на Кървава Луна</li>
-            <li><strong>Chronos Camp:</strong> появява се само при времеви аномалии</li>
-          </ul>
-
-          <label for="routeSelect">Избери маршрут / дестинация</label>
-          <select id="routeSelect" onchange="updateTravelState()">
-            <option value="Emerald Grove -> Oakheart Village -> Port Evergreen">Сухопътен път: Emerald Grove → Oakheart Village → Port Evergreen</option>
+          <h3>Контрол на събития и пътуване</h3>
+          <label for="zoneSelect">Избери активна зона / маршрут</label>
+          <select id="zoneSelect" onchange="onZoneChange()">
+            <option value="Merchant Island">Merchant Island (Пазар · Аукцион · Банка · Наемници)</option>
+            <option value="Arena of Champions">Arena of Champions (Турнири · Дуели · Шампиони)</option>
+            <option value="Titan Bridge">Titan Bridge (Световни босове · Пещери · Подводни храмове)</option>
             <option value="Port Evergreen <-> Titan Port">Морски маршрут: Port Evergreen ↔ Titan Port</option>
             <option value="Port Evergreen <-> Ice Harbor">Морски маршрут: Port Evergreen ↔ Ice Harbor</option>
             <option value="Titan Port <-> Glacier Port">Морски маршрут: Titan Port ↔ Glacier Port</option>
-            <option value="Merchant Island (Neutral Hub)">Неутрална зона: Merchant Island (Пазар / Аукцион / Банка)</option>
-            <option value="Arena of Champions (Neutral PvP)">Неутрална зона: Arena of Champions</option>
-            <option value="Titan Bridge (World Bosses & Depths)">Неутрална зона: Titan Bridge</option>
-            <option value="Skyreach (Floating Island Village)">Скрито село: Skyreach (Летящ остров)</option>
-            <option value="Bloodmoon Hamlet (Blood Moon Only)">Скрито село: Bloodmoon Hamlet (Кървава Луна)</option>
-            <option value="Chronos Camp (Time Anomaly Only)">Скрито село: Chronos Camp (Времева аномалия)</option>
-            <option value="Void Refuge (Abyss Dimension)">Скрито село: Void Refuge (Бездна)</option>
+            <option value="Void Refuge">Скрито село: Void Refuge (Измерение на Безднта)</option>
+            <option value="Skyreach">Скрито село: Skyreach (Летящ остров)</option>
+            <option value="Bloodmoon Hamlet">Скрито село: Bloodmoon Hamlet (Кървава Луна)</option>
+            <option value="Chronos Camp">Скрито село: Chronos Camp (Времева аномалия)</option>
           </select>
 
           <div class="bar">
-            <button class="btn-gold" type="button" onclick="toggleAnomaly()">🌓 Превключи Кървава Луна / Аномалия</button>
+            <button class="btn-gold" type="button" onclick="cycleWorldState()">🌓 Смени състояние на света</button>
+            <button class="btn-sec" type="button" onclick="toggleVoidKey()">🔑 Ключ за Void Refuge</button>
             <button class="btn-sec" type="button" onclick="advanceVessel()">🚢 Движи кораб / въздушен кораб</button>
           </div>
+          <div class="meta" id="worldStateSummary" style="margin-top:10px;"></div>
         </div>
       </div>
     </section>
@@ -226,67 +210,24 @@
     <section class="panel">
       <canvas id="worldCanvas"></canvas>
       <div class="hud">
-        <div id="hudRoute" style="color:var(--green);"></div>
-        <div id="hudAnomaly" style="color:var(--gold);"></div>
-        <div id="hudScale" style="color:var(--cyan);">3 Континента · 30 Села · 10 Скрити села · 20+ Боса</div>
+        <div id="hudZone" style="color:var(--green);"></div>
+        <div id="hudState" style="color:var(--gold);"></div>
+        <div id="hudHidden" style="color:var(--cyan);"></div>
       </div>
     </section>
   </div>
 
   <script>
-    const WORLD_DATA = {
-      continents: [
-        {
-          id: 'EMERALD_WILDLANDS',
-          name: 'Emerald Wildlands',
-          capital: 'Emerald Grove',
-          port: 'Port Evergreen',
-          villages: [
-            'Oakheart Village', 'Riverwood', 'Thornwood Village', 'Forestwatch',
-            'Greenhill Farm', 'Silver Creek', 'Moonleaf Hamlet', 'Stagrun',
-            'Willowbrook', 'Port Evergreen'
-          ]
-        },
-        {
-          id: 'FROST_EMPIRE',
-          name: 'Frost Empire',
-          capital: 'Frost Citadel',
-          ports: ['Ice Harbor', 'Glacier Port'],
-          villages: [
-            'Frostford', 'Wolfpine', 'Icewatch Camp', 'Snowpeak',
-            'Frozen Crossing', 'Ice Harbor', 'Whitefang', 'Glacier Rest',
-            'Stormcamp', 'Glacier Port'
-          ]
-        },
-        {
-          id: 'TITAN_DOMINION',
-          name: 'Titan Dominion',
-          capital: 'Titan Prime',
-          port: 'Titan Port',
-          villages: [
-            'Gearhaven', 'Copper Junction', 'Spark Town', 'Steamhold',
-            'Iron Yard', 'Shock Valley', 'Cogtown', 'Brass Reach',
-            'Foundry Camp', 'Titan Port'
-          ]
-        }
-      ],
-      seaRoutes: [
-        'Port Evergreen <-> Titan Port',
-        'Port Evergreen <-> Ice Harbor',
-        'Titan Port <-> Glacier Port'
-      ],
-      neutralZones: ['Merchant Island', 'Arena of Champions', 'Titan Bridge'],
-      hiddenVillages: ['Void Refuge', 'Skyreach', 'Bloodmoon Hamlet', 'Chronos Camp']
-    };
+    const WORLD_STATES = ['NORMAL', 'BLOOD_MOON', 'TIME_ANOMALY', 'SKY_BRIDGE_OPEN'];
 
     const canvas = document.getElementById('worldCanvas');
     const ctx = canvas.getContext('2d');
 
     let state = {
-      selectedContinent: 'EMERALD_WILDLANDS',
-      route: 'Emerald Grove -> Oakheart Village -> Port Evergreen',
-      anomalyMode: 'NORMAL', // NORMAL | BLOOD_MOON | TIME_ANOMALY
-      vesselProgress: 0.25,
+      zone: 'Merchant Island',
+      worldState: 'NORMAL',
+      hasVoidKey: false,
+      vesselProgress: 0.35,
       cssW: 1260,
       cssH: 360
     };
@@ -301,125 +242,177 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function selectContinent(id, ev) {
-      if (ev) ev.preventDefault();
-      state.selectedContinent = id;
-      const c = WORLD_DATA.continents.find(x => x.id === id);
-      if (c) {
-        state.route = `${c.capital} -> ${c.villages[0]} -> ${c.villages[c.villages.length - 1]}`;
-        const sel = document.getElementById('routeSelect');
-        if (sel) sel.value = state.route;
-      }
-      updateHud();
+    function getHiddenAvailability() {
+      return {
+        bloodmoon: state.worldState === 'BLOOD_MOON',
+        chronos: state.worldState === 'TIME_ANOMALY',
+        skyreach: state.worldState === 'SKY_BRIDGE_OPEN' || state.worldState === 'TIME_ANOMALY',
+        voidRefuge: state.hasVoidKey
+      };
     }
 
-    function toggleAnomaly() {
-      const order = ['NORMAL', 'BLOOD_MOON', 'TIME_ANOMALY'];
-      state.anomalyMode = order[(order.indexOf(state.anomalyMode) + 1) % order.length];
-      updateHud();
+    function focusZone(zoneName, ev) {
+      if (ev) ev.preventDefault();
+      state.zone = zoneName;
+      const sel = document.getElementById('zoneSelect');
+      if (sel) sel.value = zoneName;
+      refreshUi();
+    }
+
+    function onZoneChange() {
+      const sel = document.getElementById('zoneSelect');
+      if (sel) state.zone = sel.value;
+      refreshUi();
+    }
+
+    function cycleWorldState() {
+      const idx = WORLD_STATES.indexOf(state.worldState);
+      state.worldState = WORLD_STATES[(idx + 1) % WORLD_STATES.length];
+      refreshUi();
+    }
+
+    function toggleVoidKey() {
+      state.hasVoidKey = !state.hasVoidKey;
+      refreshUi();
     }
 
     function advanceVessel() {
-      state.vesselProgress = (state.vesselProgress + 0.2) % 1;
-      updateHud();
+      state.vesselProgress = (state.vesselProgress + 0.18) % 1;
+      refreshUi();
     }
 
-    function updateTravelState() {
-      const sel = document.getElementById('routeSelect');
-      if (sel) state.route = sel.value;
-      updateHud();
+    function stateLabel(s) {
+      if (s === 'BLOOD_MOON') return 'Кървава Луна';
+      if (s === 'TIME_ANOMALY') return 'Времева аномалия';
+      if (s === 'SKY_BRIDGE_OPEN') return 'Отворени въздушни коридори';
+      return 'Нормален цикъл';
     }
 
-    function updateHud() {
-      const anomalyLabel =
-        state.anomalyMode === 'BLOOD_MOON'
-          ? 'КЪРВАВА ЛУНА (Bloodmoon Hamlet отворен)'
-          : state.anomalyMode === 'TIME_ANOMALY'
-            ? 'ВРЕМЕВА АНОМАЛИЯ (Chronos Camp отворен)'
-            : 'Нормален небесен/морски цикъл';
+    function refreshUi() {
+      const h = getHiddenAvailability();
+      const activeHidden = [
+        h.voidRefuge ? 'Void Refuge' : null,
+        h.skyreach ? 'Skyreach' : null,
+        h.bloodmoon ? 'Bloodmoon Hamlet' : null,
+        h.chronos ? 'Chronos Camp' : null
+      ].filter(Boolean);
 
-      document.getElementById('hudRoute').textContent = `МАРШРУТ: ${state.route}`;
-      document.getElementById('hudAnomaly').textContent = `СЪСТОЯНИЕ: ${anomalyLabel}`;
+      const listEl = document.getElementById('hiddenStatusList');
+      if (listEl) {
+        listEl.innerHTML = `
+          <li><strong>Void Refuge</strong> (Бездна): <span class="${h.voidRefuge ? 'badge-ok' : 'badge-locked'}">${h.voidRefuge ? 'ДОСТЪПНО (Ключ активен)' : 'ЗАКЛЮЧЕНО (Нужен ключ от Бездната)'}</span></li>
+          <li><strong>Skyreach</strong> (Летящ остров): <span class="${h.skyreach ? 'badge-ok' : 'badge-locked'}">${h.skyreach ? 'ДОСТЪПНО (Въздушен път отворен)' : 'СКРИТО (Активира се при Въздушни коридори / Аномалия)'}</span></li>
+          <li><strong>Bloodmoon Hamlet</strong> (Кървава Луна): <span class="${h.bloodmoon ? 'badge-special' : 'badge-locked'}">${h.bloodmoon ? 'АКТИВНО СЕГА (Кървава Луна)' : 'ПОЯВЯВА СЕ САМО ПРИ КЪРВАВА ЛУНА'}</span></li>
+          <li><strong>Chronos Camp</strong> (Времева аномалия): <span class="${h.chronos ? 'badge-special' : 'badge-locked'}">${h.chronos ? 'АКТИВНО СЕГА (Времева аномалия)' : 'ПОЯВЯВА СЕ САМО ПРИ ВРЕМЕВА АНОМАЛИЯ'}</span></li>
+        `;
+      }
+
+      const summaryEl = document.getElementById('worldStateSummary');
+      if (summaryEl) {
+        summaryEl.textContent = `Състояние: ${stateLabel(state.worldState)} · Отворени скрити села: ${activeHidden.length ? activeHidden.join(', ') : 'няма (0/4)'}`;
+      }
+
+      document.getElementById('hudZone').textContent = `ЗОНА / МАРШРУТ: ${state.zone}`;
+      document.getElementById('hudState').textContent = `СЪСТОЯНИЕ: ${stateLabel(state.worldState)}`;
+      document.getElementById('hudHidden').textContent =
+        `СКРИТИ СЕЛА: ${activeHidden.length ? activeHidden.join(' · ') : 'Само при специални условия / ключ'}`;
     }
 
-    function drawContinentNode(x, y, r, color, title, sub) {
+    function drawNode(x, y, r, fill, label, sub) {
       ctx.save();
-      ctx.fillStyle = color;
+      ctx.fillStyle = fill;
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fill();
-
       ctx.strokeStyle = 'rgba(255,255,255,0.45)';
       ctx.lineWidth = 2;
       ctx.stroke();
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 13px Segoe UI, Arial';
+      ctx.font = '800 12px Segoe UI, Arial';
       ctx.textAlign = 'center';
-      ctx.fillText(title, x, y - r - 10);
+      ctx.fillText(label, x, y - r - 8);
 
-      ctx.fillStyle = '#9aa6c9';
-      ctx.font = '700 11px Segoe UI, Arial';
-      ctx.fillText(sub, x, y + r + 16);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '700 10.5px Segoe UI, Arial';
+      ctx.fillText(sub, x, y + r + 14);
       ctx.restore();
     }
 
-    function renderWorldMap() {
+    function renderCanvas() {
       const w = state.cssW;
       const h = state.cssH;
+      const hidden = getHiddenAvailability();
 
-      const bg = ctx.createLinearGradient(0, 0, 0, h);
-      bg.addColorStop(0, state.anomalyMode === 'BLOOD_MOON' ? '#240712' : '#061429');
-      bg.addColorStop(1, '#040814');
-      ctx.fillStyle = bg;
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      if (state.worldState === 'BLOOD_MOON') {
+        grad.addColorStop(0, '#3b0918');
+        grad.addColorStop(1, '#09040a');
+      } else if (state.worldState === 'TIME_ANOMALY') {
+        grad.addColorStop(0, '#141b4d');
+        grad.addColorStop(1, '#050817');
+      } else {
+        grad.addColorStop(0, '#071a33');
+        grad.addColorStop(1, '#040914');
+      }
+      ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      const pEmerald = { x: w * 0.22, y: h * 0.65 };
-      const pFrost = { x: w * 0.5, y: h * 0.28 };
-      const pTitan = { x: w * 0.78, y: h * 0.65 };
-      const pNeutral = { x: w * 0.5, y: h * 0.66 };
+      const nMerchant = { x: w * 0.22, y: h * 0.62 };
+      const nArena = { x: w * 0.5, y: h * 0.64 };
+      const nBridge = { x: w * 0.78, y: h * 0.62 };
 
-      // Морски маршрути
+      // Връзки между неутралните зони и морските линии
       ctx.save();
       ctx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
       ctx.setLineDash([7, 7]);
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.moveTo(pEmerald.x, pEmerald.y);
-      ctx.lineTo(pTitan.x, pTitan.y);
-      ctx.moveTo(pEmerald.x, pEmerald.y);
-      ctx.lineTo(pFrost.x, pFrost.y);
-      ctx.moveTo(pTitan.x, pTitan.y);
-      ctx.lineTo(pFrost.x, pFrost.y);
+      ctx.moveTo(nMerchant.x, nMerchant.y);
+      ctx.lineTo(nArena.x, nArena.y);
+      ctx.lineTo(nBridge.x, nBridge.y);
       ctx.stroke();
       ctx.restore();
 
-      // Движещ се кораб / въздушен кораб
-      const vx = pEmerald.x + (pTitan.x - pEmerald.x) * state.vesselProgress;
-      const vy = pEmerald.y + (pTitan.y - pEmerald.y) * state.vesselProgress;
+      // Движещ се кораб по маршрута
+      const vx = nMerchant.x + (nBridge.x - nMerchant.x) * state.vesselProgress;
+      const vy = nMerchant.y + (nBridge.y - nMerchant.y) * state.vesselProgress;
       ctx.fillStyle = '#ffcc00';
       ctx.beginPath();
       ctx.arc(vx, vy, 7, 0, Math.PI * 2);
       ctx.fill();
 
-      drawContinentNode(pEmerald.x, pEmerald.y, 34, '#15803d', 'EMERALD WILDLANDS', 'Emerald Grove · Port Evergreen');
-      drawContinentNode(pFrost.x, pFrost.y, 34, '#0284c7', 'FROST EMPIRE', 'Frost Citadel · Ice Harbor / Glacier Port');
-      drawContinentNode(pTitan.x, pTitan.y, 34, '#b45309', 'TITAN DOMINION', 'Titan Prime · Titan Port');
-      drawContinentNode(pNeutral.x, pNeutral.y, 24, '#7c3aed', 'NEUTRAL HUBS', 'Merchant Island · Arena · Titan Bridge');
+      drawNode(nMerchant.x, nMerchant.y, 30, '#0d9488', 'Merchant Island', 'Пазар · Аукцион · Банка');
+      drawNode(nArena.x, nArena.y, 30, '#dc2626', 'Arena of Champions', 'Турнири · Дуели · Шампиони');
+      drawNode(nBridge.x, nBridge.y, 30, '#d97706', 'Titan Bridge', 'Босове · Пещери · Храмове');
+
+      // Скрити села (визуализират се активно когато са отключени/появили се)
+      if (hidden.skyreach) {
+        drawNode(w * 0.34, h * 0.24, 22, '#0284c7', 'Skyreach', 'Летящ остров (Активен)');
+      }
+      if (hidden.bloodmoon) {
+        drawNode(w * 0.5, h * 0.22, 22, '#be123c', 'Bloodmoon Hamlet', 'Кървава Луна (Активно)');
+      }
+      if (hidden.chronos) {
+        drawNode(w * 0.66, h * 0.24, 22, '#7c3aed', 'Chronos Camp', 'Времева аномалия (Активно)');
+      }
+      if (hidden.voidRefuge) {
+        drawNode(w * 0.5, h * 0.9, 18, '#4c1d95', 'Void Refuge', 'Бездна (Отключено)');
+      }
     }
 
     function loop() {
-      renderWorldMap();
+      renderCanvas();
       requestAnimationFrame(loop);
     }
 
     window.addEventListener('resize', () => {
       resizeCanvas();
-      updateHud();
+      refreshUi();
     });
 
     resizeCanvas();
-    updateHud();
+    refreshUi();
     loop();
   </script>
 </body>
