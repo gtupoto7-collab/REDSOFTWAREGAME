@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>REDSOFTWAREGAME // BOSS TROPHIES · SOUL RELICS · FORGE</title>
+  <title>REDSOFTWAREGAME // HC OVERLORD CLASS · 5K 2V2 · 15K BG KILLS</title>
   <style>
     :root {
       --bg: #04060e;
@@ -112,6 +112,11 @@
       font-size: 0.96rem;
       padding: 11px 20px;
     }
+    .btn-hc {
+      background: linear-gradient(135deg, #ffcc00, #ff1844);
+      color: #090b12;
+      font-weight: 900;
+    }
     .actions-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: space-between; align-items: center; }
     .status-msg { margin-top: 12px; font-size: 0.86rem; color: var(--green); min-height: 20px; }
     .page-panel {
@@ -166,7 +171,7 @@
     <section class="page-panel active" id="view-home">
       <div class="home-card">
         <h1>RED<span>SOFTWARE</span>GAME</h1>
-        <div class="sub">Световни босове, Soul Relics (0/10), легендарни материали, ковачница и трофеи.</div>
+        <div class="sub">HC OVERLORD (HC) — Изковава се от играча или при 5000 2v2 Rating + 15 000 BG Kills (взимаш HC Set).</div>
 
         <div class="grid-2">
           <div class="box">
@@ -199,7 +204,7 @@
 
     <section class="page-panel" id="view-faction">
       <div class="bar" style="justify-content:space-between;">
-        <h2 id="factionPageTitle" style="margin:0; color:var(--cyan);">ALLIANCE — ТИТЛИ, ТРОФЕИ И КОВАЧНИЦА</h2>
+        <h2 id="factionPageTitle" style="margin:0; color:var(--cyan);">ALLIANCE — HC КЛАС, 2V2 RATING И BG KILLS</h2>
         <div class="bar" style="margin:0;">
           <a href="?page=home" onclick="openPage('home', event)"><button class="btn-sec" type="button">Начало</button></a>
           <a href="?page=dev" onclick="openPage('dev', event)"><button class="btn-sec" type="button">DEV</button></a>
@@ -208,41 +213,33 @@
 
       <div class="grid-2">
         <div class="box">
-          <h3>1. Фракция и Титла</h3>
+          <h3>1. Фракция и Герой</h3>
           <div class="bar">
             <button class="btn-sec active" id="pickTeamAlliance" type="button" onclick="setFactionChoice('ALLIANCE')">ALLIANCE</button>
             <button class="btn-sec" id="pickTeamHorde" type="button" onclick="setFactionChoice('HORDE')">HORDE</button>
           </div>
 
-          <label for="titleSelect">Титла от световен бос</label>
-          <select id="titleSelect" onchange="updateCharPreview()">
-            <option value="Sky Slayer">Sky Slayer (Azrak)</option>
-            <option value="Master of Time">Master of Time (Kronos)</option>
-            <option value="Ocean Conqueror">Ocean Conqueror (Leviathan Prime)</option>
-            <option value="Void Touched">Void Touched (Void Empress Xyrana)</option>
-            <option value="Reality Breaker">Reality Breaker (Archeon)</option>
+          <label for="classSelect">Избор на клас</label>
+          <select id="classSelect" onchange="updateCharPreview()">
+            <option value="Хрономант">Хрономант</option>
+            <option value="Гравимант">Гравимант</option>
+            <option value="Кръвомаг">Кръвомаг</option>
+            <option value="Хакер на Реалността">Хакер на Реалността</option>
+            <option value="HC OVERLORD">HC OVERLORD (Свръхмощен HC Клас)</option>
           </select>
 
-          <label for="trophySelect">Трофей за жилище</label>
-          <select id="trophySelect" onchange="updateCharPreview()">
-            <option value="Драконов череп">Драконов череп (Azrak)</option>
-            <option value="Гигантски часовник">Гигантски часовник (Kronos)</option>
-            <option value="Статуя на Титан">Статуя на Титан</option>
-            <option value="Аквариум с древни риби">Аквариум с древни риби (Leviathan)</option>
-          </select>
+          <label for="charNick">Име на героя</label>
+          <input id="charNick" type="text" value="ADMIRALERROR" oninput="updateCharPreview()" />
         </div>
 
         <div class="box">
-          <h3>2. Герой и Ковачница</h3>
-          <label for="charNick">Име на героя</label>
-          <input id="charNick" type="text" value="ADMIRALERROR" oninput="updateCharPreview()" />
-
-          <div class="bar">
-            <button type="button" onclick="forgeArtifact()">🔨 Изкуй артефакт (5 материала)</button>
-            <button class="btn-start" type="button" onclick="enterGameWithCharacter()">Влез в играта</button>
+          <h3>2. Изковаване на HC & Взимане на HC Set</h3>
+          <div class="info-line" id="hcReqText"></div>
+          <div class="bar" style="margin-top:10px;">
+            <button class="btn-hc" type="button" onclick="forgeOrClaimHc()">⚡ Изкуй HC / Вземи HC Set</button>
+            <button class="btn-start" type="button" onclick="enterGameWithCharacter()">Влез в света</button>
           </div>
-
-          <div class="info-line" id="forgeStatus">Материали: 5 / 5 готови за коване.</div>
+          <div class="info-line" id="hcStatusText"></div>
         </div>
       </div>
 
@@ -251,10 +248,9 @@
 
     <section class="page-panel" id="view-game">
       <div class="bar" style="justify-content:space-between;">
-        <div id="gameHeaderInfo" style="font-weight:800; color:var(--gold);">СВЕТОВЕН БОС</div>
+        <div id="gameHeaderInfo" style="font-weight:800; color:var(--gold);">СВЯТ</div>
         <div class="bar" style="margin:0;">
-          <button class="btn-sec" type="button" onclick="defeatCurrentBoss()">⚔️ Повали боса (Трофей + Relic)</button>
-          <a href="?page=alliance" onclick="openPage('alliance', event)"><button class="btn-sec" type="button">Титли / Ковач</button></a>
+          <a href="?page=alliance" onclick="openPage('alliance', event)"><button class="btn-sec" type="button">HC Клас / Set</button></a>
           <a href="?page=dev" onclick="openPage('dev', event)"><button class="btn-sec" type="button">DEV</button></a>
           <a href="?page=home" onclick="openPage('home', event)"><button class="btn-sec" type="button">Начало</button></a>
         </div>
@@ -270,31 +266,20 @@
 
     <section class="page-panel" id="view-dev">
       <div class="bar" style="justify-content:space-between;">
-        <h2 style="margin:0; color:var(--gold);">DEV — СВЕТОВНИ БОСОВЕ И SOUL RELICS (0/10)</h2>
+        <h2 style="margin:0; color:var(--gold);">DEV — HC УСЛОВИЯ (5000 2V2 RT · 15 000 BG KILLS)</h2>
         <div class="bar" style="margin:0;">
-          <a href="?page=game" onclick="openPage('game', event)"><button class="btn-start" type="button">КЪМ БОСА</button></a>
+          <a href="?page=game" onclick="openPage('game', event)"><button class="btn-start" type="button">КЪМ СВЕТА</button></a>
           <a href="?page=home" onclick="openPage('home', event)"><button class="btn-sec" type="button">Начало</button></a>
         </div>
       </div>
 
       <div class="dev-section">
-        <h3>Избор на световен бос</h3>
+        <h3>Бързо отключване на изискванията за HC и HC Set</h3>
         <div class="bar">
-          <button class="btn-sec active" type="button" onclick="selectBoss('Azrak the Sky Devourer', 'Skybreaker Wings', '#38bdf8')">Azrak (5 км)</button>
-          <button class="btn-sec" type="button" onclick="selectBoss('Kronos, Titan of Time', 'Chronoblade', '#00f0ff')">Kronos (800м)</button>
-          <button class="btn-sec" type="button" onclick="selectBoss('The World Eater', 'Devourer Armor Set', '#ff5900')">The World Eater</button>
-          <button class="btn-sec" type="button" onclick="selectBoss('Void Empress Xyrana', 'Voidwalker Cloak', '#a855f7')">Void Empress Xyrana</button>
-          <button class="btn-sec" type="button" onclick="selectBoss('Leviathan Prime', 'Ocean Heart', '#00ff9d')">Leviathan Prime</button>
-          <button class="btn-sec" type="button" onclick="selectBoss('Archeon Reality Breaker', 'Reality Fragment x100', '#ffcc00')">Archeon</button>
+          <button class="btn-hc" type="button" onclick="grantHcRequirements()">🏆 Дай 5000 2v2 RT + 15 000 BG Kills + HC Set</button>
+          <button class="btn-sec" type="button" onclick="addPvpProgress()">+500 2v2 RT / +1500 BG Kills</button>
         </div>
-      </div>
-
-      <div class="dev-section">
-        <h3>Легендарни материали и Soul Relics</h3>
-        <div class="bar">
-          <button type="button" onclick="grantRelicAndMaterials()">+1 Soul Relic & +5 Материала</button>
-        </div>
-        <div class="info-line" id="devRelicInfo"></div>
+        <div class="info-line" id="devHcSummary"></div>
       </div>
     </section>
   </div>
@@ -307,21 +292,54 @@
       page: 'home',
       user: 'ADMIRALERROR',
       faction: 'ALLIANCE',
-      title: 'Sky Slayer',
-      trophy: 'Драконов череп',
-      bossName: 'Azrak the Sky Devourer',
-      bossDrop: 'Skybreaker Wings',
-      bossColor: '#38bdf8',
-      bossHp: 3000,
-      maxBossHp: 3000,
-      soulRelics: 0,
-      materials: 5,
-      forgedCount: 0,
+      heroClass: 'HC OVERLORD',
+      rating2v2: 0,
+      bgKills: 0,
+      hcForged: false,
+      hcSetEquipped: false,
       kills: 0,
       phase: 0,
-      attackAnim: 0,
-      lastLoot: 'Няма взят трофей още'
+      attackAnim: 0
     };
+
+    function qualifiesForHc() {
+      return state.hcForged || (state.rating2v2 >= 5000 && state.bgKills >= 15000);
+    }
+
+    function forgeOrClaimHc() {
+      state.hcForged = true;
+      if (state.rating2v2 >= 5000 && state.bgKills >= 15000) {
+        state.hcSetEquipped = true;
+      }
+      state.heroClass = 'HC OVERLORD';
+      document.getElementById('classSelect').value = 'HC OVERLORD';
+      document.getElementById('hcStatusText').textContent =
+        state.hcSetEquipped
+          ? 'HC OVERLORD е активен + ПОЛУЧИ HC CHAMPION SET (5k 2v2 RT & 15k BG Kills)!'
+          : 'HC OVERLORD е изкован от самия играч! Постигни 5000 2v2 RT и 15 000 BG Kills за пълния HC Set.';
+      updateCharPreview();
+      updateHud();
+    }
+
+    function grantHcRequirements() {
+      state.rating2v2 = 5000;
+      state.bgKills = 15000;
+      state.hcForged = true;
+      state.hcSetEquipped = true;
+      state.heroClass = 'HC OVERLORD';
+      updateCharPreview();
+      updateHud();
+    }
+
+    function addPvpProgress() {
+      state.rating2v2 = Math.min(5000, state.rating2v2 + 500);
+      state.bgKills = Math.min(15000, state.bgKills + 1500);
+      if (state.rating2v2 >= 5000 && state.bgKills >= 15000) {
+        state.hcSetEquipped = true;
+      }
+      updateCharPreview();
+      updateHud();
+    }
 
     function openPage(pageName, ev) {
       if (ev) ev.preventDefault();
@@ -339,6 +357,7 @@
       document.getElementById('view-dev').classList.toggle('active', state.page === 'dev');
       if (state.page === 'alliance') setFactionChoice('ALLIANCE');
       if (state.page === 'horde') setFactionChoice('HORDE');
+      updateCharPreview();
       updateHud();
     }
 
@@ -346,16 +365,25 @@
       state.faction = f;
       document.getElementById('pickTeamAlliance').classList.toggle('active', f === 'ALLIANCE');
       document.getElementById('pickTeamHorde').classList.toggle('active', f === 'HORDE');
-      document.getElementById('factionPageTitle').textContent = `${f} — ТИТЛИ, ТРОФЕИ И КОВАЧНИЦА`;
+      document.getElementById('factionPageTitle').textContent = `${f} — HC КЛАС, 2V2 RATING И BG KILLS`;
       updateCharPreview();
     }
 
     function updateCharPreview() {
       state.user = document.getElementById('charNick')?.value.trim() || state.user;
-      state.title = document.getElementById('titleSelect')?.value || state.title;
-      state.trophy = document.getElementById('trophySelect')?.value || state.trophy;
-      document.getElementById('charPreview').textContent =
-        `${state.user} <${state.title}> · ${state.faction} · Трофей: ${state.trophy} · Soul Relics: ${state.soulRelics}/10`;
+      const picked = document.getElementById('classSelect')?.value || state.heroClass;
+      state.heroClass = picked;
+
+      const reqEl = document.getElementById('hcReqText');
+      if (reqEl) {
+        reqEl.textContent =
+          `2v2 Rating: ${state.rating2v2}/5000 · BG Kills: ${state.bgKills}/15000 · HC Изкован: ${state.hcForged ? 'ДА' : 'НЕ'} · HC Set: ${state.hcSetEquipped ? 'ВЗЕТ' : 'НЕ'}`;
+      }
+      const prevEl = document.getElementById('charPreview');
+      if (prevEl) {
+        prevEl.textContent =
+          `${state.user} (${state.faction}) · Клас: ${state.heroClass} · HC Set: ${state.hcSetEquipped ? 'АКТИВЕН (+300% Power)' : 'Заключен'}`;
+      }
     }
 
     function enterGameWithCharacter() { updateCharPreview(); openPage('game'); }
@@ -375,133 +403,94 @@
       openPage('game');
     }
 
-    function selectBoss(name, drop, color) {
-      state.bossName = name;
-      state.bossDrop = drop;
-      state.bossColor = color;
-      state.bossHp = state.maxBossHp;
-      updateHud();
-    }
-
-    function grantRelicAndMaterials() {
-      state.soulRelics = Math.min(10, state.soulRelics + 1);
-      state.materials += 5;
-      updateHud();
-    }
-
-    function forgeArtifact() {
-      if (state.materials < 5) {
-        document.getElementById('forgeStatus').textContent = 'Нужни са поне 5 легендарни материала.';
-        return;
-      }
-      state.materials -= 5;
-      state.forgedCount += 1;
-      document.getElementById('forgeStatus').textContent =
-        `Изкуен легендарен предмет #${state.forgedCount}! Оставащи материали: ${state.materials}`;
-      updateHud();
-    }
-
-    function defeatCurrentBoss() {
-      state.bossHp = 0;
-      state.kills += 1;
-      state.soulRelics = Math.min(10, state.soulRelics + 1);
-      state.materials += 3;
-      state.lastLoot = `${state.bossDrop} + Soul Relic`;
-      setTimeout(() => { state.bossHp = state.maxBossHp; updateHud(); }, 900);
-      updateHud();
-    }
-
     function updateHud() {
-      const unlockMsg = state.soulRelics >= 10 ? ' [СКРИТ КЛАС И ТАЙНА ЗОНА ОТКЛЮЧЕНИ!]' : '';
+      const isHc = state.heroClass === 'HC OVERLORD';
+      const powerMult = isHc ? (state.hcSetEquipped ? '4.5x HC + SET' : '3.0x HC') : '1.0x';
       document.getElementById('gameHeaderInfo').textContent =
-        `${state.user} <${state.title}> · ${state.bossName} (${state.bossHp}/${state.maxBossHp} HP)`;
+        `${state.user} (${state.faction}) · Клас: ${state.heroClass} · Мощ: ${powerMult}`;
       document.getElementById('hudLeft').textContent =
-        `SOUL RELICS: ${state.soulRelics}/10${unlockMsg} | МАТЕРИАЛИ: ${state.materials} | ПОБЕДИ: ${state.kills}`;
+        `2V2 RT: ${state.rating2v2}/5000 | BG KILLS: ${state.bgKills}/15000 | HC SET: ${state.hcSetEquipped ? 'ВЗЕТ' : 'НЕ'}`;
       document.getElementById('hudRight').textContent =
-        `ПОСЛЕДЕН ТРОФЕЙ: ${state.lastLoot}`;
-      const devRel = document.getElementById('devRelicInfo');
-      if (devRel) {
-        devRel.textContent = `Soul Relics: ${state.soulRelics}/10 · Материали: ${state.materials} · Изкувани предмети: ${state.forgedCount}`;
+        `ПОБЕДИ: ${state.kills} | КЛИКНИ ЗА УДАР`;
+      const devSum = document.getElementById('devHcSummary');
+      if (devSum) {
+        devSum.textContent =
+          `2v2 Rating: ${state.rating2v2}/5000 | BG Kills: ${state.bgKills}/15000 | HC Изкован: ${state.hcForged ? 'ДА' : 'НЕ'} | HC Set: ${state.hcSetEquipped ? 'ДА' : 'НЕ'}`;
       }
     }
 
-    function renderBossScene() {
+    function renderScene() {
       const w = canvas.width;
       const h = canvas.height;
       const horizonY = Math.round(h * 0.56);
+      const isHc = state.heroClass === 'HC OVERLORD';
+      const auraColor = isHc ? '#ffcc00' : '#00f0ff';
 
       const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
-      sky.addColorStop(0, '#070b19');
-      sky.addColorStop(1, '#1e293b');
+      sky.addColorStop(0, '#060916');
+      sky.addColorStop(1, isHc ? '#450a0a' : '#1e293b');
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, horizonY);
 
       const ground = ctx.createLinearGradient(0, horizonY, 0, h);
       ground.addColorStop(0, '#1e293b');
-      ground.addColorStop(1, '#060811');
+      ground.addColorStop(1, '#050711');
       ctx.fillStyle = ground;
       ctx.fillRect(0, horizonY, w, h - horizonY);
 
-      // Гигантски световен бос с аура и светещи очи
-      const bx = w * 0.68;
-      const by = horizonY + 80 + Math.sin(state.phase * 1.4) * 6;
+      const hx = w * 0.35;
+      const hy = h * 0.89;
+
       ctx.save();
-      ctx.strokeStyle = state.bossColor;
-      ctx.lineWidth = 4;
+      ctx.strokeStyle = auraColor;
+      ctx.lineWidth = isHc ? 5 : 2;
       ctx.beginPath();
-      ctx.arc(bx, by - 110, 125 + Math.sin(state.phase * 2) * 6, 0, Math.PI * 2);
+      ctx.arc(hx, hy - 75, (isHc ? 88 : 54) + Math.sin(state.phase * 2.5) * 6, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.fillStyle = '#181826';
+      ctx.fillStyle = state.hcSetEquipped ? '#ffcc00' : '#334155';
+      ctx.fillRect(hx - 24, hy - 80, 48, 50);
+
+      ctx.fillStyle = auraColor;
       ctx.beginPath();
-      ctx.roundRect(bx - 65, by - 210, 130, 210, 16);
+      ctx.arc(hx, hy - 100, 18, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = state.bossColor;
-      ctx.fillRect(bx - 28, by - 175, 18, 9);
-      ctx.fillRect(bx + 10, by - 175, 18, 9);
+      // Оръжие на HC Overlord
+      ctx.strokeStyle = auraColor;
+      ctx.lineWidth = isHc ? 9 : 5;
+      ctx.beginPath();
+      ctx.moveTo(hx + 30, hy - 12);
+      ctx.lineTo(hx + 52, hy - 156 - (state.attackAnim > 0 ? 22 : 0));
+      ctx.stroke();
 
       ctx.fillStyle = '#ffffff';
       ctx.font = '900 15px Segoe UI, Arial';
       ctx.textAlign = 'center';
-      ctx.fillText(`${state.bossName} · Дроп: ${state.bossDrop}`, bx, by - 245);
+      ctx.fillText(
+        `${state.user} · ${state.heroClass}${state.hcSetEquipped ? ' [HC SET]' : ''}`,
+        hx,
+        hy - 175
+      );
       ctx.restore();
-
-      // Герой на преден план
-      const hx = w * 0.25;
-      const hy = h * 0.89;
-      ctx.fillStyle = state.bossColor;
-      ctx.beginPath();
-      ctx.arc(hx, hy - 94, 17, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#334155';
-      ctx.fillRect(hx - 22, hy - 76, 44, 48);
-
-      if (state.attackAnim > 0) {
-        ctx.strokeStyle = state.bossColor;
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(bx, by - 100, 75, -0.7, 0.7);
-        ctx.stroke();
-        state.attackAnim--;
-      }
     }
 
     function loop() {
       state.phase += 0.03;
-      if (state.page === 'game') renderBossScene();
+      if (state.page === 'game') renderScene();
       requestAnimationFrame(loop);
     }
 
     canvas.addEventListener('click', () => {
       if (state.page !== 'game') return;
       state.attackAnim = 8;
-      state.bossHp = Math.max(0, state.bossHp - 350);
-      if (state.bossHp === 0) {
-        defeatCurrentBoss();
-      } else {
-        updateHud();
+      state.kills += 1;
+      state.bgKills += 250;
+      state.rating2v2 = Math.min(5000, state.rating2v2 + 125);
+      if (state.rating2v2 >= 5000 && state.bgKills >= 15000) {
+        state.hcSetEquipped = true;
       }
+      updateHud();
     });
 
     window.addEventListener('popstate', () => {
