@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>REDSOFTWAREGAME // 4D FPS KALASH 10v10</title>
+  <title>REDSOFTWAREGAME // 4D FPS + GETFIGHTER ARENA</title>
   <style>
     :root {
       --bg: #04050a;
@@ -142,9 +142,9 @@
   <div class="wrap">
     <div class="topbar">
       <div>
-        <h1>RED<span>SOFTWARE</span>GAME<em>// 4D LIVE FPS 10v10</em></h1>
+        <h1>RED<span>SOFTWARE</span>GAME<em>// 4D FPS + GETFIGHTER</em></h1>
         <div class="sub">
-          4D измерение & тесеракт решетки · Калашник от 1-во лице · WASD движение · Shift/Space 4D Warp · Мишка или ←/→ оглеждане · 10v10 респаун
+          3 различни 3D мапа с реални стаи и укрития · Оправен GETFIGHTER боец без засядане в стени · 10v10 респаун · 4D Warp
         </div>
       </div>
       <div class="group">
@@ -156,9 +156,9 @@
 
     <div class="controls-row">
       <div class="group">
-        <button class="btn-sec active" id="map-DUST_BUNKER" type="button" onclick="changeMap('DUST_BUNKER')">🏜️ 4D DUST BUNKER</button>
-        <button class="btn-sec" id="map-CYBER_LAB" type="button" onclick="changeMap('CYBER_LAB')">☢️ 4D CYBER LAB</button>
-        <button class="btn-sec" id="map-VOXEL_FORTRESS" type="button" onclick="changeMap('VOXEL_FORTRESS')">🧱 4D COMPOUND</button>
+        <button class="btn-sec active" id="map-DUST_BASTION" type="button" onclick="changeMap('DUST_BASTION')">🏜️ DUST BASTION</button>
+        <button class="btn-sec" id="map-REACTOR_MAZE" type="button" onclick="changeMap('REACTOR_MAZE')">☢️ REACTOR MAZE</button>
+        <button class="btn-sec" id="map-FIGHTER_RING" type="button" onclick="changeMap('FIGHTER_RING')">⚔️ FIGHTER RING</button>
       </div>
       <div class="group">
         <button class="btn-sec btn-wpn" id="wpn-pistol" type="button" onclick="setWeapon('pistol')">[1] Пистолет</button>
@@ -171,8 +171,8 @@
     <canvas id="fpsView" width="1180" height="540"></canvas>
 
     <div class="hud">
-      <div class="hud-stat" id="hudLeft">HP: 100 | 4D Оръжие: AK-47 Калашник (30/30) | 4D Фаза: 0.00</div>
-      <div class="hud-score" id="hudRight">УБИЙСТВА: 0 | СМЪРТИ: 0 | 4D WARP: ГОТОВ | 10v10 Живи: 1</div>
+      <div class="hud-stat" id="hudLeft">HP: 100 | AK-47 Калашник (30/30) | Мап: DUST BASTION</div>
+      <div class="hud-score" id="hudRight">УБИЙСТВА: 0 | СМЪРТИ: 0 | GETFIGHTER: АКТИВЕН | 10v10 Живи: 1</div>
       <div class="group">
         <button type="button" onclick="saveScore()">Запиши резултат</button>
       </div>
@@ -184,11 +184,11 @@
         <div id="scoresBox">Зареждане...</div>
       </div>
       <div class="panel">
-        <h3>🌀 4D FPS Управление</h3>
+        <h3>⚔️ Мапове & GetFighter Fix</h3>
         <div class="sub">
-          • <strong>W / A / S / D</strong>: движение · <strong>Shift / Space</strong>: 4D Warp скок напред.<br/>
-          • <strong>Клик върху 4D екрана</strong>: заключва мишката за въртене (или <strong>← / →</strong> за оглеждане).<br/>
-          • <strong>Ляв бутон</strong>: стрелба · <strong>1 / 2 / 3</strong>: оръжия · <strong>R</strong>: презареждане.
+          • <strong>DUST BASTION:</strong> централна крепост, дълги коридори и странични стаи.<br/>
+          • <strong>REACTOR MAZE:</strong> лабиринт от стаи с колони и тесни проходи.<br/>
+          • <strong>FIGHTER RING:</strong> отворена бойна арена за <strong>GETFIGHTER</strong> с плъзгане по стени и анти-засядане.
         </div>
       </div>
     </div>
@@ -201,63 +201,61 @@
     const hudRight = document.getElementById('hudRight');
     const scoresBox = document.getElementById('scoresBox');
 
+    // Различна архитектура на стените за всеки мап (1 = стена, 0 = коридор/стая)
     const MAPS = {
-      DUST_BUNKER: {
-        name: '4D DUST BUNKER',
+      DUST_BASTION: {
+        name: 'DUST BASTION',
         skyTop: '#16101c',
         floorBot: '#291c18',
         wallRGB: [185, 130, 88],
         grid: [
           [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-          [1,0,0,1,1,0,0,0,0,0,0,1,1,0,0,1],
-          [1,0,0,1,0,0,0,1,1,0,0,0,1,0,0,1],
-          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-          [1,0,1,0,0,1,0,0,0,0,1,0,0,1,0,1],
-          [1,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1],
-          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-          [1,0,1,0,0,1,0,0,0,0,1,0,0,1,0,1],
-          [1,0,0,1,0,0,0,1,1,0,0,0,1,0,0,1],
-          [1,0,0,1,1,0,0,0,0,0,0,1,1,0,0,1],
-          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+          [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],
+          [1,0,1,1,0,1,0,1,1,0,1,0,1,1,0,1],
+          [1,0,1,0,0,0,0,0,0,0,0,0,0,1,0,1],
+          [1,0,0,0,1,1,0,1,1,0,1,1,0,0,0,1],
+          [1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1],
+          [1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1],
+          [1,0,0,0,0,1,1,0,0,1,1,0,0,0,0,1],
+          [1,0,1,1,0,0,0,0,0,0,0,0,1,1,0,1],
+          [1,0,0,0,0,1,0,1,1,0,1,0,0,0,0,1],
           [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
         ]
       },
-      CYBER_LAB: {
-        name: '4D CYBER LAB',
-        skyTop: '#06111e',
-        floorBot: '#09222e',
+      REACTOR_MAZE: {
+        name: 'REACTOR MAZE',
+        skyTop: '#05101b',
+        floorBot: '#09222c',
         wallRGB: [0, 198, 232],
         grid: [
           [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-          [1,0,1,0,1,1,0,0,0,0,1,1,0,1,0,1],
-          [1,0,1,0,0,0,0,1,1,0,0,0,0,1,0,1],
+          [1,0,1,0,0,0,1,0,0,1,0,0,0,1,0,1],
+          [1,0,1,0,1,0,1,0,1,1,0,1,0,1,0,1],
           [1,0,0,0,1,0,0,0,0,0,0,1,0,0,0,1],
-          [1,0,0,0,0,0,1,0,0,1,0,0,0,0,0,1],
+          [1,1,1,0,1,1,1,0,1,0,1,1,0,1,1,1],
+          [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1],
+          [1,0,1,1,1,0,1,0,0,0,1,0,1,1,0,1],
+          [1,0,0,0,1,0,1,1,0,1,1,0,1,0,0,1],
           [1,0,1,0,0,0,0,0,0,0,0,0,0,1,0,1],
-          [1,0,0,0,1,0,0,1,1,0,0,1,0,0,0,1],
-          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-          [1,0,1,1,0,0,1,0,0,1,0,0,1,1,0,1],
-          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+          [1,0,1,1,0,1,0,1,1,0,1,0,1,1,0,1],
           [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
         ]
       },
-      VOXEL_FORTRESS: {
-        name: '4D COMPOUND',
-        skyTop: '#160818',
-        floorBot: '#240f22',
-        wallRGB: [230, 45, 98],
+      FIGHTER_RING: {
+        name: 'FIGHTER RING',
+        skyTop: '#160714',
+        floorBot: '#240c1e',
+        wallRGB: [235, 42, 95],
         grid: [
           [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
           [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-          [1,0,1,1,0,0,1,0,0,1,0,0,1,1,0,1],
-          [1,0,1,0,0,0,0,0,0,0,0,0,0,1,0,1],
-          [1,0,0,0,1,1,0,1,1,0,1,1,0,0,0,1],
+          [1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,1],
           [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-          [1,0,1,0,1,0,0,1,1,0,0,1,0,1,0,1],
+          [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],
           [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-          [1,0,1,1,0,0,1,0,0,1,0,0,1,1,0,1],
+          [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],
+          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+          [1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,1],
           [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
           [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
         ]
@@ -270,7 +268,7 @@
       awp: { name: 'AWP Снайпер', mag: 5, dmg: 120, cd: 34, barrelColor: '#00f0ff' }
     };
 
-    let mapKey = 'DUST_BUNKER';
+    let mapKey = 'DUST_BASTION';
     let myTeam = 'RED';
     let weaponKey = 'ak';
     let mag = 30;
@@ -288,7 +286,7 @@
     let peers = [];
     let ws = null;
 
-    let cam = { x: 2.2, y: 2.2, angle: 0, hp: 100, alive: true, respawn: 0 };
+    let cam = { x: 1.5, y: 1.5, angle: 0, hp: 100, alive: true, respawn: 0 };
     let kills = 0;
     let deaths = 0;
     let bots = [];
@@ -351,21 +349,6 @@
       updateHud();
     }
 
-    function trigger4DWarp() {
-      if (!cam.alive || warpCooldown > 0) return;
-      const stepDist = 1.45;
-      const nx = cam.x + Math.cos(cam.angle) * stepDist;
-      const ny = cam.y + Math.sin(cam.angle) * stepDist;
-      if (!isWall(nx, ny)) {
-        cam.x = nx;
-        cam.y = ny;
-      }
-      warpCooldown = 90;
-      warpFlash = 10;
-      beep(1120, 0.09, 'sine', 0.05);
-      updateHud();
-    }
-
     function isWall(gx, gy) {
       const grid = MAPS[mapKey].grid;
       const r = Math.floor(gy);
@@ -374,16 +357,21 @@
       return grid[r][c] === 1;
     }
 
+    function isClearSpot(x, y, pad = 0.28) {
+      return !isWall(x - pad, y - pad) && !isWall(x + pad, y - pad) &&
+             !isWall(x - pad, y + pad) && !isWall(x + pad, y + pad);
+    }
+
     function randomFreeSpot(preferRed) {
       const grid = MAPS[mapKey].grid;
-      for (let attempt = 0; attempt < 80; attempt++) {
+      for (let attempt = 0; attempt < 150; attempt++) {
         const cMin = preferRed ? 1 : Math.floor(grid[0].length * 0.55);
         const cMax = preferRed ? Math.floor(grid[0].length * 0.45) : grid[0].length - 2;
         const gx = cMin + Math.random() * Math.max(1, cMax - cMin) + 0.5;
         const gy = 1.5 + Math.random() * (grid.length - 3);
-        if (!isWall(gx, gy)) return { x: gx, y: gy };
+        if (isClearSpot(gx, gy, 0.3)) return { x: gx, y: gy };
       }
-      return { x: 2.5, y: 2.5 };
+      return { x: 1.5, y: 1.5 };
     }
 
     function respawnPlayer() {
@@ -397,18 +385,37 @@
       mag = WEAPONS[weaponKey].mag;
     }
 
-    function createBot(team, idx) {
+    function trigger4DWarp() {
+      if (!cam.alive || warpCooldown > 0) return;
+      const stepDist = 1.25;
+      const nx = cam.x + Math.cos(cam.angle) * stepDist;
+      const ny = cam.y + Math.sin(cam.angle) * stepDist;
+      if (isClearSpot(nx, ny, 0.25)) {
+        cam.x = nx;
+        cam.y = ny;
+      }
+      warpCooldown = 90;
+      warpFlash = 10;
+      beep(1120, 0.09, 'sine', 0.05);
+      updateHud();
+    }
+
+    // Оправен GETFIGHTER + стандартни ботове с отделно X/Y плъзгане по стени и анти-засядане
+    function createBot(team, idx, isGetFighter = false) {
       const spot = randomFreeSpot(team === 'RED');
       return {
-        id: `${team}_BOT_${idx}`,
+        id: isGetFighter ? `${team}_GETFIGHTER_${idx}` : `${team}_BOT_${idx}`,
+        isGetFighter,
         team,
         x: spot.x,
         y: spot.y,
-        hp: 100,
+        hp: isGetFighter ? 160 : 100,
+        maxHp: isGetFighter ? 160 : 100,
         alive: true,
         respawn: 0,
         dir: Math.random() * Math.PI * 2,
-        cd: 30 + Math.floor(Math.random() * 50)
+        stuckTicks: 0,
+        cd: isGetFighter ? 22 : 35 + Math.floor(Math.random() * 45)
       };
     }
 
@@ -418,9 +425,59 @@
       const redBots = Math.max(0, 10 - redHumans);
       const blueBots = Math.max(0, 10 - blueHumans);
       const list = [];
-      for (let i = 0; i < redBots; i++) list.push(createBot('RED', i));
-      for (let i = 0; i < blueBots; i++) list.push(createBot('BLUE', i));
+      for (let i = 0; i < redBots; i++) list.push(createBot('RED', i, i === 0));
+      for (let i = 0; i < blueBots; i++) list.push(createBot('BLUE', i, i === 0));
       bots = list;
+    }
+
+    function moveBotSafely(b, speed) {
+      // Ако е GetFighter и е жив, насочва се към най-близкия противник
+      if (b.isGetFighter) {
+        let target = null;
+        let bestDist = 999;
+        if (cam.alive && myTeam !== b.team) {
+          const d = Math.hypot(cam.x - b.x, cam.y - b.y);
+          if (d < bestDist) { bestDist = d; target = { x: cam.x, y: cam.y }; }
+        }
+        for (const other of bots) {
+          if (other.alive && other.team !== b.team) {
+            const d = Math.hypot(other.x - b.x, other.y - b.y);
+            if (d < bestDist) { bestDist = d; target = { x: other.x, y: other.y }; }
+          }
+        }
+        if (target && b.stuckTicks < 8) {
+          const desired = Math.atan2(target.y - b.y, target.x - b.x);
+          b.dir = desired;
+        }
+      } else if (Math.random() < 0.025) {
+        b.dir = Math.random() * Math.PI * 2;
+      }
+
+      const vx = Math.cos(b.dir) * speed;
+      const vy = Math.sin(b.dir) * speed;
+      let moved = false;
+
+      if (isClearSpot(b.x + vx, b.y, 0.24)) {
+        b.x += vx;
+        moved = true;
+      }
+      if (isClearSpot(b.x, b.y + vy, 0.24)) {
+        b.y += vy;
+        moved = true;
+      }
+
+      if (!moved) {
+        b.stuckTicks++;
+        // Плъзгане по перпендикулярна ос или нов ъгъл, за да не засяда никога
+        const altAng = b.dir + Math.PI * 0.55 + Math.random() * 0.6;
+        b.dir = altAng;
+        const ax = Math.cos(b.dir) * speed;
+        const ay = Math.sin(b.dir) * speed;
+        if (isClearSpot(b.x + ax, b.y, 0.24)) b.x += ax;
+        if (isClearSpot(b.x, b.y + ay, 0.24)) b.y += ay;
+      } else {
+        b.stuckTicks = 0;
+      }
     }
 
     function shoot() {
@@ -432,10 +489,6 @@
       muzzleFlash = 3;
       recoil = weaponKey === 'awp' ? 18 : 9;
       beep(weaponKey === 'awp' ? 210 : (weaponKey === 'ak' ? 620 : 880), 0.055, 'square', 0.04);
-
-      if (ws && ws.readyState === WebSocket.OPEN) {
-        ws.send(JSON.stringify({ type: 'shot', x1: cam.x, y1: cam.y, x2: cam.x, y2: cam.y, color: wpn.barrelColor }));
-      }
 
       const dx = Math.cos(cam.angle);
       const dy = Math.sin(cam.angle);
@@ -457,7 +510,7 @@
             if (b.hp <= 0) {
               b.alive = false;
               b.respawn = 150;
-              kills++;
+              kills += b.isGetFighter ? 2 : 1;
               beep(980, 0.09);
             }
           }
@@ -478,11 +531,8 @@
         const xw = x * cosR - w * sinR;
         const ww = x * sinR + w * cosR;
         const scale4 = 2.4 / (3.2 - ww);
-        const px = xw * scale4 * size;
-        const py = (y + z * 0.35) * scale4 * size;
-        return [cx + px, cy + py];
+        return [cx + xw * scale4 * size, cy + (y + z * 0.35) * scale4 * size];
       });
-
       ctx.save();
       ctx.strokeStyle = 'rgba(0, 240, 255, 0.32)';
       ctx.lineWidth = 1.2;
@@ -527,9 +577,8 @@
           const speed = 0.068;
           const vx = (Math.cos(cam.angle) * moveF - Math.sin(cam.angle) * moveS) * speed;
           const vy = (Math.sin(cam.angle) * moveF + Math.cos(cam.angle) * moveS) * speed;
-          const pad = 0.25;
-          if (!isWall(cam.x + vx + Math.sign(vx) * pad, cam.y)) cam.x += vx;
-          if (!isWall(cam.x, cam.y + vy + Math.sign(vy) * pad)) cam.y += vy;
+          if (isClearSpot(cam.x + vx, cam.y, 0.25)) cam.x += vx;
+          if (isClearSpot(cam.x, cam.y + vy, 0.25)) cam.y += vy;
         }
         if (mouseDown) shoot();
       }
@@ -538,24 +587,22 @@
         if (!b.alive) {
           b.respawn--;
           if (b.respawn <= 0) {
-            const fresh = createBot(b.team, 0);
-            b.x = fresh.x; b.y = fresh.y; b.hp = 100; b.alive = true;
+            const fresh = createBot(b.team, 0, b.isGetFighter);
+            b.x = fresh.x; b.y = fresh.y; b.hp = fresh.maxHp; b.alive = true; b.stuckTicks = 0;
           }
           continue;
         }
-        if (Math.random() < 0.025) b.dir = Math.random() * Math.PI * 2;
-        const nx = b.x + Math.cos(b.dir) * 0.032;
-        const ny = b.y + Math.sin(b.dir) * 0.032;
-        if (!isWall(nx, ny)) { b.x = nx; b.y = ny; }
-        else b.dir += 1.6;
+
+        moveBotSafely(b, b.isGetFighter ? 0.045 : 0.03);
 
         b.cd--;
         if (b.cd <= 0) {
-          b.cd = 55 + Math.floor(Math.random() * 60);
+          b.cd = b.isGetFighter ? 28 : 55 + Math.floor(Math.random() * 55);
           if (b.team !== myTeam && cam.alive) {
             const dist = Math.hypot(b.x - cam.x, b.y - cam.y);
-            if (dist < 7.5 && Math.random() < 0.25) {
-              cam.hp -= 10;
+            const rangeLimit = b.isGetFighter ? 9.0 : 7.5;
+            if (dist < rangeLimit && Math.random() < (b.isGetFighter ? 0.35 : 0.24)) {
+              cam.hp -= b.isGetFighter ? 14 : 9;
               beep(180, 0.07, 'sawtooth', 0.04);
               if (cam.hp <= 0) {
                 cam.alive = false;
@@ -590,10 +637,8 @@
       ctx.fillStyle = floorGrad;
       ctx.fillRect(0, halfH, w, halfH);
 
-      // 4D Тесеракт портал в дълбочината на хоризонта
       draw4DTesseract(w / 2 + Math.sin(phase4D) * 45, halfH - 22, 28, phase4D);
 
-      // 4D перспектива на пода
       ctx.strokeStyle = 'rgba(0, 240, 255, 0.14)';
       ctx.lineWidth = 1;
       for (let i = -10; i <= 10; i++) {
@@ -651,13 +696,14 @@
       for (const item of visibleBots) {
         const { bot, dist, angDiff } = item;
         const screenX = (0.5 + angDiff / fov) * w;
-        const spriteH = Math.min(h * 0.9, (h * 0.65) / dist);
+        const scaleMult = bot.isGetFighter ? 0.78 : 0.65;
+        const spriteH = Math.min(h * 0.95, (h * scaleMult) / dist);
         const spriteW = spriteH * 0.55;
         const topY = halfH - spriteH * 0.42;
         const rayIdx = Math.floor((screenX / w) * numRays);
         if (rayIdx >= 0 && rayIdx < numRays && zBuffer[rayIdx] < dist) continue;
 
-        ctx.fillStyle = bot.team === 'RED' ? '#ff1844' : '#00a8ff';
+        ctx.fillStyle = bot.isGetFighter ? '#ffcc00' : (bot.team === 'RED' ? '#ff1844' : '#00a8ff');
         ctx.fillRect(screenX - spriteW / 2, topY, spriteW, spriteH);
         ctx.fillStyle = '#111626';
         ctx.fillRect(screenX - spriteW * 0.25, topY + spriteH * 0.1, spriteW * 0.5, spriteH * 0.2);
@@ -709,7 +755,7 @@
       const liveHumans = 1 + peers.length;
       const warpStatus = warpCooldown <= 0 ? 'ГОТОВ' : `${Math.ceil(warpCooldown / 60)}s`;
       hudLeft.textContent = `HP: ${Math.max(0, cam.hp)} | ${WEAPONS[weaponKey].name} (${mag}/${WEAPONS[weaponKey].mag}) | ${MAPS[mapKey].name}`;
-      hudRight.textContent = `УБИЙСТВА: ${kills} | СМЪРТИ: ${deaths} | 4D WARP: ${warpStatus} | 10v10 Живи: ${liveHumans}`;
+      hudRight.textContent = `УБИЙСТВА: ${kills} | СМЪРТИ: ${deaths} | GETFIGHTER: OK | 4D WARP: ${warpStatus} | 10v10 Живи: ${liveHumans}`;
     }
 
     canvas.addEventListener('click', () => {
