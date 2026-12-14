@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>REDSOFTWAREGAME // 150 CREATURES, RACES & 2-MIN RESPAWN</title>
+  <title>REDSOFTWAREGAME // FORONIA (ALLIANCE) & ORKSITY (HORDE)</title>
   <style>
     :root {
       --bg: #04050a;
@@ -247,9 +247,9 @@
   <div class="wrap">
     <div class="topbar">
       <div>
-        <h1>RED<span>SOFTWARE</span>GAME<em>// 150 CREATURES & RACES · 2-MIN RESPAWN</em></h1>
+        <h1>RED<span>SOFTWARE</span>GAME<em>// FORONIA (ALLIANCE) · ORKSITY (HORDE)</em></h1>
         <div class="sub">
-          Уникални раси (Ксарани, Войдари, Астралони, Нексори), зверове, чудовища, летящи & роботи · Респаун на мобове след 2 мин (120s)
+          Столици на света: <strong>FORONIA</strong> (Alliance, в стил Stormwind) и <strong>ORKSITY</strong> (Horde, в стил Silvermoon City) · Карта [M]
         </div>
       </div>
       <div class="group">
@@ -289,7 +289,7 @@
       </div>
       <div class="wow-box" style="justify-content:center;">
         <div id="wowGoldText" style="color:var(--gold);">🪙 GOLD: 0g | BG: RED 0 - 0 BLUE</div>
-        <div class="sub" id="wowClassText" style="color:var(--cyan);">Континент: MEGONIA · Респаун: 120s</div>
+        <div class="sub" id="wowClassText" style="color:var(--cyan);">Столици: FORONIA (Alliance) & ORKSITY (Horde)</div>
       </div>
     </div>
 
@@ -316,8 +316,8 @@
       <div class="map-overlay" id="worldMapOverlay">
         <div class="map-head">
           <div>
-            <h3 style="margin:0; color:var(--gold);">🗺️ КАРТА НА СВЕТА — 3 КОНТИНЕНТА & МОРЕ</h3>
-            <div class="sub" id="mapLocationSummary">Текуща локация: зареждане... (Кликни върху континент за пътуване)</div>
+            <h3 style="margin:0; color:var(--gold);">🗺️ КАРТА НА СВЕТА — FORONIA [ALLIANCE] · ORKSITY [HORDE]</h3>
+            <div class="sub" id="mapLocationSummary">Текуща локация: зареждане... (Кликни върху столица или континент за пътуване)</div>
           </div>
           <button class="btn-sec" type="button" onclick="toggleWorldMap()">✖ Затвори [M]</button>
         </div>
@@ -331,7 +331,7 @@
     </div>
 
     <div class="hud">
-      <div class="hud-stat" id="hudLeft">Оръжие: AK-47 Калашник (30/30) | Респаун: 2 мин (120s)</div>
+      <div class="hud-stat" id="hudLeft">Оръжие: AK-47 Калашник (30/30) | Столица: FORONIA & ORKSITY</div>
       <div class="hud-score" id="hudRight">УБИЙСТВА: 0 | СМЪРТИ: 0 | КАРТА: [M]</div>
       <div class="group">
         <button type="button" onclick="saveScore()">Запиши резултат</button>
@@ -344,9 +344,11 @@
         <div id="scoresBox">Зареждане...</div>
       </div>
       <div class="panel">
-        <h3>🐉 Уникални раси и мобове (150 идеи)</h3>
+        <h3>🏰 Фракционни столици на картата [M]</h3>
         <div class="sub">
-          • В континентите има гъсто разположени мобове от 5 групи: <strong>Животни</strong>, <strong>Чудовища</strong>, <strong>Уникални раси (Ксарани, Войдари, Астралони, Нексори и др.)</strong>, <strong>Летящи</strong> и <strong>Роботи</strong>. Убитите мобове се връщат след <strong>2 минути (120 сек)</strong>.
+          • <strong>FORONIA</strong> — столица на <strong>Alliance</strong> (в стил Stormwind, в <em>MEGONIA</em>).<br/>
+          • <strong>ORKSITY</strong> — столица на <strong>Horde</strong> (в стил Silvermoon City, в <em>PERNIKONIA</em>).<br/>
+          • На картата <strong>[M]</strong> можеш да кликнеш директно върху <strong>FORONIA</strong> или <strong>ORKSITY</strong>, за да отидеш в съответната столица и континент.
         </div>
       </div>
     </div>
@@ -362,9 +364,30 @@
     const scoresBox = document.getElementById('scoresBox');
     const worldMapOverlay = document.getElementById('worldMapOverlay');
 
-    // Каталог с мобове и уникални раси по категории (вдъхновен от списъка със 150 идеи)
+    const CAPITALS = {
+      FORONIA: {
+        name: 'FORONIA',
+        faction: 'ALLIANCE',
+        styleRef: 'Stormwind',
+        continentKey: 'MEGONIA',
+        zoneId: 'MEG_FORONIA',
+        x: 185,
+        y: 162,
+        color: '#38bdf8'
+      },
+      ORKSITY: {
+        name: 'ORKSITY',
+        faction: 'HORDE',
+        styleRef: 'Silvermoon City',
+        continentKey: 'PERNIKONIA',
+        zoneId: 'PER_ORKSITY',
+        x: 638,
+        y: 148,
+        color: '#ff2a55'
+      }
+    };
+
     const CREATURE_CATALOG = [
-      // Животни
       { title: 'Леден тигър', category: 'ЗВЯР', shape: 'WOLF', color: '#38bdf8' },
       { title: 'Пустинен скорпион', category: 'ЗВЯР', shape: 'KRAKEN', color: '#f59e0b' },
       { title: 'Огнен лъв', category: 'ЗВЯР', shape: 'WOLF', color: '#ff3b30' },
@@ -376,7 +399,6 @@
       { title: 'Вулканичен носорог', category: 'ЗВЯР', shape: 'MINER', color: '#dc2626' },
       { title: 'Кървав глиган', category: 'ЗВЯР', shape: 'WOLF', color: '#be123c' },
 
-      // Чудовища
       { title: 'Абисален демон', category: 'ЧУДОВИЩЕ', shape: 'LICH', color: '#991b1b' },
       { title: 'Костен гигант', category: 'ЧУДОВИЩЕ', shape: 'UNDEAD_GOLD', color: '#d6d3d1' },
       { title: 'Безлико същество', category: 'ЧУДОВИЩЕ', shape: 'GHOST', color: '#64748b' },
@@ -388,7 +410,6 @@
       { title: 'Поглъщач на души', category: 'ЧУДОВИЩЕ', shape: 'GHOST', color: '#3b0764' },
       { title: 'Кракен от бездната', category: 'ЧУДОВИЩЕ', shape: 'KRAKEN', color: '#0284c7' },
 
-      // Уникални измислени раси + хуманоиди
       { title: 'Ксаран', category: 'РАСА', shape: 'ELF', color: '#f43f5e' },
       { title: 'Войдар', category: 'РАСА', shape: 'GHOST', color: '#8b5cf6' },
       { title: 'Нексор', category: 'РАСА', shape: 'CYBORG', color: '#06b6d4' },
@@ -400,14 +421,12 @@
       { title: 'Дракир', category: 'РАСА', shape: 'UNDEAD_GOLD', color: '#fb923c' },
       { title: 'Астралон', category: 'РАСА', shape: 'LICH', color: '#a78bfa' },
 
-      // Летящи
       { title: 'Дракон на бурите', category: 'ЛЕТЯЩО', shape: 'KRAKEN', color: '#0ea5e9' },
       { title: 'Леден феникс', category: 'ЛЕТЯЩО', shape: 'GHOST', color: '#bae6fd' },
       { title: 'Облачен кит', category: 'ЛЕТЯЩО', shape: 'KRAKEN', color: '#cbd5e1' },
       { title: 'Нощен дракон', category: 'ЛЕТЯЩО', shape: 'LICH', color: '#4338ca' },
       { title: 'Златен феникс', category: 'ЛЕТЯЩО', shape: 'GHOST', color: '#facc15' },
 
-      // Роботи
       { title: 'Плазмен мех', category: 'РОБОТ', shape: 'CYBORG', color: '#00f0ff' },
       { title: 'Кибер самурай', category: 'РОБОТ', shape: 'CYBORG', color: '#f43f5e' },
       { title: 'Квантов пазител', category: 'РОБОТ', shape: 'CYBORG', color: '#38bdf8' },
@@ -426,7 +445,7 @@
         borderColor: '#ff2a6d',
         plateauColor: '#6b2244',
         mountainColor: '#b83268',
-        terrainDesc: 'Пурпурни плата и алени планини',
+        terrainDesc: 'Пурпурни плата и алени планини · Столица FORONIA (Alliance)',
         bossName: 'OVERLORD OF MEGONIA',
         skyTop: '#160d1f',
         floorBot: '#291724',
@@ -434,7 +453,7 @@
         mountainRGB: [185, 62, 108],
         wallRGB: [215, 72, 118],
         zones: [
-          { id: 'MEG_ALLIANCE', label: '🛡️ Алианс крепост', dx: -32, dy: -22 },
+          { id: 'MEG_FORONIA', label: '🏰 FORONIA [Alliance]', dx: -30, dy: -23 },
           { id: 'MEG_HORDE', label: '🔥 Орда цитадела', dx: 34, dy: -16 },
           { id: 'MEG_BG', label: '⚔️ Battleground поле', dx: 6, dy: 34 }
         ]
@@ -449,7 +468,7 @@
         borderColor: '#cbd5e1',
         plateauColor: '#384654',
         mountainColor: '#64748b',
-        terrainDesc: 'Каменни плата и стръмни рудни планини',
+        terrainDesc: 'Каменни плата и рудни планини · Столица ORKSITY (Horde)',
         bossName: 'IRON TITAN OF PERNIKONIA',
         skyTop: '#0d131c',
         floorBot: '#1d242b',
@@ -457,8 +476,8 @@
         mountainRGB: [148, 160, 176],
         wallRGB: [155, 168, 184],
         zones: [
+          { id: 'PER_ORKSITY', label: '🏛️ ORKSITY [Horde]', dx: 28, dy: -27 },
           { id: 'PER_IRON', label: '⛏️ Железни склонове', dx: -36, dy: 14 },
-          { id: 'PER_FOUNDRY', label: '🏭 Леярна долина', dx: 28, dy: -26 },
           { id: 'PER_BG', label: '🚩 Бойна застава', dx: 18, dy: 30 }
         ]
       },
@@ -587,9 +606,15 @@
       return 0;
     }
 
+    function getCurrentCapitalLabel() {
+      if (zoneId === 'MEG_FORONIA') return 'FORONIA [Alliance · Stormwind]';
+      if (zoneId === 'PER_ORKSITY') return 'ORKSITY [Horde · Silvermoon]';
+      return myTeam === 'RED' ? 'ORKSITY [Horde]' : 'FORONIA [Alliance]';
+    }
+
     let gender = 'МЪЖ';
     let continentKey = 'MEGONIA';
-    let zoneId = 'MEG_ALLIANCE';
+    let zoneId = 'MEG_FORONIA';
     let selectedInstanceId = INSTANCES[0].id;
     let activeInstance = null;
     let instStage = 1;
@@ -678,9 +703,9 @@
       mctx.strokeStyle = 'rgba(255, 204, 0, 0.35)';
       mctx.lineWidth = 2;
       mctx.beginPath();
-      mctx.moveTo(CONTINENTS.MEGONIA.cx, CONTINENTS.MEGONIA.cy);
-      mctx.quadraticCurveTo(410, 250, CONTINENTS.PERNIKONIA.cx, CONTINENTS.PERNIKONIA.cy);
-      mctx.quadraticCurveTo(810, 110, CONTINENTS.SOFONIA.cx, CONTINENTS.SOFONIA.cy);
+      mctx.moveTo(CAPITALS.FORONIA.x, CAPITALS.FORONIA.y);
+      mctx.quadraticCurveTo(410, 235, CAPITALS.ORKSITY.x, CAPITALS.ORKSITY.y);
+      mctx.quadraticCurveTo(820, 125, CONTINENTS.SOFONIA.cx, CONTINENTS.SOFONIA.cy);
       mctx.stroke();
       mctx.restore();
 
@@ -735,6 +760,28 @@
         });
       });
 
+      // Столици FORONIA (Alliance) и ORKSITY (Horde)
+      Object.values(CAPITALS).forEach(cap => {
+        mctx.save();
+        mctx.fillStyle = cap.color;
+        mctx.strokeStyle = '#ffcc00';
+        mctx.lineWidth = 2;
+        mctx.beginPath();
+        mctx.moveTo(cap.x, cap.y - 12);
+        mctx.lineTo(cap.x + 11, cap.y);
+        mctx.lineTo(cap.x, cap.y + 12);
+        mctx.lineTo(cap.x - 11, cap.y);
+        mctx.closePath();
+        mctx.fill();
+        mctx.stroke();
+
+        mctx.font = 'bold 12px Segoe UI, sans-serif';
+        mctx.textAlign = 'center';
+        mctx.fillStyle = cap.color;
+        mctx.fillText(`🏰 ${cap.name} [${cap.faction}]`, cap.x, cap.y - 17);
+        mctx.restore();
+      });
+
       const curC = CONTINENTS[continentKey] || CONTINENTS.MEGONIA;
       const curZ = curC.zones.find(z => z.id === zoneId) || curC.zones[0];
       const px = curC.cx + curZ.dx + ((cam.x - 8) / 8) * 14;
@@ -778,7 +825,7 @@
       const waitingMobs = units.filter(u => !u.alive && u.team !== myTeam).length;
       document.getElementById('mapLocationSummary').textContent = activeInstance
         ? `📍 ${nick} — ИНСТАНС: ${activeInstance.label} (Етап ${instStage}/3) · Координати (${cam.x.toFixed(1)}, ${cam.y.toFixed(1)})`
-        : `📍 ${nick} — ${continentKey} · ${curZ.label} · Активни мобове: ${aliveMobs} (на респаун: ${waitingMobs}, 120s)`;
+        : `📍 ${nick} — ${continentKey} · ${curZ.label} · Активни мобове: ${aliveMobs} (респаун 120s: ${waitingMobs})`;
 
       const partyEl = document.getElementById('mapPartyInfo');
       if (partyAllies.length) {
@@ -795,6 +842,21 @@
       const rect = mapCanvas.getBoundingClientRect();
       const clickX = ((e.clientX - rect.left) / rect.width) * mapCanvas.width;
       const clickY = ((e.clientY - rect.top) / rect.height) * mapCanvas.height;
+
+      for (const cap of Object.values(CAPITALS)) {
+        if (Math.hypot(clickX - cap.x, clickY - cap.y) <= 22) {
+          continentKey = cap.continentKey;
+          zoneId = cap.zoneId;
+          Object.keys(CONTINENTS).forEach(c => document.getElementById('cont-' + c)?.classList.toggle('active', c === continentKey));
+          renderZoneUI();
+          if (!activeInstance) spawnBattlegroundUnits();
+          respawnPlayer();
+          beep(820, 0.07);
+          updateHud();
+          drawWowWorldMap();
+          return;
+        }
+      }
 
       for (const k of Object.keys(CONTINENTS)) {
         const c = CONTINENTS[k];
@@ -1131,7 +1193,6 @@
       mag = WEAPONS[weaponKey].mag;
     }
 
-    // Гъсто разположени мобове из целия континент от 150-те идеи (зверове, чудовища, уникални раси, летящи, роботи)
     function spawnBattlegroundUnits() {
       const list = [];
       const foeTeam = myTeam === 'RED' ? 'BLUE' : 'RED';
@@ -1157,7 +1218,6 @@
         cd: 34
       });
 
-      // 20 моба, разпределени навсякъде по континента
       for (let i = 0; i < 20; i++) {
         const team = i % 2 === 0 ? foeTeam : myTeam;
         const spot = randomFreeSpot(team === 'RED');
@@ -1267,7 +1327,7 @@
             if (h.canHeal) cam.hp = Math.min(cam.maxHp, cam.hp + 6);
             if (u.hp <= 0) {
               u.alive = false;
-              u.respawnSec = activeInstance ? 999999 : 120; // 2 минути респаун в континентите
+              u.respawnSec = activeInstance ? 999999 : 120;
               kills += u.kind === 'BOSS' ? 3 : 1;
               grantXpAndGold(u.kind === 'BOSS' ? 140 : 35, u.kind === 'BOSS' ? 85 : 15);
               beep(980, 0.09);
@@ -1667,15 +1727,10 @@
       document.getElementById('wowXpText').textContent = `⭐ LEVEL ${wowLevel} (XP: ${wowXp} / ${needed})`;
       document.getElementById('wowXpBar').style.width = `${Math.min(100, (wowXp / needed) * 100)}%`;
 
-      const nextRespawn = units
-        .filter(u => !u.alive && u.respawnSec > 0 && u.respawnSec < 900000)
-        .reduce((min, u) => Math.min(min, Math.ceil(u.respawnSec)), Infinity);
-      const respawnInfo = Number.isFinite(nextRespawn) ? `${nextRespawn}s` : '120s';
-
       document.getElementById('wowGoldText').textContent = `🪙 GOLD: ${wowGold}g | BG: RED ${bgRedScore} - ${bgBlueScore} BLUE`;
-      document.getElementById('wowClassText').textContent = `Континент: ${continentKey} · Респаун моб: ${respawnInfo} · Пол: ${gender}`;
+      document.getElementById('wowClassText').textContent = `Столица: ${getCurrentCapitalLabel()} · Пол: ${gender}`;
 
-      hudLeft.textContent = `Оръжие: ${WEAPONS[weaponKey].name} (${mag}/${WEAPONS[weaponKey].mag}) | Респаун: 2 мин (120s)`;
+      hudLeft.textContent = `Оръжие: ${WEAPONS[weaponKey].name} (${mag}/${WEAPONS[weaponKey].mag}) | ${getCurrentCapitalLabel()}`;
       hudRight.textContent = `УБИЙСТВА: ${kills} | СМЪРТИ: ${deaths} | КАРТА: [M]`;
     }
 
