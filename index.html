@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REDSOFTWAREGAME // 4D VISUALS · ALLIANCE & HORDE</title>
+  <style>
+    :root {
+      --bg: #04060d;
+      --panel: rgba(12, 16, 32, 0.94);
+      --red: #ff1844;
+      --red-dark: #9c0622;
+      --blue: #00a8ff;
+      --cyan: #00f0ff;
+      --green: #00ff9d;
+      --gold: #ffcc00;
+      --text: #f5f7ff;
+      --muted: #98a4c7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(0, 168, 255, 0.14), transparent 35%),
+        radial-gradient(circle at 85% 12%, rgba(255, 24, 68, 0.16), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 18px 48px;
+    }
+    .faction-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .top-link {
+      text-decoration: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 900;
+      letter-spacing: 1.1px;
+      font-size: 1rem;
+      text-transform: uppercase;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .top-link:hover { transform: translateY(-2px); }
+    .top-alliance {
+      background: linear-gradient(135deg, #0077b6, #00f0ff);
+      color: #031018;
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.35);
+    }
+    .top-horde {
+      background: linear-gradient(135deg, #ff1844, #9c0622);
+      color: #ffffff;
+      box-shadow: 0 0 22px rgba(255, 24, 68, 0.38);
+    }
+    .home-card {
+      max-width: 700px;
+      margin: 22px auto;
+      background: var(--panel);
+      border: 1px solid rgba(255, 204, 0, 0.38);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: 0 0 42px rgba(0, 240, 255, 0.12);
+    }
+    h1 { margin: 0 0 8px; font-size: 1.65rem; text-transform: uppercase; letter-spacing: 1px; }
+    h1 span { color: var(--red); }
+    .sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .box {
+      background: rgba(6, 10, 20, 0.9);
+      border: 1px solid rgba(147, 158, 192, 0.24);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .box h3 { margin: 0 0 10px; font-size: 0.92rem; color: var(--cyan); text-transform: uppercase; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      background: #060913;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: #fff;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 10px;
+    }
+    button {
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+    .btn-sec {
+      background: #141a2e;
+      border: 1px solid rgba(0, 240, 255, 0.32);
+      color: var(--text);
+    }
+    .btn-sec.active {
+      background: linear-gradient(135deg, #ffcc00, #d97706);
+      color: #080c16;
+      border-color: var(--gold);
+    }
+    .btn-start {
+      background: linear-gradient(135deg, #00ff9d, #059669);
+      color: #04120c;
+      font-size: 0.96rem;
+      padding: 11px 20px;
+    }
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .status-msg {
+      margin-top: 12px;
+      font-size: 0.86rem;
+      color: var(--green);
+      min-height: 20px;
+    }
+    .page-panel {
+      display: none;
+      background: var(--panel);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .page-panel.active { display: block; }
+    .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    canvas#fpsView {
+      width: 100%;
+      height: 520px;
+      display: block;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 204, 0, 0.42);
+      box-shadow: 0 0 36px rgba(0, 240, 255, 0.16);
+      background: #05070f;
+      cursor: crosshair;
+    }
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(6, 10, 20, 0.92);
+      border: 1px solid rgba(147, 158, 192, 0.24);
+      font-weight: 800;
+      font-size: 0.86rem;
+    }
+    .dev-section {
+      background: rgba(6, 10, 20, 0.9);
+      border: 1px solid rgba(255, 204, 0, 0.25);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .dev-section h3 { margin: 0 0 10px; color: var(--gold); font-size: 0.92rem; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="faction-top">
+      <a class="top-link top-alliance" href="?page=alliance" onclick="openPage('alliance', event)">🛡️ ALLIANCE</a>
+      <a class="top-link top-horde" href="?page=horde" onclick="openPage('horde', event)">🔥 HORDE</a>
+    </div>
+
+    <section class="page-panel active" id="view-home">
+      <div class="home-card">
+        <h1>RED<span>SOFTWARE</span>GAME</h1>
+        <div class="sub">Избери фракция горе вляво/вдясно или влез през REGISTRACIQ, LOGIN, START GAME или DEV.</div>
+
+        <div class="grid-2">
+          <div class="box">
+            <h3>📝 REGISTRACIQ</h3>
+            <label for="regNick">Потребителско име</label>
+            <input id="regNick" type="text" placeholder="Нов играч" />
+            <label for="regPass">Парола</label>
+            <input id="regPass" type="password" placeholder="••••••••" />
+            <button type="button" onclick="handleRegister()">Регистрирай</button>
+          </div>
+
+          <div class="box">
+            <h3>🔐 LOGIN</h3>
+            <label for="loginNick">Потребителско име</label>
+            <input id="loginNick" type="text" value="ADMIRALERROR" />
+            <label for="loginPass">Парола</label>
+            <input id="loginPass" type="password" placeholder="••••••••" />
+            <button class="btn-sec" type="button" onclick="handleLogin()">Влез в акаунт</button>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button class="btn-start" type="button" onclick="startGameNow()">▶️ START GAME</button>
+          <a href="?page=dev" onclick="openPage('dev', event)"><button class="btn-sec" type="button">🛠️ DEV</button></a>
+        </div>
+
+        <div class="status-msg" id="homeStatus"></div>
+      </div>
+    </section>
+
+    <section class="page-panel" id="view-faction">
+      <div class="bar" style="justify-content:space-between;">
+        <h2 id="factionPageTitle" style="margin:0; color:var(--cyan);">🛡️ ALLIANCE — СЪЗДАВАНЕ НА РАСА И КЛАС</h2>
+        <div class="bar" style="margin:0;">
+          <a href="?page=home" onclick="openPage('home', event)"><button class="btn-sec" type="button">⬅️ Начало</button></a>
+          <a href="?page=dev" onclick="openPage('dev', event)"><button class="btn-sec" type="button">🛠️ DEV</button></a>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="box">
+          <h3>1. Отбор (и двата отбора могат да правят раси)</h3>
+          <div class="bar">
+            <button class="btn-sec active" id="pickTeamAlliance" type="button" onclick="setFactionChoice('ALLIANCE')">🛡️ ALLIANCE</button>
+            <button class="btn-sec" id="pickTeamHorde" type="button" onclick="setFactionChoice('HORDE')">🔥 HORDE</button>
+          </div>
+
+          <h3>2. Избор / Създаване на раса</h3>
+          <label for="raceSelect">Готова раса</label>
+          <select id="raceSelect" onchange="syncCustomRaceFromSelect()">
+            <option value="Ksaran">Ksaran</option>
+            <option value="Voidar">Voidar</option>
+            <option value="Astralon">Astralon</option>
+            <option value="Neksor">Neksor</option>
+            <option value="Human">Human</option>
+            <option value="Elf">Elf</option>
+            <option value="Orc">Orc</option>
+            <option value="Kiborg">Kiborg (1/2 Robot)</option>
+          </select>
+
+          <label for="customRaceName">Или напиши своя раса</label>
+          <input id="customRaceName" type="text" value="Ksaran" placeholder="Напиши раса..." />
+        </div>
+
+        <div class="box">
+          <h3>3. Избор на клас</h3>
+          <label for="classSelect">Клас на героя</label>
+          <select id="classSelect">
+            <option value="Warrior">Warrior</option>
+            <option value="Mage">Mage</option>
+            <option value="Rogue">Rogue</option>
+            <option value="Priest">Priest</option>
+            <option value="Hunter">Hunter</option>
+            <option value="Warlock">Warlock</option>
+          </select>
+
+          <label for="charNick">Име на героя</label>
+          <input id="charNick" type="text" value="ADMIRALERROR" />
+
+          <div class="bar">
+            <button type="button" onclick="generateCharacter()">⚡ Генерирай раса и клас</button>
+            <button class="btn-start" type="button" onclick="enterGameWithCharacter()">🚀 Влез в играта</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-msg" id="charPreview">Генериран герой: ADMIRALERROR · ALLIANCE · Раса: Ksaran · Клас: Warrior</div>
+    </section>
+
+    <section class="page-panel" id="view-game">
+      <div class="bar" style="justify-content:space-between;">
+        <div id="gameHeaderInfo" style="font-weight:800; color:var(--gold);">ИГРА // ALLIANCE · Ksaran · Warrior</div>
+        <div class="bar" style="margin:0;">
+          <a href="?page=alliance" onclick="openPage('alliance', event)"><button class="btn-sec" type="button">🛡️ Раси / Клас</button></a>
+          <a href="?page=dev" onclick="openPage('dev', event)"><button class="btn-sec" type="button">🛠️ DEV</button></a>
+          <a href="?page=home" onclick="openPage('home', event)"><button class="btn-sec" type="button">🏠 Начало</button></a>
+        </div>
+      </div>
+
+      <canvas id="fpsView" width="1220" height="520"></canvas>
+
+      <div class="hud">
+        <div id="hudLeft" style="color:var(--green);">HP: 180/180 | MANA: 100 | LVL 3 (XP: 0) | GOLD: 0g</div>
+        <div id="hudRight" style="color:var(--gold);">КОНТИНЕНТ: MEGONIA | ОРЪЖИЕ: AK-47 Kalashnik | УБИЙСТВА: 0</div>
+      </div>
+    </section>
+
+    <section class="page-panel" id="view-dev">
+      <div class="bar" style="justify-content:space-between;">
+        <h2 style="margin:0; color:var(--gold);">🛠️ DEV СТРАНИЦА — ВСИЧКИ ДОПЪЛНИТЕЛНИ ОПЦИИ</h2>
+        <div class="bar" style="margin:0;">
+          <a href="?page=game" onclick="openPage('game', event)"><button class="btn-start" type="button">▶️ КЪМ ИГРАТА</button></a>
+          <a href="?page=home" onclick="openPage('home', event)"><button class="btn-sec" type="button">🏠 Начало</button></a>
+        </div>
+      </div>
+
+      <div class="dev-section">
+        <h3>🌍 Континенти и визуална среда</h3>
+        <div class="bar">
+          <button class="btn-sec active" id="dev-cont-MEGONIA" type="button" onclick="devSetContinent('MEGONIA')">MEGONIA</button>
+          <button class="btn-sec" id="dev-cont-PERNIKONIA" type="button" onclick="devSetContinent('PERNIKONIA')">PERNIKONIA</button>
+          <button class="btn-sec" id="dev-cont-SOFONIA" type="button" onclick="devSetContinent('SOFONIA')">SOFONIA</button>
+        </div>
+      </div>
+
+      <div class="dev-section">
+        <h3>⚔️ Инстанси (5p)</h3>
+        <div class="bar">
+          <button class="btn-sec" type="button" onclick="devSetInstance('Криптата (Lvl 3-15)')">Криптата (Lvl 3-15)</button>
+          <button class="btn-sec" type="button" onclick="devSetInstance('Железните мини (Lvl 16-35)')">Железните мини (Lvl 16-35)</button>
+          <button class="btn-sec" type="button" onclick="devSetInstance('Огнената цитадела (Lvl 36-60)')">Огнената цитадела (Lvl 36-60)</button>
+          <button class="btn-sec" type="button" onclick="devSetInstance('Цитадела 81 (Lvl 61-81)')">Цитадела 81 (Lvl 61-81)</button>
+        </div>
+      </div>
+
+      <div class="dev-section">
+        <h3>🔫 Оръжия, звук и ресурси</h3>
+        <div class="bar">
+          <button class="btn-sec" type="button" onclick="devWeapon('Пистолет')">[1] Пистолет</button>
+          <button class="btn-sec active" type="button" onclick="devWeapon('AK-47 Калашник')">[2] AK-47 Калашник</button>
+          <button class="btn-sec" type="button" onclick="devWeapon('AWP Снайпер')">[3] AWP Снайпер</button>
+          <button class="btn-sec" type="button" onclick="devToggleSound()" id="devSoundBtn">🔊 Звук: ВКЛ</button>
+          <button type="button" onclick="devBoostStats()">⚡ +100 Gold / +150 XP</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('fpsView');
+    const ctx = canvas.getContext('2d');
+
+    const ARENA_MAP = [
+      [1,1,1,1,1,1,1,1,1,1,1,1],
+      [1,0,0,0,0,0,0,0,0,0,0,1],
+      [1,0,1,1,0,0,0,0,1,1,0,1],
+      [1,0,1,0,0,1,1,0,0,1,0,1],
+      [1,0,0,0,0,0,0,0,0,0,0,1],
+      [1,0,1,1,0,0,0,0,1,1,0,1],
+      [1,0,0,0,0,0,0,0,0,0,0,1],
+      [1,1,1,1,1,1,1,1,1,1,1,1]
+    ];
+
+    const WORLD_THEMES = {
+      MEGONIA: { skyTop: '#16081a', skyBot: '#3b112c', floorTop: '#130916', floorBot: '#2e1328', wall: [225, 65, 118], accent: '#ff2a6d' },
+      PERNIKONIA: { skyTop: '#0b121c', skyBot: '#243447', floorTop: '#0c131d', floorBot: '#1f2d3d', wall: [145, 165, 190], accent: '#ffcc00' },
+      SOFONIA: { skyTop: '#041224', skyBot: '#093959', floorTop: '#051526', floorBot: '#0c2f4a', wall: [0, 200, 245], accent: '#00f0ff' }
+    };
+
+    const targets = [
+      { x: 4.5, y: 2.5, hp: 100, alive: true, color: '#ff1844', crown: true },
+      { x: 7.5, y: 4.5, hp: 100, alive: true, color: '#00f0ff', crown: false },
+      { x: 5.5, y: 5.5, hp: 140, alive: true, color: '#ffcc00', crown: true }
+    ];
+
+    let state = {
+      page: 'home',
+      user: 'ADMIRALERROR',
+      faction: 'ALLIANCE',
+      race: 'Ksaran',
+      heroClass: 'Warrior',
+      continent: 'MEGONIA',
+      instance: 'Отворен свят',
+      weapon: 'AK-47 Калашник',
+      hp: 180,
+      maxHp: 180,
+      mana: 100,
+      level: 3,
+      xp: 0,
+      gold: 0,
+      kills: 0,
+      soundOn: true,
+      x: 1.8,
+      y: 1.8,
+      angle: 0.4,
+      phase: 0,
+      flash: 0
+    };
+
+    const keys = {};
+
+    function isWall(gx, gy) {
+      const r = Math.floor(gy);
+      const c = Math.floor(gx);
+      if (r < 0 || r >= ARENA_MAP.length || c < 0 || c >= ARENA_MAP[0].length) return true;
+      return ARENA_MAP[r][c] === 1;
+    }
+
+    function openPage(pageName, ev) {
+      if (ev) ev.preventDefault();
+      state.page = pageName;
+      const url = new URL(window.location.href);
+      url.searchParams.set('page', pageName);
+      window.history.pushState({}, '', url.toString());
+      renderPage();
+    }
+
+    function renderPage() {
+      document.getElementById('view-home').classList.toggle('active', state.page === 'home');
+      document.getElementById('view-faction').classList.toggle('active', state.page === 'alliance' || state.page === 'horde');
+      document.getElementById('view-game').classList.toggle('active', state.page === 'game');
+      document.getElementById('view-dev').classList.toggle('active', state.page === 'dev');
+
+      if (state.page === 'alliance') setFactionChoice('ALLIANCE');
+      if (state.page === 'horde') setFactionChoice('HORDE');
+      updateHud();
+    }
+
+    function setFactionChoice(f) {
+      state.faction = f;
+      document.getElementById('pickTeamAlliance').classList.toggle('active', f === 'ALLIANCE');
+      document.getElementById('pickTeamHorde').classList.toggle('active', f === 'HORDE');
+      document.getElementById('factionPageTitle').textContent =
+        f === 'ALLIANCE' ? '🛡️ ALLIANCE — СЪЗДАВАНЕ НА РАСА И КЛАС' : '🔥 HORDE — СЪЗДАВАНЕ НА РАСА И КЛАС';
+      updateCharPreview();
+    }
+
+    function syncCustomRaceFromSelect() {
+      document.getElementById('customRaceName').value = document.getElementById('raceSelect').value;
+      updateCharPreview();
+    }
+
+    function generateCharacter() {
+      const race = document.getElementById('customRaceName').value.trim() || document.getElementById('raceSelect').value;
+      const cls = document.getElementById('classSelect').value;
+      const nick = document.getElementById('charNick').value.trim() || state.user;
+      state.race = race;
+      state.heroClass = cls;
+      state.user = nick;
+      state.maxHp = cls === 'Warrior' ? 180 : (cls === 'Mage' || cls === 'Priest' ? 135 : 155);
+      state.hp = state.maxHp;
+      updateCharPreview();
+      updateHud();
+    }
+
+    function updateCharPreview() {
+      const nick = document.getElementById('charNick')?.value.trim() || state.user;
+      const race = document.getElementById('customRaceName')?.value.trim() || state.race;
+      const cls = document.getElementById('classSelect')?.value || state.heroClass;
+      document.getElementById('charPreview').textContent =
+        `Генериран герой: ${nick} · ${state.faction} · Раса: ${race} · Клас: ${cls}`;
+    }
+
+    function enterGameWithCharacter() {
+      generateCharacter();
+      openPage('game');
+    }
+
+    function handleRegister() {
+      const nick = document.getElementById('regNick').value.trim();
+      if (!nick) {
+        document.getElementById('homeStatus').textContent = 'Въведи потребителско име за регистрация.';
+        return;
+      }
+      state.user = nick;
+      document.getElementById('loginNick').value = nick;
+      document.getElementById('charNick').value = nick;
+      document.getElementById('homeStatus').textContent = `Регистриран профил: ${nick}. Натисни START GAME или избери фракция горе.`;
+    }
+
+    function handleLogin() {
+      const nick = document.getElementById('loginNick').value.trim() || 'ADMIRALERROR';
+      state.user = nick;
+      document.getElementById('charNick').value = nick;
+      document.getElementById('homeStatus').textContent = `Влезе като: ${nick}.`;
+    }
+
+    function startGameNow() {
+      state.user = document.getElementById('loginNick').value.trim() || state.user;
+      openPage('game');
+    }
+
+    function devSetContinent(c) {
+      state.continent = c;
+      ['MEGONIA', 'PERNIKONIA', 'SOFONIA'].forEach(k => {
+        document.getElementById('dev-cont-' + k)?.classList.toggle('active', k === c);
+      });
+      updateHud();
+    }
+
+    function devSetInstance(inst) {
+      state.instance = inst;
+      updateHud();
+    }
+
+    function devWeapon(w) {
+      state.weapon = w;
+      updateHud();
+    }
+
+    function devToggleSound() {
+      state.soundOn = !state.soundOn;
+      document.getElementById('devSoundBtn').textContent = state.soundOn ? '🔊 Звук: ВКЛ' : '🔇 Звук: ИЗКЛ';
+    }
+
+    function devBoostStats() {
+      state.gold += 100;
+      state.xp += 150;
+      if (state.xp >= 100) {
+        state.level += Math.floor(state.xp / 100);
+        state.xp %= 100;
+      }
+      updateHud();
+    }
+
+    function updateHud() {
+      document.getElementById('gameHeaderInfo').textContent =
+        `ИГРА // ${state.user} · ${state.faction} · ${state.race} · ${state.heroClass}`;
+      document.getElementById('hudLeft').textContent =
+        `HP: ${state.hp}/${state.maxHp} | MANA: ${state.mana} | LVL ${state.level} (XP: ${state.xp}) | GOLD: ${state.gold}g`;
+      document.getElementById('hudRight').textContent =
+        `КОНТИНЕНТ: ${state.continent} · ${state.instance} | ОРЪЖИЕ: ${state.weapon} | УБИЙСТВА: ${state.kills}`;
+    }
+
+    function draw4DWireframe(cx, cy, r, rot) {
+      const pts = [
+        [-1,-1,-1],[-1,1,-1],[1,1,-1],[1,-1,-1],
+        [-1,-1,1],[-1,1,1],[1,1,1],[1,-1,1]
+      ];
+      const cosA = Math.cos(rot), sinA = Math.sin(rot);
+      const proj = pts.map(([x, y, z]) => {
+        const xr = x * cosA - z * sinA;
+        const zr = x * sinA + z * cosA;
+        const p = 2.5 / (3.4 - zr);
+        return [cx + xr * p * r, cy + y * p * r];
+      });
+      ctx.save();
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.34)';
+      ctx.lineWidth = 1.4;
+      const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+      for (const [a, b] of edges) {
+        ctx.beginPath();
+        ctx.moveTo(proj[a][0], proj[a][1]);
+        ctx.lineTo(proj[b][0], proj[b][1]);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function renderGraphics() {
+      const theme = WORLD_THEMES[state.continent] || WORLD_THEMES.MEGONIA;
+      const w = canvas.width;
+      const h = canvas.height;
+      const halfH = h / 2;
+
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, halfH);
+      skyGrad.addColorStop(0, theme.skyTop);
+      skyGrad.addColorStop(1, theme.skyBot);
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, halfH);
+
+      const floorGrad = ctx.createLinearGradient(0, halfH, 0, h);
+      floorGrad.addColorStop(0, theme.floorTop);
+      floorGrad.addColorStop(1, theme.floorBot);
+      ctx.fillStyle = floorGrad;
+      ctx.fillRect(0, halfH, w, halfH);
+
+      // Перспективни линии по пода за дълбочина
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+      ctx.lineWidth = 1;
+      for (let i = -8; i <= 8; i++) {
+        ctx.beginPath();
+        ctx.moveTo(w / 2 + i * 35, halfH);
+        ctx.lineTo(w / 2 + i * 155, h);
+        ctx.stroke();
+      }
+
+      draw4DWireframe(w / 2 + Math.sin(state.phase) * 50, halfH - 36, 26, state.phase);
+
+      const fov = Math.PI / 2.6;
+      const rays = 240;
+      const rw = w / rays;
+      const zBuf = new Array(rays).fill(20);
+
+      for (let i = 0; i < rays; i++) {
+        const ra = state.angle - fov / 2 + (i / rays) * fov;
+        const ex = Math.cos(ra), ey = Math.sin(ra);
+        let d = 0, side = 0;
+        while (d < 16) {
+          d += 0.04;
+          const tx = state.x + ex * d, ty = state.y + ey * d;
+          if (isWall(tx, ty)) {
+            side = Math.abs(Math.floor(tx + ex * 0.04) - Math.floor(tx)) > 0 ? 1 : 0;
+            break;
+          }
+        }
+        const pd = Math.max(0.15, d * Math.cos(ra - state.angle));
+        zBuf[i] = pd;
+        const wh = Math.min(h * 1.3, h / pd);
+        const shade = Math.max(0.2, 1 - pd / 14) * (side ? 0.75 : 1);
+        const [wr, wg, wb] = theme.wall;
+        ctx.fillStyle = `rgb(${Math.floor(wr * shade)},${Math.floor(wg * shade)},${Math.floor(wb * shade)})`;
+        ctx.fillRect(i * rw, halfH - wh / 2, rw + 0.6, wh);
+      }
+
+      // 3D спрайтове на същества/босове в сцената
+      const list = targets
+        .filter(t => t.alive)
+        .map(t => {
+          const dx = t.x - state.x, dy = t.y - state.y;
+          const dist = Math.hypot(dx, dy);
+          let diff = Math.atan2(dy, dx) - state.angle;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          return { t, dist, diff };
+        })
+        .filter(item => Math.abs(item.diff) < fov * 0.65 && item.dist > 0.3 && item.dist < 14)
+        .sort((a, b) => b.dist - a.dist);
+
+      for (const { t, dist, diff } of list) {
+        const sx = (0.5 + diff / fov) * w;
+        const sh = Math.min(h * 0.9, (h * (t.crown ? 0.85 : 0.62)) / dist);
+        const sw = sh * 0.55;
+        const topY = halfH - sh * 0.42;
+        const rIdx = Math.floor((sx / w) * rays);
+        if (rIdx >= 0 && rIdx < rays && zBuf[rIdx] < dist) continue;
+
+        ctx.fillStyle = t.color;
+        ctx.fillRect(sx - sw / 2, topY, sw, sh);
+        if (t.crown) {
+          ctx.fillStyle = '#ffcc00';
+          ctx.fillRect(sx - sw * 0.35, topY - 10, sw * 0.7, 8);
+        }
+      }
+
+      // Оръжие от първо лице
+      const gx = w * 0.63, gy = h * 0.67;
+      ctx.fillStyle = '#252f45';
+      ctx.fillRect(gx, gy, 150, 38);
+      ctx.fillStyle = state.faction === 'ALLIANCE' ? '#00f0ff' : '#ff1844';
+      ctx.fillRect(gx + 132, gy + 8, 34, 14);
+
+      if (state.flash > 0) {
+        ctx.fillStyle = 'rgba(255, 204, 0, 0.25)';
+        ctx.fillRect(0, 0, w, h);
+        state.flash--;
+      }
+
+      // Мерник
+      ctx.strokeStyle = '#00ff9d';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(w / 2 - 12, h / 2); ctx.lineTo(w / 2 + 12, h / 2);
+      ctx.moveTo(w / 2, h / 2 - 12); ctx.lineTo(w / 2, h / 2 + 12);
+      ctx.stroke();
+    }
+
+    function loop() {
+      state.phase += 0.03;
+      if (state.page === 'game') {
+        const spd = 0.055;
+        let mf = 0, ms = 0;
+        if (keys['KeyW'] || keys['ArrowUp']) mf += 1;
+        if (keys['KeyS'] || keys['ArrowDown']) mf -= 1;
+        if (keys['KeyA'] || keys['ArrowLeft']) state.angle -= 0.04;
+        if (keys['KeyD'] || keys['ArrowRight']) state.angle += 0.04;
+        if (mf !== 0) {
+          const nx = state.x + Math.cos(state.angle) * mf * spd;
+          const ny = state.y + Math.sin(state.angle) * mf * spd;
+          if (!isWall(nx, state.y)) state.x = nx;
+          if (!isWall(state.x, ny)) state.y = ny;
+        }
+        renderGraphics();
+      }
+      requestAnimationFrame(loop);
+    }
+
+    canvas.addEventListener('click', () => {
+      if (state.page !== 'game') return;
+      state.flash = 4;
+      state.kills += 1;
+      state.gold += 20;
+      state.xp += 35;
+      if (state.xp >= 100) {
+        state.level += Math.floor(state.xp / 100);
+        state.xp %= 100;
+      }
+      updateHud();
+    });
+
+    window.addEventListener('keydown', (e) => { keys[e.code] = true; });
+    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+    window.addEventListener('popstate', () => {
+      state.page = new URLSearchParams(window.location.search).get('page') || 'home';
+      renderPage();
+    });
+
+    state.page = new URLSearchParams(window.location.search).get('page') || 'home';
+    renderPage();
+    loop();
+  </script>
+</body>
+</html>
