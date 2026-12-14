@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>REDSOFTWAREGAME // 3D FPS KALASH 10v10</title>
+  <title>REDSOFTWAREGAME // 4D FPS KALASH 10v10</title>
   <style>
     :root {
       --bg: #04050a;
@@ -91,7 +91,8 @@
       height: 540px;
       display: block;
       border-radius: 14px;
-      border: 1px solid rgba(0, 240, 255, 0.38);
+      border: 1px solid rgba(0, 240, 255, 0.42);
+      box-shadow: 0 0 32px rgba(0, 240, 255, 0.14);
       background: #05070f;
       cursor: crosshair;
       touch-action: none;
@@ -141,9 +142,9 @@
   <div class="wrap">
     <div class="topbar">
       <div>
-        <h1>RED<span>SOFTWARE</span>GAME<em>// 3D FIRST-PERSON 10v10</em></h1>
+        <h1>RED<span>SOFTWARE</span>GAME<em>// 4D LIVE FPS 10v10</em></h1>
         <div class="sub">
-          Изглед от 1-во лице с калашник в ръка · Кликни в екрана за въртене с мишката (или ползвай ←/→) · WASD движение · 10v10 респаун
+          4D измерение & тесеракт решетки · Калашник от 1-во лице · WASD движение · Shift/Space 4D Warp · Мишка или ←/→ оглеждане · 10v10 респаун
         </div>
       </div>
       <div class="group">
@@ -155,9 +156,9 @@
 
     <div class="controls-row">
       <div class="group">
-        <button class="btn-sec active" id="map-DUST_BUNKER" type="button" onclick="changeMap('DUST_BUNKER')">🏜️ DUST BUNKER</button>
-        <button class="btn-sec" id="map-CYBER_LAB" type="button" onclick="changeMap('CYBER_LAB')">☢️ CYBER LAB</button>
-        <button class="btn-sec" id="map-VOXEL_FORTRESS" type="button" onclick="changeMap('VOXEL_FORTRESS')">🧱 VOXEL COMPOUND</button>
+        <button class="btn-sec active" id="map-DUST_BUNKER" type="button" onclick="changeMap('DUST_BUNKER')">🏜️ 4D DUST BUNKER</button>
+        <button class="btn-sec" id="map-CYBER_LAB" type="button" onclick="changeMap('CYBER_LAB')">☢️ 4D CYBER LAB</button>
+        <button class="btn-sec" id="map-VOXEL_FORTRESS" type="button" onclick="changeMap('VOXEL_FORTRESS')">🧱 4D COMPOUND</button>
       </div>
       <div class="group">
         <button class="btn-sec btn-wpn" id="wpn-pistol" type="button" onclick="setWeapon('pistol')">[1] Пистолет</button>
@@ -170,8 +171,8 @@
     <canvas id="fpsView" width="1180" height="540"></canvas>
 
     <div class="hud">
-      <div class="hud-stat" id="hudLeft">HP: 100 | Оръжие: AK-47 Калашник (30/30) | Мап: DUST BUNKER</div>
-      <div class="hud-score" id="hudRight">УБИЙСТВА: 0 | СМЪРТИ: 0 | 10v10 Живи на живо: 1</div>
+      <div class="hud-stat" id="hudLeft">HP: 100 | 4D Оръжие: AK-47 Калашник (30/30) | 4D Фаза: 0.00</div>
+      <div class="hud-score" id="hudRight">УБИЙСТВА: 0 | СМЪРТИ: 0 | 4D WARP: ГОТОВ | 10v10 Живи: 1</div>
       <div class="group">
         <button type="button" onclick="saveScore()">Запиши резултат</button>
       </div>
@@ -183,11 +184,11 @@
         <div id="scoresBox">Зареждане...</div>
       </div>
       <div class="panel">
-        <h3>🎯 3D FPS Управление</h3>
+        <h3>🌀 4D FPS Управление</h3>
         <div class="sub">
-          • <strong>W / S</strong>: напред/назад · <strong>A / D</strong>: стрейф ляво/дясно.<br/>
-          • <strong>Клик върху 3D екрана</strong>: заключва мишката за въртене (или <strong>← / →</strong> за оглеждане).<br/>
-          • <strong>Ляв бутон</strong>: стрелба с калашника · <strong>1 / 2 / 3</strong>: оръжия · <strong>R</strong>: презареждане.
+          • <strong>W / A / S / D</strong>: движение · <strong>Shift / Space</strong>: 4D Warp скок напред.<br/>
+          • <strong>Клик върху 4D екрана</strong>: заключва мишката за въртене (или <strong>← / →</strong> за оглеждане).<br/>
+          • <strong>Ляв бутон</strong>: стрелба · <strong>1 / 2 / 3</strong>: оръжия · <strong>R</strong>: презареждане.
         </div>
       </div>
     </div>
@@ -200,13 +201,12 @@
     const hudRight = document.getElementById('hudRight');
     const scoresBox = document.getElementById('scoresBox');
 
-    // 1 = стена, 0 = проходимо поле (16x16 сетка)
     const MAPS = {
       DUST_BUNKER: {
-        name: 'DUST BUNKER',
-        skyTop: '#16110c',
-        floorBot: '#291e14',
-        wallRGB: [182, 134, 82],
+        name: '4D DUST BUNKER',
+        skyTop: '#16101c',
+        floorBot: '#291c18',
+        wallRGB: [185, 130, 88],
         grid: [
           [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
           [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
@@ -224,10 +224,10 @@
         ]
       },
       CYBER_LAB: {
-        name: 'CYBER LAB',
-        skyTop: '#06111c',
-        floorBot: '#0a222b',
-        wallRGB: [0, 195, 225],
+        name: '4D CYBER LAB',
+        skyTop: '#06111e',
+        floorBot: '#09222e',
+        wallRGB: [0, 198, 232],
         grid: [
           [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
           [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
@@ -244,10 +244,10 @@
         ]
       },
       VOXEL_FORTRESS: {
-        name: 'VOXEL COMPOUND',
-        skyTop: '#160814',
-        floorBot: '#24101d',
-        wallRGB: [220, 48, 92],
+        name: '4D COMPOUND',
+        skyTop: '#160818',
+        floorBot: '#240f22',
+        wallRGB: [230, 45, 98],
         grid: [
           [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
           [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
@@ -278,6 +278,9 @@
     let muzzleFlash = 0;
     let recoil = 0;
     let walkBob = 0;
+    let phase4D = 0;
+    let warpCooldown = 0;
+    let warpFlash = 0;
     let soundOn = true;
     let audioCtx = null;
 
@@ -348,6 +351,21 @@
       updateHud();
     }
 
+    function trigger4DWarp() {
+      if (!cam.alive || warpCooldown > 0) return;
+      const stepDist = 1.45;
+      const nx = cam.x + Math.cos(cam.angle) * stepDist;
+      const ny = cam.y + Math.sin(cam.angle) * stepDist;
+      if (!isWall(nx, ny)) {
+        cam.x = nx;
+        cam.y = ny;
+      }
+      warpCooldown = 90;
+      warpFlash = 10;
+      beep(1120, 0.09, 'sine', 0.05);
+      updateHud();
+    }
+
     function isWall(gx, gy) {
       const grid = MAPS[mapKey].grid;
       const r = Math.floor(gy);
@@ -394,7 +412,6 @@
       };
     }
 
-    // 10 в RED и 10 в BLUE (живите хора заемат слотове вместо ботове)
     function buildRoster() {
       const redHumans = (myTeam === 'RED' ? 1 : 0) + peers.filter(p => p.team === 'RED').length;
       const blueHumans = (myTeam === 'BLUE' ? 1 : 0) + peers.filter(p => p.team === 'BLUE').length;
@@ -420,7 +437,6 @@
         ws.send(JSON.stringify({ type: 'shot', x1: cam.x, y1: cam.y, x2: cam.x, y2: cam.y, color: wpn.barrelColor }));
       }
 
-      // Проверка по линията на зрението за противник
       const dx = Math.cos(cam.angle);
       const dy = Math.sin(cam.angle);
       for (const b of bots) {
@@ -432,7 +448,6 @@
         const dot = (toX / dist) * dx + (toY / dist) * dy;
         const cross = Math.abs((toX / dist) * dy - (toY / dist) * dx);
         if (dot > 0.96 && cross < 0.18 / Math.max(0.5, dist * 0.35)) {
-          // Проверка да няма стена между играча и бота
           let wallHit = false;
           for (let d = 0.2; d < dist; d += 0.2) {
             if (isWall(cam.x + dx * d, cam.y + dy * d)) { wallHit = true; break; }
@@ -451,8 +466,46 @@
       updateHud();
     }
 
+    function draw4DTesseract(cx, cy, size, rot) {
+      const pts4D = [
+        [-1,-1,-1,-1],[1,-1,-1,-1],[1,1,-1,-1],[-1,1,-1,-1],
+        [-1,-1,1,-1],[1,-1,1,-1],[1,1,1,-1],[-1,1,1,-1],
+        [-1,-1,-1,1],[1,-1,-1,1],[1,1,-1,1],[-1,1,-1,1],
+        [-1,-1,1,1],[1,-1,1,1],[1,1,1,1],[-1,1,1,1]
+      ];
+      const cosR = Math.cos(rot), sinR = Math.sin(rot);
+      const proj = pts4D.map(([x, y, z, w]) => {
+        const xw = x * cosR - w * sinR;
+        const ww = x * sinR + w * cosR;
+        const scale4 = 2.4 / (3.2 - ww);
+        const px = xw * scale4 * size;
+        const py = (y + z * 0.35) * scale4 * size;
+        return [cx + px, cy + py];
+      });
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.32)';
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i < 16; i++) {
+        for (let j = i + 1; j < 16; j++) {
+          let diff = 0;
+          for (let k = 0; k < 4; k++) if (pts4D[i][k] !== pts4D[j][k]) diff++;
+          if (diff === 1) {
+            ctx.beginPath();
+            ctx.moveTo(proj[i][0], proj[i][1]);
+            ctx.lineTo(proj[j][0], proj[j][1]);
+            ctx.stroke();
+          }
+        }
+      }
+      ctx.restore();
+    }
+
     function step() {
+      phase4D += 0.035;
       if (cooldown > 0) cooldown--;
+      if (warpCooldown > 0) warpCooldown--;
+      if (warpFlash > 0) warpFlash--;
       if (muzzleFlash > 0) muzzleFlash--;
       if (recoil > 0.3) recoil *= 0.82;
 
@@ -471,7 +524,7 @@
 
         if (moveF !== 0 || moveS !== 0) {
           walkBob += 0.16;
-          const speed = 0.065;
+          const speed = 0.068;
           const vx = (Math.cos(cam.angle) * moveF - Math.sin(cam.angle) * moveS) * speed;
           const vy = (Math.sin(cam.angle) * moveF + Math.cos(cam.angle) * moveS) * speed;
           const pad = 0.25;
@@ -481,7 +534,6 @@
         if (mouseDown) shoot();
       }
 
-      // 10v10 ботове
       for (const b of bots) {
         if (!b.alive) {
           b.respawn--;
@@ -492,8 +544,8 @@
           continue;
         }
         if (Math.random() < 0.025) b.dir = Math.random() * Math.PI * 2;
-        const nx = b.x + Math.cos(b.dir) * 0.03;
-        const ny = b.y + Math.sin(b.dir) * 0.03;
+        const nx = b.x + Math.cos(b.dir) * 0.032;
+        const ny = b.y + Math.sin(b.dir) * 0.032;
         if (!isWall(nx, ny)) { b.x = nx; b.y = ny; }
         else b.dir += 1.6;
 
@@ -516,30 +568,41 @@
         }
       }
 
-      renderFirstPerson();
+      render4DFps();
       requestAnimationFrame(step);
     }
 
-    function renderFirstPerson() {
+    function render4DFps() {
       const m = MAPS[mapKey];
       const w = canvas.width;
       const h = canvas.height;
       const halfH = h / 2;
 
-      // Таван и под
       const skyGrad = ctx.createLinearGradient(0, 0, 0, halfH);
-      skyGrad.addColorStop(0, '#030409');
+      skyGrad.addColorStop(0, '#03040a');
       skyGrad.addColorStop(1, m.skyTop);
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, w, halfH);
 
       const floorGrad = ctx.createLinearGradient(0, halfH, 0, h);
-      floorGrad.addColorStop(0, '#070910');
+      floorGrad.addColorStop(0, '#070912');
       floorGrad.addColorStop(1, m.floorBot);
       ctx.fillStyle = floorGrad;
       ctx.fillRect(0, halfH, w, halfH);
 
-      // Raycasting стени (FOV 66°)
+      // 4D Тесеракт портал в дълбочината на хоризонта
+      draw4DTesseract(w / 2 + Math.sin(phase4D) * 45, halfH - 22, 28, phase4D);
+
+      // 4D перспектива на пода
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.14)';
+      ctx.lineWidth = 1;
+      for (let i = -10; i <= 10; i++) {
+        ctx.beginPath();
+        ctx.moveTo(w / 2 + i * 35, halfH);
+        ctx.lineTo(w / 2 + i * 190 + Math.sin(phase4D) * 20, h);
+        ctx.stroke();
+      }
+
       const fov = Math.PI / 2.7;
       const numRays = 295;
       const rayWidth = w / numRays;
@@ -562,14 +625,14 @@
         }
         const perpDist = Math.max(0.15, dist * Math.cos(rayAngle - cam.angle));
         zBuffer[i] = perpDist;
-        const wallH = Math.min(h * 1.4, h / perpDist);
+        const wave4D = Math.sin(perpDist * 2.2 - phase4D * 3) * 6;
+        const wallH = Math.min(h * 1.4, h / perpDist + wave4D);
         const shade = Math.max(0.18, 1 - perpDist / 15) * (hitSide ? 0.78 : 1);
         const [r, g, b] = m.wallRGB;
         ctx.fillStyle = `rgb(${Math.floor(r * shade)},${Math.floor(g * shade)},${Math.floor(b * shade)})`;
         ctx.fillRect(i * rayWidth, halfH - wallH / 2, rayWidth + 0.6, wallH);
       }
 
-      // 3D Ботове в полезрението
       const visibleBots = [];
       for (const bot of bots) {
         if (!bot.alive) continue;
@@ -596,19 +659,16 @@
 
         ctx.fillStyle = bot.team === 'RED' ? '#ff1844' : '#00a8ff';
         ctx.fillRect(screenX - spriteW / 2, topY, spriteW, spriteH);
-        // Глава / визьор
         ctx.fillStyle = '#111626';
         ctx.fillRect(screenX - spriteW * 0.25, topY + spriteH * 0.1, spriteW * 0.5, spriteH * 0.2);
       }
 
-      // Оръжие (Калашник / Пистолет / Снайпер) отдолу вдясно
       if (cam.alive) {
         const bobX = Math.cos(walkBob) * 8;
         const bobY = Math.abs(Math.sin(walkBob)) * 7 + recoil;
         const gx = w * 0.62 + bobX;
         const gy = h * 0.66 + bobY;
 
-        // Цев на оръжието
         ctx.fillStyle = '#1f2638';
         ctx.fillRect(gx, gy, 155, 42);
         ctx.fillStyle = weaponKey === 'ak' ? '#8b4513' : '#2d3748';
@@ -616,7 +676,6 @@
         ctx.fillStyle = WEAPONS[weaponKey].barrelColor;
         ctx.fillRect(gx + 135, gy + 8, 36, 14);
 
-        // Светкавица при изстрел
         if (muzzleFlash > 0) {
           ctx.fillStyle = '#ffcc00';
           ctx.beginPath();
@@ -628,10 +687,14 @@
         ctx.fillRect(0, 0, w, h);
         ctx.fillStyle = '#ff1844';
         ctx.font = 'bold 28px Segoe UI, sans-serif';
-        ctx.fillText(`РЕСПАУН СЛЕД ${Math.max(1, Math.ceil(cam.respawn / 60))} СЕК...`, w / 2 - 165, h / 2);
+        ctx.fillText(`4D РЕСПАУН СЛЕД ${Math.max(1, Math.ceil(cam.respawn / 60))} СЕК...`, w / 2 - 175, h / 2);
       }
 
-      // Център мерник
+      if (warpFlash > 0) {
+        ctx.fillStyle = `rgba(0, 240, 255, ${warpFlash * 0.035})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+
       ctx.strokeStyle = '#00ff9d';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -644,8 +707,9 @@
 
     function updateHud() {
       const liveHumans = 1 + peers.length;
-      hudLeft.textContent = `HP: ${Math.max(0, cam.hp)} | Оръжие: ${WEAPONS[weaponKey].name} (${mag}/${WEAPONS[weaponKey].mag}) | Мап: ${MAPS[mapKey].name}`;
-      hudRight.textContent = `УБИЙСТВА: ${kills} | СМЪРТИ: ${deaths} | 10v10 Живи на живо: ${liveHumans}`;
+      const warpStatus = warpCooldown <= 0 ? 'ГОТОВ' : `${Math.ceil(warpCooldown / 60)}s`;
+      hudLeft.textContent = `HP: ${Math.max(0, cam.hp)} | ${WEAPONS[weaponKey].name} (${mag}/${WEAPONS[weaponKey].mag}) | ${MAPS[mapKey].name}`;
+      hudRight.textContent = `УБИЙСТВА: ${kills} | СМЪРТИ: ${deaths} | 4D WARP: ${warpStatus} | 10v10 Живи: ${liveHumans}`;
     }
 
     canvas.addEventListener('click', () => {
@@ -671,6 +735,7 @@
       if (e.code === 'Digit2') setWeapon('ak');
       if (e.code === 'Digit3') setWeapon('awp');
       if (e.code === 'KeyR') reloadMag();
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'Space') trigger4DWarp();
     });
     window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
@@ -726,7 +791,7 @@
         await fetch('/api/scores', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ player, game: `FPS_${mapKey}`, score: pts })
+          body: JSON.stringify({ player, game: `4D_FPS_${mapKey}`, score: pts })
         });
         beep(860, 0.1);
         loadScores();
