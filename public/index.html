@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>REDSOFTWAREGAME // EPIC COSMIC FANTASY MMO</title>
+  <title>REDSOFTWAREGAME // BOSS TROPHIES · SOUL RELICS · FORGE</title>
   <style>
     :root {
       --bg: #04060e;
@@ -125,7 +125,7 @@
     .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
     canvas#worldView {
       width: 100%;
-      height: 560px;
+      height: 540px;
       display: block;
       border-radius: 14px;
       border: 1px solid rgba(255, 204, 0, 0.42);
@@ -153,11 +153,7 @@
       margin-bottom: 12px;
     }
     .dev-section h3 { margin: 0 0 10px; color: var(--gold); font-size: 0.92rem; text-transform: uppercase; }
-    .log-box {
-      font-size: 0.83rem;
-      color: var(--cyan);
-      line-height: 1.5;
-    }
+    .info-line { font-size: 0.84rem; color: var(--cyan); margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -170,7 +166,7 @@
     <section class="page-panel active" id="view-home">
       <div class="home-card">
         <h1>RED<span>SOFTWARE</span>GAME</h1>
-        <div class="sub">Epic Cosmic Fantasy MMO — Мега-градове, 20-километрови колоси, бури, легендарни оръжия и живи фракции.</div>
+        <div class="sub">Световни босове, Soul Relics (0/10), легендарни материали, ковачница и трофеи.</div>
 
         <div class="grid-2">
           <div class="box">
@@ -203,7 +199,7 @@
 
     <section class="page-panel" id="view-faction">
       <div class="bar" style="justify-content:space-between;">
-        <h2 id="factionPageTitle" style="margin:0; color:var(--cyan);">ALLIANCE — ГЕРОЙ, ОРЪЖИЕ И ПРОФЕСИЯ</h2>
+        <h2 id="factionPageTitle" style="margin:0; color:var(--cyan);">ALLIANCE — ТИТЛИ, ТРОФЕИ И КОВАЧНИЦА</h2>
         <div class="bar" style="margin:0;">
           <a href="?page=home" onclick="openPage('home', event)"><button class="btn-sec" type="button">Начало</button></a>
           <a href="?page=dev" onclick="openPage('dev', event)"><button class="btn-sec" type="button">DEV</button></a>
@@ -212,49 +208,41 @@
 
       <div class="grid-2">
         <div class="box">
-          <h3>1. Фракция, Мега-град и Професия</h3>
+          <h3>1. Фракция и Титла</h3>
           <div class="bar">
             <button class="btn-sec active" id="pickTeamAlliance" type="button" onclick="setFactionChoice('ALLIANCE')">ALLIANCE</button>
             <button class="btn-sec" id="pickTeamHorde" type="button" onclick="setFactionChoice('HORDE')">HORDE</button>
           </div>
 
-          <label for="megaCitySelect">Мега-град</label>
-          <select id="megaCitySelect" onchange="updateCharPreview()">
-            <option value="Titan Prime">Titan Prime (15 района · Асансьори · Арена)</option>
-            <option value="Bloodspire">Bloodspire (500м кули · Червена луна)</option>
-            <option value="Astral Nexus">Astral Nexus (Град във въздуха · Мостове)</option>
+          <label for="titleSelect">Титла от световен бос</label>
+          <select id="titleSelect" onchange="updateCharPreview()">
+            <option value="Sky Slayer">Sky Slayer (Azrak)</option>
+            <option value="Master of Time">Master of Time (Kronos)</option>
+            <option value="Ocean Conqueror">Ocean Conqueror (Leviathan Prime)</option>
+            <option value="Void Touched">Void Touched (Void Empress Xyrana)</option>
+            <option value="Reality Breaker">Reality Breaker (Archeon)</option>
           </select>
 
-          <label for="professionSelect">Легендарна професия</label>
-          <select id="professionSelect" onchange="updateCharPreview()">
-            <option value="Конструктор на Големи Машини">Конструктор на Големи Машини</option>
-            <option value="Повелител на Руни">Повелител на Руни</option>
-            <option value="Генен Инженер">Генен Инженер</option>
-            <option value="Архитект на Измерения">Архитект на Измерения</option>
-            <option value="Ловец на Древни Артефакти">Ловец на Древни Артефакти</option>
-            <option value="Укротител на Титани">Укротител на Титани</option>
-            <option value="Астрален Навигатор">Астрален Навигатор</option>
-            <option value="Майстор на Времеви Артефакти">Майстор на Времеви Артефакти</option>
+          <label for="trophySelect">Трофей за жилище</label>
+          <select id="trophySelect" onchange="updateCharPreview()">
+            <option value="Драконов череп">Драконов череп (Azrak)</option>
+            <option value="Гигантски часовник">Гигантски часовник (Kronos)</option>
+            <option value="Статуя на Титан">Статуя на Титан</option>
+            <option value="Аквариум с древни риби">Аквариум с древни риби (Leviathan)</option>
           </select>
         </div>
 
         <div class="box">
-          <h3>2. Легендарно оръжие и Име</h3>
-          <label for="weaponSelect">Легендарно оръжие</label>
-          <select id="weaponSelect" onchange="updateCharPreview()">
-            <option value="Heart of Titan">Heart of Titan (Говори на героя)</option>
-            <option value="Voidbreaker">Voidbreaker (Оставя разломи при удар)</option>
-            <option value="Chronoblade">Chronoblade (Забавя времето)</option>
-            <option value="Soulreaper">Soulreaper (Събира души от босове)</option>
-          </select>
-
+          <h3>2. Герой и Ковачница</h3>
           <label for="charNick">Име на героя</label>
           <input id="charNick" type="text" value="ADMIRALERROR" oninput="updateCharPreview()" />
 
           <div class="bar">
-            <button type="button" onclick="generateCharacter()">Генерирай</button>
-            <button class="btn-start" type="button" onclick="enterGameWithCharacter()">Влез в света</button>
+            <button type="button" onclick="forgeArtifact()">🔨 Изкуй артефакт (5 материала)</button>
+            <button class="btn-start" type="button" onclick="enterGameWithCharacter()">Влез в играта</button>
           </div>
+
+          <div class="info-line" id="forgeStatus">Материали: 5 / 5 готови за коване.</div>
         </div>
       </div>
 
@@ -263,57 +251,50 @@
 
     <section class="page-panel" id="view-game">
       <div class="bar" style="justify-content:space-between;">
-        <div id="gameHeaderInfo" style="font-weight:800; color:var(--gold);">SVQT</div>
+        <div id="gameHeaderInfo" style="font-weight:800; color:var(--gold);">СВЕТОВЕН БОС</div>
         <div class="bar" style="margin:0;">
-          <button class="btn-sec" type="button" onclick="cycleWeather()">🌩 Буря</button>
-          <a href="?page=alliance" onclick="openPage('alliance', event)"><button class="btn-sec" type="button">Оръжие / Град</button></a>
+          <button class="btn-sec" type="button" onclick="defeatCurrentBoss()">⚔️ Повали боса (Трофей + Relic)</button>
+          <a href="?page=alliance" onclick="openPage('alliance', event)"><button class="btn-sec" type="button">Титли / Ковач</button></a>
           <a href="?page=dev" onclick="openPage('dev', event)"><button class="btn-sec" type="button">DEV</button></a>
           <a href="?page=home" onclick="openPage('home', event)"><button class="btn-sec" type="button">Начало</button></a>
         </div>
       </div>
 
-      <canvas id="worldView" width="1220" height="560"></canvas>
+      <canvas id="worldView" width="1220" height="540"></canvas>
 
       <div class="hud">
         <div id="hudLeft" style="color:var(--green);"></div>
-        <div id="hudRight" style="color:var(--cyan);"></div>
+        <div id="hudRight" style="color:var(--gold);"></div>
       </div>
     </section>
 
     <section class="page-panel" id="view-dev">
       <div class="bar" style="justify-content:space-between;">
-        <h2 style="margin:0; color:var(--gold);">DEV — БУРИ, СВЕТОВНИ БОСОВЕ И ОФЛАЙН ФРАКЦИИ</h2>
+        <h2 style="margin:0; color:var(--gold);">DEV — СВЕТОВНИ БОСОВЕ И SOUL RELICS (0/10)</h2>
         <div class="bar" style="margin:0;">
-          <a href="?page=game" onclick="openPage('game', event)"><button class="btn-start" type="button">КЪМ СВЕТА</button></a>
+          <a href="?page=game" onclick="openPage('game', event)"><button class="btn-start" type="button">КЪМ БОСА</button></a>
           <a href="?page=home" onclick="openPage('home', event)"><button class="btn-sec" type="button">Начало</button></a>
         </div>
       </div>
 
       <div class="dev-section">
-        <h3>Метеорологична система</h3>
+        <h3>Избор на световен бос</h3>
         <div class="bar">
-          <button class="btn-sec active" id="wx-Void Storm" type="button" onclick="setWeather('Void Storm')">Void Storm (Лилаво небе + Портали)</button>
-          <button class="btn-sec" id="wx-Blood Eclipse" type="button" onclick="setWeather('Blood Eclipse')">Blood Eclipse (Кървава луна + Босове)</button>
-          <button class="btn-sec" id="wx-Titan Surge" type="button" onclick="setWeather('Titan Surge')">Titan Surge (Машини полудяват)</button>
-          <button class="btn-sec" id="wx-Frost Cataclysm" type="button" onclick="setWeather('Frost Cataclysm')">Frost Cataclysm (Ледена буря)</button>
+          <button class="btn-sec active" type="button" onclick="selectBoss('Azrak the Sky Devourer', 'Skybreaker Wings', '#38bdf8')">Azrak (5 км)</button>
+          <button class="btn-sec" type="button" onclick="selectBoss('Kronos, Titan of Time', 'Chronoblade', '#00f0ff')">Kronos (800м)</button>
+          <button class="btn-sec" type="button" onclick="selectBoss('The World Eater', 'Devourer Armor Set', '#ff5900')">The World Eater</button>
+          <button class="btn-sec" type="button" onclick="selectBoss('Void Empress Xyrana', 'Voidwalker Cloak', '#a855f7')">Void Empress Xyrana</button>
+          <button class="btn-sec" type="button" onclick="selectBoss('Leviathan Prime', 'Ocean Heart', '#00ff9d')">Leviathan Prime</button>
+          <button class="btn-sec" type="button" onclick="selectBoss('Archeon Reality Breaker', 'Reality Fragment x100', '#ffcc00')">Archeon</button>
         </div>
       </div>
 
       <div class="dev-section">
-        <h3>Световни босове (мащаб и поход)</h3>
+        <h3>Легендарни материали и Soul Relics</h3>
         <div class="bar">
-          <button class="btn-sec active" type="button" onclick="setWorldBoss('Kronax the Planet Eater (2 км)')">Kronax the Planet Eater</button>
-          <button class="btn-sec" type="button" onclick="setWorldBoss('Leviathan Prime (Жив остров)')">Leviathan Prime</button>
-          <button class="btn-sec" type="button" onclick="setWorldBoss('The Last Titan (Събуден)')">The Last Titan</button>
+          <button type="button" onclick="grantRelicAndMaterials()">+1 Soul Relic & +5 Материала</button>
         </div>
-      </div>
-
-      <div class="dev-section">
-        <h3>Живи фракции — Офлайн симулация</h3>
-        <button type="button" onclick="simulateOfflineTick()">Симулирай 24ч офлайн ход на фракциите</button>
-        <div class="log-box" id="factionLog" style="margin-top:10px;">
-          Titan Prime брани източния шлюз · Bloodspire изпрати нощен легион · Astral Nexus пренасочи порталите.
-        </div>
+        <div class="info-line" id="devRelicInfo"></div>
       </div>
     </section>
   </div>
@@ -322,41 +303,25 @@
     const canvas = document.getElementById('worldView');
     const ctx = canvas.getContext('2d');
 
-    const WEATHERS = {
-      'Void Storm': { skyTop: '#070312', skyMid: '#3b0764', horizon: '#a855f7', accent: '#c084fc' },
-      'Blood Eclipse': { skyTop: '#190307', skyMid: '#7f1d1d', horizon: '#ff1844', accent: '#fb7185' },
-      'Titan Surge': { skyTop: '#06182b', skyMid: '#0e7490', horizon: '#00f0ff', accent: '#ffcc00' },
-      'Frost Cataclysm': { skyTop: '#06203a', skyMid: '#1d6fa5', horizon: '#bae6fd', accent: '#e0f2fe' }
-    };
-
-    const WEAPON_LINES = {
-      'Heart of Titan': '„Ядрото на Титана пулсира — повали колоса!“',
-      'Voidbreaker': '„Разломите в пространството се отварят при всеки удар.“',
-      'Chronoblade': '„Времето се пречупва около острието.“',
-      'Soulreaper': '„Душите на падналите титани се събират в острието.“'
-    };
-
     let state = {
       page: 'home',
       user: 'ADMIRALERROR',
       faction: 'ALLIANCE',
-      megaCity: 'Titan Prime',
-      profession: 'Конструктор на Големи Машини',
-      weapon: 'Heart of Titan',
-      weather: 'Void Storm',
-      worldBoss: 'Kronax the Planet Eater (2 км)',
-      souls: 0,
-      rifts: 0,
+      title: 'Sky Slayer',
+      trophy: 'Драконов череп',
+      bossName: 'Azrak the Sky Devourer',
+      bossDrop: 'Skybreaker Wings',
+      bossColor: '#38bdf8',
+      bossHp: 3000,
+      maxBossHp: 3000,
+      soulRelics: 0,
+      materials: 5,
+      forgedCount: 0,
       kills: 0,
-      camX: 0,
-      camZ: 0,
       phase: 0,
-      walkPhase: 0,
       attackAnim: 0,
-      weaponQuote: WEAPON_LINES['Heart of Titan']
+      lastLoot: 'Няма взят трофей още'
     };
-
-    const keys = {};
 
     function openPage(pageName, ev) {
       if (ev) ev.preventDefault();
@@ -381,29 +346,19 @@
       state.faction = f;
       document.getElementById('pickTeamAlliance').classList.toggle('active', f === 'ALLIANCE');
       document.getElementById('pickTeamHorde').classList.toggle('active', f === 'HORDE');
-      document.getElementById('factionPageTitle').textContent = `${f} — ГЕРОЙ, ОРЪЖИЕ И ПРОФЕСИЯ`;
+      document.getElementById('factionPageTitle').textContent = `${f} — ТИТЛИ, ТРОФЕИ И КОВАЧНИЦА`;
       updateCharPreview();
-    }
-
-    function generateCharacter() {
-      state.megaCity = document.getElementById('megaCitySelect').value;
-      state.profession = document.getElementById('professionSelect').value;
-      state.weapon = document.getElementById('weaponSelect').value;
-      state.weaponQuote = WEAPON_LINES[state.weapon] || '';
-      state.user = document.getElementById('charNick').value.trim() || state.user;
-      updateCharPreview();
-      updateHud();
     }
 
     function updateCharPreview() {
-      const nick = document.getElementById('charNick')?.value.trim() || state.user;
-      const city = document.getElementById('megaCitySelect')?.value || state.megaCity;
-      const prof = document.getElementById('professionSelect')?.value || state.profession;
-      const wep = document.getElementById('weaponSelect')?.value || state.weapon;
-      document.getElementById('charPreview').textContent = `${nick} (${state.faction}) · ${city} · ${prof} · ${wep}`;
+      state.user = document.getElementById('charNick')?.value.trim() || state.user;
+      state.title = document.getElementById('titleSelect')?.value || state.title;
+      state.trophy = document.getElementById('trophySelect')?.value || state.trophy;
+      document.getElementById('charPreview').textContent =
+        `${state.user} <${state.title}> · ${state.faction} · Трофей: ${state.trophy} · Soul Relics: ${state.soulRelics}/10`;
     }
 
-    function enterGameWithCharacter() { generateCharacter(); openPage('game'); }
+    function enterGameWithCharacter() { updateCharPreview(); openPage('game'); }
     function handleRegister() {
       const n = document.getElementById('regNick').value.trim();
       if (!n) return;
@@ -420,151 +375,135 @@
       openPage('game');
     }
 
-    function setWeather(wx) {
-      state.weather = wx;
-      Object.keys(WEATHERS).forEach(k => {
-        document.getElementById('wx-' + k)?.classList.toggle('active', k === wx);
-      });
+    function selectBoss(name, drop, color) {
+      state.bossName = name;
+      state.bossDrop = drop;
+      state.bossColor = color;
+      state.bossHp = state.maxBossHp;
       updateHud();
     }
 
-    function cycleWeather() {
-      const list = Object.keys(WEATHERS);
-      const next = list[(list.indexOf(state.weather) + 1) % list.length];
-      setWeather(next);
-    }
-
-    function setWorldBoss(bossLabel) {
-      state.worldBoss = bossLabel;
+    function grantRelicAndMaterials() {
+      state.soulRelics = Math.min(10, state.soulRelics + 1);
+      state.materials += 5;
       updateHud();
     }
 
-    function simulateOfflineTick() {
-      const events = [
-        'Titan Prime отблъсна нападение на Void орда и укрепи реакторния шлюз.',
-        'Bloodspire разшири влиянието си под кървавата луна.',
-        'Astral Nexus отвори нов въздушен мост към левитиращите острови.',
-        'World Serpent премина под континента и разтърси древните руини.'
-      ];
-      const pick = events[Math.floor(Math.random() * events.length)];
-      document.getElementById('factionLog').textContent = `[ОФЛАЙН ХОД] ${pick}`;
+    function forgeArtifact() {
+      if (state.materials < 5) {
+        document.getElementById('forgeStatus').textContent = 'Нужни са поне 5 легендарни материала.';
+        return;
+      }
+      state.materials -= 5;
+      state.forgedCount += 1;
+      document.getElementById('forgeStatus').textContent =
+        `Изкуен легендарен предмет #${state.forgedCount}! Оставащи материали: ${state.materials}`;
+      updateHud();
+    }
+
+    function defeatCurrentBoss() {
+      state.bossHp = 0;
+      state.kills += 1;
+      state.soulRelics = Math.min(10, state.soulRelics + 1);
+      state.materials += 3;
+      state.lastLoot = `${state.bossDrop} + Soul Relic`;
+      setTimeout(() => { state.bossHp = state.maxBossHp; updateHud(); }, 900);
+      updateHud();
     }
 
     function updateHud() {
+      const unlockMsg = state.soulRelics >= 10 ? ' [СКРИТ КЛАС И ТАЙНА ЗОНА ОТКЛЮЧЕНИ!]' : '';
       document.getElementById('gameHeaderInfo').textContent =
-        `${state.megaCity} // ${state.user} (${state.faction}) · ${state.profession} · ${state.weapon}`;
+        `${state.user} <${state.title}> · ${state.bossName} (${state.bossHp}/${state.maxBossHp} HP)`;
       document.getElementById('hudLeft').textContent =
-        `БУРЯ: ${state.weather} | БОС: ${state.worldBoss}`;
+        `SOUL RELICS: ${state.soulRelics}/10${unlockMsg} | МАТЕРИАЛИ: ${state.materials} | ПОБЕДИ: ${state.kills}`;
       document.getElementById('hudRight').textContent =
-        `УБИЙСТВА: ${state.kills} | ДУШИ: ${state.souls} | РАЗЛОМИ: ${state.rifts}`;
+        `ПОСЛЕДЕН ТРОФЕЙ: ${state.lastLoot}`;
+      const devRel = document.getElementById('devRelicInfo');
+      if (devRel) {
+        devRel.textContent = `Soul Relics: ${state.soulRelics}/10 · Материали: ${state.materials} · Изкувани предмети: ${state.forgedCount}`;
+      }
     }
 
-    function drawSkyColossi(horizonY, wx) {
-      const w = canvas.width;
-      const drift = Math.sin(state.phase * 0.35) * 35 - state.camX * 0.15;
-
-      // 20-километров Sky Titan / Void Whale в небето
-      const kx = w * 0.68 + drift;
-      const ky = horizonY - 135;
-      ctx.save();
-      ctx.fillStyle = wx.accent;
-      ctx.globalAlpha = 0.72;
-      ctx.beginPath();
-      ctx.ellipse(kx, ky, 130, 26, -0.06, 0, Math.PI * 2);
-      ctx.fill();
-      // Опашка и град по гърба
-      ctx.beginPath();
-      ctx.moveTo(kx + 125, ky - 6);
-      ctx.lineTo(kx + 185, ky - 34);
-      ctx.lineTo(kx + 175, ky + 12);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(kx - 45, ky - 36, 18, 12);
-      ctx.fillRect(kx - 15, ky - 42, 24, 18);
-      ctx.restore();
-
-      // World Serpent на хоризонта
-      ctx.strokeStyle = wx.accent;
-      ctx.lineWidth = 7;
-      ctx.beginPath();
-      ctx.moveTo(w * 0.05 - state.camX * 0.2, horizonY - 8);
-      ctx.quadraticCurveTo(w * 0.22 - state.camX * 0.2, horizonY - 92, w * 0.38 - state.camX * 0.2, horizonY - 4);
-      ctx.stroke();
-    }
-
-    function renderWorld() {
-      const wx = WEATHERS[state.weather] || WEATHERS['Void Storm'];
+    function renderBossScene() {
       const w = canvas.width;
       const h = canvas.height;
       const horizonY = Math.round(h * 0.56);
 
       const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
-      sky.addColorStop(0, wx.skyTop);
-      sky.addColorStop(0.6, wx.skyMid);
-      sky.addColorStop(1, wx.horizon);
+      sky.addColorStop(0, '#070b19');
+      sky.addColorStop(1, '#1e293b');
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, horizonY);
 
-      drawSkyColossi(horizonY, wx);
-
       const ground = ctx.createLinearGradient(0, horizonY, 0, h);
       ground.addColorStop(0, '#1e293b');
-      ground.addColorStop(1, '#070b14');
+      ground.addColorStop(1, '#060811');
       ctx.fillStyle = ground;
       ctx.fillRect(0, horizonY, w, h - horizonY);
 
+      // Гигантски световен бос с аура и светещи очи
+      const bx = w * 0.68;
+      const by = horizonY + 80 + Math.sin(state.phase * 1.4) * 6;
+      ctx.save();
+      ctx.strokeStyle = state.bossColor;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(bx, by - 110, 125 + Math.sin(state.phase * 2) * 6, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#181826';
+      ctx.beginPath();
+      ctx.roundRect(bx - 65, by - 210, 130, 210, 16);
+      ctx.fill();
+
+      ctx.fillStyle = state.bossColor;
+      ctx.fillRect(bx - 28, by - 175, 18, 9);
+      ctx.fillRect(bx + 10, by - 175, 18, 9);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 15px Segoe UI, Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${state.bossName} · Дроп: ${state.bossDrop}`, bx, by - 245);
+      ctx.restore();
+
       // Герой на преден план
       const hx = w * 0.25;
-      const hy = h * 0.89 + Math.sin(state.walkPhase * 2) * 3;
-      ctx.fillStyle = wx.accent;
+      const hy = h * 0.89;
+      ctx.fillStyle = state.bossColor;
       ctx.beginPath();
       ctx.arc(hx, hy - 94, 17, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#334155';
       ctx.fillRect(hx - 22, hy - 76, 44, 48);
 
-      // Оръжие
-      ctx.strokeStyle = wx.accent;
-      ctx.lineWidth = 7;
-      ctx.beginPath();
-      ctx.moveTo(hx + 28, hy - 14);
-      ctx.lineTo(hx + 44, hy - 144 - (state.attackAnim > 0 ? 18 : 0));
-      ctx.stroke();
-
-      // Реплика на легендарното оръжие
-      ctx.fillStyle = 'rgba(6, 10, 20, 0.82)';
-      ctx.fillRect(20, 18, 560, 34);
-      ctx.fillStyle = '#ffcc00';
-      ctx.font = '800 13px Segoe UI, Arial';
-      ctx.fillText(`${state.weapon}: ${state.weaponQuote}`, 32, 39);
+      if (state.attackAnim > 0) {
+        ctx.strokeStyle = state.bossColor;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(bx, by - 100, 75, -0.7, 0.7);
+        ctx.stroke();
+        state.attackAnim--;
+      }
     }
 
     function loop() {
       state.phase += 0.03;
-      if (state.page === 'game') {
-        let moving = false;
-        if (keys['KeyW'] || keys['ArrowUp']) { state.camZ += 3; moving = true; }
-        if (keys['KeyS'] || keys['ArrowDown']) { state.camZ -= 3; moving = true; }
-        if (keys['KeyA'] || keys['ArrowLeft']) { state.camX -= 3; moving = true; }
-        if (keys['KeyD'] || keys['ArrowRight']) { state.camX += 3; moving = true; }
-        if (moving) state.walkPhase += 0.09;
-        renderWorld();
-      }
+      if (state.page === 'game') renderBossScene();
       requestAnimationFrame(loop);
     }
 
     canvas.addEventListener('click', () => {
       if (state.page !== 'game') return;
       state.attackAnim = 8;
-      state.kills += 1;
-      state.souls += 1;
-      state.rifts += 1;
-      updateHud();
+      state.bossHp = Math.max(0, state.bossHp - 350);
+      if (state.bossHp === 0) {
+        defeatCurrentBoss();
+      } else {
+        updateHud();
+      }
     });
 
-    window.addEventListener('keydown', (e) => { keys[e.code] = true; });
-    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
     window.addEventListener('popstate', () => {
       state.page = new URLSearchParams(window.location.search).get('page') || 'home';
       renderPage();
