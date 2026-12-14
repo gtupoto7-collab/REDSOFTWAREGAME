@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>REDSOFTWAREGAME // WORLD MAP [M] & 4D CONTINENTS</title>
+  <title>REDSOFTWAREGAME // WOW-STYLE TERRAIN, MOUNTAINS & PLATEAUS</title>
   <style>
     :root {
       --bg: #04050a;
@@ -260,9 +260,9 @@
   <div class="wrap">
     <div class="topbar">
       <div>
-        <h1>RED<span>SOFTWARE</span>GAME<em>// WORLD MAP [M] & 4D CONTINENTS</em></h1>
+        <h1>RED<span>SOFTWARE</span>GAME<em>// WOW TERRAIN, MOUNTAINS & PLATEAUS</em></h1>
         <div class="sub">
-          Натисни <strong>[M]</strong> за карта на 3-те континента, текущата ти локация и хората в партито · Мъже & жени · Видове & киборги
+          Планини и плата по самата земя на континентите · Карта [M] · Мъже & жени · Видове & киборги
         </div>
       </div>
       <div class="group">
@@ -302,7 +302,7 @@
       </div>
       <div class="wow-box" style="justify-content:center;">
         <div id="wowGoldText" style="color:var(--gold);">🪙 GOLD: 0g | BG: RED 0 - 0 BLUE</div>
-        <div class="sub" id="wowClassText" style="color:var(--cyan);">Вид: БЛЪД ЕЛФ (МЪЖ) · Свят: MEGONIA</div>
+        <div class="sub" id="wowClassText" style="color:var(--cyan);">Релеф: Планини & Плата · MEGONIA</div>
       </div>
     </div>
 
@@ -326,7 +326,6 @@
     <div class="stage-wrap">
       <canvas id="fpsView" width="1260" height="520"></canvas>
 
-      <!-- Карта на 3-те континента при натискане на [M] -->
       <div class="map-overlay" id="worldMapOverlay">
         <div class="map-head">
           <div>
@@ -345,7 +344,7 @@
     </div>
 
     <div class="hud">
-      <div class="hud-stat" id="hudLeft">Оръжие: AK-47 Калашник (30/30) | Вид: МЪЖ</div>
+      <div class="hud-stat" id="hudLeft">Оръжие: AK-47 Калашник (30/30) | Земя: ПЛАТА & ПЛАНИНИ</div>
       <div class="hud-score" id="hudRight">УБИЙСТВА: 0 | СМЪРТИ: 0 | КАРТА: [M]</div>
       <div class="group">
         <button type="button" onclick="saveScore()">Запиши резултат</button>
@@ -358,9 +357,9 @@
         <div id="scoresBox">Зареждане...</div>
       </div>
       <div class="panel">
-        <h3>🧭 Карта [M] & Парти</h3>
+        <h3>⛰️ Планини и плата по самата земя</h3>
         <div class="sub">
-          • Натисни <strong>[M]</strong> по всяко време, за да видиш <strong>3-те континента</strong>, териториите им, <strong>къде се намираш ти</strong> (с координати X/Y) и <strong>хората/съюзниците в партито ти</strong>.
+          • Континентите имат релеф директно <strong>по земята/пода</strong>: издигнати <strong>плата</strong> и <strong>планински възвишения</strong> с цвят според континента (`MEGONIA`, `PERNIKONIA`, `SOFONIA`).
         </div>
       </div>
     </div>
@@ -377,9 +376,12 @@
     const CONTINENTS = {
       MEGONIA: {
         name: 'MEGONIA',
+        terrainDesc: 'Пурпурни плата и алени планински хребети',
         bossName: 'OVERLORD OF MEGONIA',
         skyTop: '#160d1f',
         floorBot: '#291724',
+        plateauRGB: [120, 42, 78],
+        mountainRGB: [185, 62, 108],
         wallRGB: [215, 72, 118],
         zones: [
           { id: 'MEG_ALLIANCE', label: '🛡️ Алианс крепост' },
@@ -389,9 +391,12 @@
       },
       PERNIKONIA: {
         name: 'PERNIKONIA',
+        terrainDesc: 'Каменни плата и стръмни рудни планини',
         bossName: 'IRON TITAN OF PERNIKONIA',
         skyTop: '#0d131c',
         floorBot: '#1d242b',
+        plateauRGB: [88, 98, 112],
+        mountainRGB: [148, 160, 176],
         wallRGB: [155, 168, 184],
         zones: [
           { id: 'PER_IRON', label: '⛏️ Железни склонове' },
@@ -401,9 +406,12 @@
       },
       SOFONIA: {
         name: 'SOFONIA',
+        terrainDesc: 'Кристални плата и високи астрални планини',
         bossName: 'VOID ARCHON OF SOFONIA',
         skyTop: '#061320',
         floorBot: '#0b2538',
+        plateauRGB: [14, 96, 132],
+        mountainRGB: [28, 168, 212],
         wallRGB: [0, 195, 240],
         zones: [
           { id: 'SOF_CITADEL', label: '🏛️ Софонски бастион' },
@@ -494,6 +502,27 @@
       awp: { name: 'AWP Снайпер', mag: 5, dmg: 120, cd: 34, barrelColor: '#00f0ff' }
     };
 
+    // Релеф по самата земя: 0 = низина, 1 = плато, 2 = планина
+    function getGroundRelief(gx, gy) {
+      const r = Math.floor(gy);
+      const c = Math.floor(gx);
+      const wave = Math.sin(c * 0.7 + r * 0.5) + Math.cos(c * 0.4 - r * 0.8);
+      if (continentKey === 'PERNIKONIA') {
+        if (wave > 0.75) return 2; // планина
+        if (wave > -0.1) return 1; // плато
+        return 0;
+      }
+      if (continentKey === 'SOFONIA') {
+        if (wave > 0.9) return 2;
+        if (wave > 0.05) return 1;
+        return 0;
+      }
+      // MEGONIA
+      if (wave > 0.65) return 2;
+      if (wave > -0.25) return 1;
+      return 0;
+    }
+
     let gender = 'МЪЖ';
     let continentKey = 'MEGONIA';
     let zoneId = 'MEG_ALLIANCE';
@@ -552,9 +581,11 @@
     function renderWorldMapView() {
       const nick = document.getElementById('nickInput').value.trim() || 'ADMIRALERROR';
       const zObj = CONTINENTS[continentKey].zones.find(z => z.id === zoneId);
+      const rel = getGroundRelief(cam.x, cam.y);
+      const relLabel = rel === 2 ? '⛰️ ПЛАНИНА' : (rel === 1 ? '🏔️ ПЛАТО' : '🌿 НИЗИНА');
       const locText = activeInstance
         ? `ИНСТАНС: ${activeInstance.label} (Етап ${instStage}/3) · Координати (${cam.x.toFixed(1)}, ${cam.y.toFixed(1)})`
-        : `Континент: ${continentKey} · Територия: ${zObj ? zObj.label : zoneId} · Координати (${cam.x.toFixed(1)}, ${cam.y.toFixed(1)})`;
+        : `Континент: ${continentKey} · Територия: ${zObj ? zObj.label : zoneId} · Земя: ${relLabel} · (${cam.x.toFixed(1)}, ${cam.y.toFixed(1)})`;
 
       document.getElementById('mapLocationSummary').textContent = `📍 ${nick} — ${locText}`;
 
@@ -569,9 +600,10 @@
         return `
           <div class="cont-card ${isHere ? 'here' : ''}">
             <div>
-              <div style="font-weight:900; color:${isHere ? 'var(--gold)' : 'var(--cyan)'}; font-size:1rem; margin-bottom:6px;">
+              <div style="font-weight:900; color:${isHere ? 'var(--gold)' : 'var(--cyan)'}; font-size:1rem; margin-bottom:4px;">
                 🌍 ${c.name} ${isHere ? '· ТУК СИ' : ''}
               </div>
+              <div class="sub" style="margin-bottom:8px;">⛰️ ${c.terrainDesc}</div>
               <div style="font-size:0.82rem;">${zoneListHtml}</div>
             </div>
             <div style="margin-top:10px;">
@@ -588,7 +620,7 @@
         ).join(' ');
         partyEl.innerHTML = `<strong>👥 Парти (5p):</strong> <span style="color:var(--gold);">[ТИ: ${HEROES[heroIdx].name} @ (${cam.x.toFixed(1)}, ${cam.y.toFixed(1)})]</span> ${members}`;
       } else {
-        partyEl.innerHTML = `<strong>👥 Парти:</strong> <span style="color:var(--gold);">[ТИ: ${HEROES[heroIdx].name} @ (${cam.x.toFixed(1)}, ${cam.y.toFixed(1)})]</span> <span class="sub">(Влез в инстанс за пълно 5p парти с Tank/Healer/DPS или извикай съюзници)</span>`;
+        partyEl.innerHTML = `<strong>👥 Парти:</strong> <span style="color:var(--gold);">[ТИ: ${HEROES[heroIdx].name} @ (${cam.x.toFixed(1)}, ${cam.y.toFixed(1)})]</span> <span class="sub">(Влез в инстанс за пълно 5p парти с Tank/Healer/DPS)</span>`;
       }
     }
 
@@ -1278,6 +1310,25 @@
       ctx.fillStyle = floorGrad;
       ctx.fillRect(0, halfH, w, halfH);
 
+      // Релеф по самата земя/под: плата и планински възвишения по дистанция
+      const [pr, pg, pb] = cont.plateauRGB;
+      const [mr, mg, mb] = cont.mountainRGB;
+      for (let strip = 1; strip <= 26; strip++) {
+        const t = strip / 26;
+        const dist = 0.6 + t * 11;
+        const yGround = halfH + (h * 0.48) / dist;
+        const sampleX = cam.x + Math.cos(cam.angle) * dist;
+        const sampleY = cam.y + Math.sin(cam.angle) * dist;
+        const rel = getGroundRelief(sampleX, sampleY);
+        if (rel === 1) {
+          ctx.fillStyle = `rgba(${pr}, ${pg}, ${pb}, 0.22)`;
+          ctx.fillRect(0, yGround - 5, w, 10);
+        } else if (rel === 2) {
+          ctx.fillStyle = `rgba(${mr}, ${mg}, ${mb}, 0.30)`;
+          ctx.fillRect(0, yGround - 10, w, 18);
+        }
+      }
+
       draw4DTesseract(w / 2 + Math.sin(phase4D) * 45, halfH - 22, 28, phase4D);
 
       const fov = Math.PI / 2.7;
@@ -1408,10 +1459,11 @@
       document.getElementById('wowXpBar').style.width = `${Math.min(100, (wowXp / needed) * 100)}%`;
 
       document.getElementById('wowGoldText').textContent = `🪙 GOLD: ${wowGold}g | BG: RED ${bgRedScore} - ${bgBlueScore} BLUE`;
-      const h = HEROES[heroIdx];
-      document.getElementById('wowClassText').textContent = `Вид: ${h.name} (${gender}) · ${activeInstance ? activeInstance.label : continentKey}`;
+      const rel = getGroundRelief(cam.x, cam.y);
+      const relWord = rel === 2 ? 'ПЛАНИНА' : (rel === 1 ? 'ПЛАТО' : 'НИЗИНА');
+      document.getElementById('wowClassText').textContent = `Континент: ${continentKey} · Земя: ${relWord} · Пол: ${gender}`;
 
-      hudLeft.textContent = `Оръжие: ${WEAPONS[weaponKey].name} (${mag}/${WEAPONS[weaponKey].mag}) | Пол: ${gender}`;
+      hudLeft.textContent = `Оръжие: ${WEAPONS[weaponKey].name} (${mag}/${WEAPONS[weaponKey].mag}) | Земя: ${relWord}`;
       hudRight.textContent = `УБИЙСТВА: ${kills} | СМЪРТИ: ${deaths} | КАРТА: [M]`;
     }
 
@@ -1470,7 +1522,7 @@
         await fetch('/api/scores', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ player, game: `${HEROES[heroIdx].key}_${gender}`, score: pts })
+          body: JSON.stringify({ player, game: `${continentKey}_${HEROES[heroIdx].key}`, score: pts })
         });
         beep(860, 0.1);
         loadScores();
