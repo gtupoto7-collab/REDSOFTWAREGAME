@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>REDSOFTWAREGAME // 4D VISUALS · 60+ CLASSES · ALLIANCE & HORDE</title>
+  <title>REDSOFTWAREGAME // 4D VISUALS · MMO BALANCE · ALLIANCE & HORDE</title>
   <style>
     :root {
       --bg: #04060d;
@@ -102,6 +102,10 @@
       cursor: pointer;
       font-size: 0.84rem;
     }
+    button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
     .btn-sec {
       background: #141a2e;
       border: 1px solid rgba(0, 240, 255, 0.32);
@@ -143,13 +147,26 @@
     .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
     canvas#fpsView {
       width: 100%;
-      height: 520px;
+      height: 500px;
       display: block;
       border-radius: 14px;
       border: 1px solid rgba(255, 204, 0, 0.42);
       box-shadow: 0 0 36px rgba(0, 240, 255, 0.16);
       background: #05070f;
       cursor: crosshair;
+    }
+    .spell-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .spell-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #10172b;
+      border: 1px solid rgba(0, 240, 255, 0.32);
     }
     .hud {
       display: flex;
@@ -162,7 +179,7 @@
       background: rgba(6, 10, 20, 0.92);
       border: 1px solid rgba(147, 158, 192, 0.24);
       font-weight: 800;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
     }
     .dev-section {
       background: rgba(6, 10, 20, 0.9);
@@ -275,12 +292,12 @@
         </div>
       </div>
 
-      <div class="status-msg" id="charPreview">Генериран герой: ADMIRALERROR · ALLIANCE · Раса: Ksaran · Клас: Пироархимаг</div>
+      <div class="status-msg" id="charPreview"></div>
     </section>
 
     <section class="page-panel" id="view-game">
       <div class="bar" style="justify-content:space-between;">
-        <div id="gameHeaderInfo" style="font-weight:800; color:var(--gold);">ИГРА // ALLIANCE · Ksaran · Пироархимаг</div>
+        <div id="gameHeaderInfo" style="font-weight:800; color:var(--gold);">ИГРА</div>
         <div class="bar" style="margin:0;">
           <a href="?page=alliance" onclick="openPage('alliance', event)"><button class="btn-sec" type="button">🛡️ Раси / Клас</button></a>
           <a href="?page=dev" onclick="openPage('dev', event)"><button class="btn-sec" type="button">🛠️ DEV</button></a>
@@ -288,17 +305,23 @@
         </div>
       </div>
 
-      <canvas id="fpsView" width="1220" height="520"></canvas>
+      <canvas id="fpsView" width="1220" height="500"></canvas>
+
+      <div class="spell-bar">
+        <button class="spell-btn" id="spellBtn1" type="button" onclick="castSpell(0)"></button>
+        <button class="spell-btn" id="spellBtn2" type="button" onclick="castSpell(1)"></button>
+        <button class="spell-btn" id="spellBtn3" type="button" onclick="castSpell(2)"></button>
+      </div>
 
       <div class="hud">
-        <div id="hudLeft" style="color:var(--green);">HP: 180/180 | MANA: 100 | LVL 3 (XP: 0) | GOLD: 0g</div>
-        <div id="hudRight" style="color:var(--gold);">КОНТИНЕНТ: MEGONIA | ОРЪЖИЕ: AK-47 Калашник | УБИЙСТВА: 0</div>
+        <div id="hudLeft" style="color:var(--green);"></div>
+        <div id="hudRight" style="color:var(--gold);"></div>
       </div>
     </section>
 
     <section class="page-panel" id="view-dev">
       <div class="bar" style="justify-content:space-between;">
-        <h2 style="margin:0; color:var(--gold);">🛠️ DEV СТРАНИЦА — ВСИЧКИ ДОПЪЛНИТЕЛНИ ОПЦИИ</h2>
+        <h2 style="margin:0; color:var(--gold);">🛠️ DEV СТРАНИЦА — БАЛАНС, PVP/PVE И ВСИЧКИ ОПЦИИ</h2>
         <div class="bar" style="margin:0;">
           <a href="?page=game" onclick="openPage('game', event)"><button class="btn-start" type="button">▶️ КЪМ ИГРАТА</button></a>
           <a href="?page=home" onclick="openPage('home', event)"><button class="btn-sec" type="button">🏠 Начало</button></a>
@@ -306,15 +329,17 @@
       </div>
 
       <div class="dev-section">
-        <h3>✨ Скрити легендарни класове</h3>
+        <h3>⚔️ Режим на баланс: PvP / PvE (GCD = 1.0s)</h3>
         <div class="bar">
-          <button type="button" id="devUnlockLegBtn" onclick="devUnlockLegendaries()">🔓 Отключи скритите легендарни класове</button>
-          <span class="sub" id="devLegStatus" style="margin:0;">Отключват се автоматично на Ниво 10+ или с бутона тук.</span>
+          <button class="btn-sec active" id="modePvE" type="button" onclick="setCombatMode('PvE')">PvE Режим (1.12x dmg)</button>
+          <button class="btn-sec" id="modePvP" type="button" onclick="setCombatMode('PvP')">PvP Режим (0.78x dmg / 0.65x CC)</button>
+          <button type="button" id="devUnlockLegBtn" onclick="devUnlockLegendaries()">🔓 Отключи легендарни класове</button>
         </div>
+        <div class="sub" style="margin:0;">20p Raid баланс: 2 Tank · 3 Healer · 8 DPS · 2 Controller · 1 Summoner · 2 Support · 2 Debuffer</div>
       </div>
 
       <div class="dev-section">
-        <h3>🌍 Континенти и визуална среда</h3>
+        <h3>🌍 Континенти</h3>
         <div class="bar">
           <button class="btn-sec active" id="dev-cont-MEGONIA" type="button" onclick="devSetContinent('MEGONIA')">MEGONIA</button>
           <button class="btn-sec" id="dev-cont-PERNIKONIA" type="button" onclick="devSetContinent('PERNIKONIA')">PERNIKONIA</button>
@@ -323,12 +348,12 @@
       </div>
 
       <div class="dev-section">
-        <h3>⚔️ Инстанси (5p)</h3>
+        <h3>🏰 Инстанси (5p / 20p Raid)</h3>
         <div class="bar">
           <button class="btn-sec" type="button" onclick="devSetInstance('Криптата (Lvl 3-15)')">Криптата (Lvl 3-15)</button>
           <button class="btn-sec" type="button" onclick="devSetInstance('Железните мини (Lvl 16-35)')">Железните мини (Lvl 16-35)</button>
           <button class="btn-sec" type="button" onclick="devSetInstance('Огнената цитадела (Lvl 36-60)')">Огнената цитадела (Lvl 36-60)</button>
-          <button class="btn-sec" type="button" onclick="devSetInstance('Цитадела 81 (Lvl 61-81)')">Цитадела 81 (Lvl 61-81)</button>
+          <button class="btn-sec" type="button" onclick="devSetInstance('Цитадела 81 Raid 20p')">Цитадела 81 Raid 20p</button>
         </div>
       </div>
 
@@ -346,88 +371,75 @@
   </div>
 
   <script>
-    const MAGIC_CLASSES = [
-      // Елементални
-      { name: 'Пироархимаг', school: 'Елементални', tier: 'BASE', hpBonus: 0, dmgMult: 1.32, color: '#ff3b1f', skill: 'Огнен взрив' },
-      { name: 'Криомант', school: 'Елементални', tier: 'BASE', hpBonus: 10, dmgMult: 1.20, color: '#38bdf8', skill: 'Леден шип' },
-      { name: 'Терамант', school: 'Елементални', tier: 'BASE', hpBonus: 35, dmgMult: 1.18, color: '#a16207', skill: 'Земетръсна броня' },
-      { name: 'Аеромант', school: 'Елементални', tier: 'BASE', hpBonus: 5, dmgMult: 1.24, color: '#7dd3fc', skill: 'Бурен порив' },
-      { name: 'Хидромант', school: 'Елементални', tier: 'BASE', hpBonus: 20, dmgMult: 1.18, color: '#0284c7', skill: 'Приливна вълна' },
-      { name: 'Буремаг', school: 'Елементални', tier: 'BASE', hpBonus: 0, dmgMult: 1.30, color: '#facc15', skill: 'Верижна светкавица' },
-      { name: 'Магма Лорд', school: 'Елементални', tier: 'RARE', hpBonus: 30, dmgMult: 1.34, color: '#ea580c', skill: 'Лавов разлом' },
-      { name: 'Пясъчен Маг', school: 'Елементални', tier: 'RARE', hpBonus: 15, dmgMult: 1.22, color: '#eab308', skill: 'Пясъчна буря' },
-      { name: 'Кристаломант', school: 'Елементални', tier: 'RARE', hpBonus: 25, dmgMult: 1.25, color: '#22d3ee', skill: 'Кристална призма' },
-      { name: 'Вулканичен Заклинател', school: 'Елементални', tier: 'RARE', hpBonus: 25, dmgMult: 1.33, color: '#dc2626', skill: 'Изригване' },
+    const COMBAT_BALANCE = {
+      gcd: 1.0,
+      PvE: { dmgMult: 1.12, ccMult: 1.0 },
+      PvP: { dmgMult: 0.78, ccMult: 0.65 }
+    };
 
-      // Тъмни
-      { name: 'Некромант', school: 'Тъмни', tier: 'BASE', hpBonus: 10, dmgMult: 1.25, color: '#65a30d', skill: 'Костен залп' },
-      { name: 'Кръвомаг', school: 'Тъмни', tier: 'BASE', hpBonus: 25, dmgMult: 1.26, color: '#be123c', skill: 'Източване на кръв' },
-      { name: 'Душеядец', school: 'Тъмни', tier: 'RARE', hpBonus: 15, dmgMult: 1.30, color: '#7e22ce', skill: 'Поглъщане на душа' },
-      { name: 'Сенкомант', school: 'Тъмни', tier: 'BASE', hpBonus: 0, dmgMult: 1.28, color: '#475569', skill: 'Удар от сенките' },
-      { name: 'Маг на Кошмарите', school: 'Тъмни', tier: 'RARE', hpBonus: 5, dmgMult: 1.29, color: '#9333ea', skill: 'Ужасяващ сън' },
-      { name: 'Демонолог', school: 'Тъмни', tier: 'RARE', hpBonus: 20, dmgMult: 1.31, color: '#991b1b', skill: 'Пакт на бездната' },
-      { name: 'Прокълнат Архимаг', school: 'Тъмни', tier: 'RARE', hpBonus: 10, dmgMult: 1.32, color: '#6d28d9', skill: 'Вечно проклятие' },
-      { name: 'Войд Маг', school: 'Тъмни', tier: 'RARE', hpBonus: 15, dmgMult: 1.30, color: '#4338ca', skill: 'Пустотен импулс' },
-      { name: 'Безден Чародей', school: 'Тъмни', tier: 'RARE', hpBonus: 20, dmgMult: 1.33, color: '#312e81', skill: 'Разкъсване на бездната' },
-      { name: 'Повелител на Смъртта', school: 'Тъмни', tier: 'RARE', hpBonus: 30, dmgMult: 1.35, color: '#1e293b', skill: 'Жътва' },
+    const SPECIAL_CLASS_SPELLS = {
+      'Хрономант': [
+        { key: '1', name: 'Time Bolt', cd: 4, mana: 35, mult: 1.5, slow: 0.2, healPct: 0 },
+        { key: '2', name: 'Rewind', cd: 25, mana: 100, mult: 0.4, slow: 0, healPct: 0.3 },
+        { key: '3', name: 'Time Collapse', cd: 240, mana: 320, mult: 2.2, slow: 0.75, healPct: 0 }
+      ],
+      'Гравимант': [
+        { key: '1', name: 'Gravity Slam', cd: 6, mana: 45, mult: 2.4, slow: 0.25, healPct: 0 },
+        { key: '2', name: 'Heavy Field', cd: 16, mana: 80, mult: 1.1, slow: 0.5, healPct: 0 },
+        { key: '3', name: 'Planet Destroyer', cd: 300, mana: 400, mult: 8.5, slow: 0.4, healPct: 0 }
+      ],
+      'Биомант': [
+        { key: '1', name: 'Fangwolf Strike', cd: 4, mana: 35, mult: 1.45, slow: 0, healPct: 0.08 },
+        { key: '2', name: 'Living Armor', cd: 24, mana: 70, mult: 0.6, slow: 0, healPct: 0.2 },
+        { key: '3', name: 'Behemoth Evolution', cd: 240, mana: 300, mult: 3.4, slow: 0.3, healPct: 0.35 }
+      ],
+      'Вирусомант': [
+        { key: '1', name: 'Infect', cd: 5, mana: 40, mult: 1.5, slow: 0.15, healPct: 0 },
+        { key: '2', name: 'Mutation Plague', cd: 45, mana: 130, mult: 1.8, slow: 0.3, healPct: 0 },
+        { key: '3', name: 'Extinction Event', cd: 240, mana: 320, mult: 3.2, slow: 0.4, healPct: 0 }
+      ],
+      'Кръвомаг': [
+        { key: '1', name: 'Blood Bolt', cd: 3.5, mana: 30, mult: 1.75, slow: 0, healPct: -0.04 },
+        { key: '2', name: 'Sacrifice', cd: 45, mana: 50, mult: 2.1, slow: 0, healPct: -0.15 },
+        { key: '3', name: 'Crimson Apocalypse', cd: 240, mana: 250, mult: 6.5, slow: 0.2, healPct: -0.3 }
+      ],
+      'Хакер на Реалността': [
+        { key: '1', name: 'Reality Edit', cd: 120, mana: 180, mult: 2.0, slow: 0.25, healPct: 0.1 },
+        { key: '2', name: 'Rewrite Physics', cd: 300, mana: 240, mult: 2.5, slow: 0.35, healPct: 0.15 },
+        { key: '3', name: 'Glitch Existence', cd: 900, mana: 350, mult: 5.5, slow: 0.5, healPct: 0.25 }
+      ]
+    };
 
-      // Светли
-      { name: 'Светломаг', school: 'Светли', tier: 'BASE', hpBonus: 20, dmgMult: 1.15, color: '#fef08a', skill: 'Сияен лъч' },
-      { name: 'Ангелски Заклинател', school: 'Светли', tier: 'RARE', hpBonus: 25, dmgMult: 1.20, color: '#fde68a', skill: 'Криле на светлината' },
-      { name: 'Лечител на Звезди', school: 'Светли', tier: 'RARE', hpBonus: 20, dmgMult: 1.16, color: '#93c5fd', skill: 'Звездно възстановяване' },
-      { name: 'Лунен Оракул', school: 'Светли', tier: 'BASE', hpBonus: 15, dmgMult: 1.22, color: '#c4b5fd', skill: 'Лунно прозрение' },
-      { name: 'Слънчев Мъдрец', school: 'Светли', tier: 'RARE', hpBonus: 20, dmgMult: 1.28, color: '#fbbf24', skill: 'Слънчева ерупция' },
-      { name: 'Свети Инквизитор', school: 'Светли', tier: 'RARE', hpBonus: 30, dmgMult: 1.27, color: '#f8fafc', skill: 'Праведен удар' },
-      { name: 'Звезден Маг', school: 'Светли', tier: 'RARE', hpBonus: 10, dmgMult: 1.30, color: '#60a5fa', skill: 'Метеорен дъжд' },
-      { name: 'Космически Жрец', school: 'Светли', tier: 'RARE', hpBonus: 25, dmgMult: 1.24, color: '#a5f3fc', skill: 'Космически щит' },
-      { name: 'Пазител на Душите', school: 'Светли', tier: 'RARE', hpBonus: 35, dmgMult: 1.18, color: '#6ee7b7', skill: 'Окова на духа' },
-      { name: 'Астрален Архимаг', school: 'Светли', tier: 'RARE', hpBonus: 20, dmgMult: 1.34, color: '#e879f9', skill: 'Астрална буря' },
+    const BASE_CLASSES = [
+      'Пироархимаг','Криомант','Терамант','Аеромант','Хидромант','Буремаг','Магма Лорд','Пясъчен Маг','Кристаломант','Вулканичен Заклинател',
+      'Некромант','Кръвомаг','Душеядец','Сенкомант','Маг на Кошмарите','Демонолог','Прокълнат Архимаг','Войд Маг','Безден Чародей','Повелител на Смъртта',
+      'Светломаг','Ангелски Заклинател','Лечител на Звезди','Лунен Оракул','Слънчев Мъдрец','Свети Инквизитор','Звезден Маг','Космически Жрец','Пазител на Душите','Астрален Архимаг',
+      'Хрономант','Телепортатор','Пространствен Архитект','Манипулатор на Реалността','Разломен Маг','Портален Господар','Маг на Паралелните Светове','Квантов Заклинател','Ехо Маг','Господар на Измеренията',
+      'Биомант','Техномант','Вирусомант','Гравимант','Геномаг','Антимаг','Етеромант','Психомант','Хаосомант','Омнимаг',
+      'Чернодупков Маг','Антиматериен Мъдрец','Хакер на Реалността','Маг на Вероятностите','Ловец на Богове'
+    ].map((name, i) => ({
+      name,
+      school: i < 10 ? 'Елементални' : i < 20 ? 'Тъмни' : i < 30 ? 'Светли' : i < 40 ? 'Пространство и време' : 'Редки и брутални',
+      tier: i >= 40 ? 'RARE' : 'BASE',
+      dmgMult: 1.2 + (i % 6) * 0.04,
+      color: i % 2 === 0 ? '#00f0ff' : '#ff1844'
+    }));
 
-      // Пространство и време
-      { name: 'Хрономант', school: 'Пространство и време', tier: 'RARE', hpBonus: 10, dmgMult: 1.28, color: '#00f0ff', skill: 'Забавяне на времето' },
-      { name: 'Телепортатор', school: 'Пространство и време', tier: 'BASE', hpBonus: 5, dmgMult: 1.24, color: '#2dd4bf', skill: 'Мигновен скок' },
-      { name: 'Пространствен Архитект', school: 'Пространство и време', tier: 'RARE', hpBonus: 25, dmgMult: 1.27, color: '#38bdf8', skill: 'Пространствена бариера' },
-      { name: 'Манипулатор на Реалността', school: 'Пространство и време', tier: 'RARE', hpBonus: 20, dmgMult: 1.35, color: '#c084fc', skill: 'Изкривяване' },
-      { name: 'Разломен Маг', school: 'Пространство и време', tier: 'RARE', hpBonus: 15, dmgMult: 1.31, color: '#818cf8', skill: 'Разломна стрела' },
-      { name: 'Портален Господар', school: 'Пространство и време', tier: 'RARE', hpBonus: 15, dmgMult: 1.29, color: '#06b6d4', skill: 'Портален удар' },
-      { name: 'Маг на Паралелните Светове', school: 'Пространство и време', tier: 'RARE', hpBonus: 20, dmgMult: 1.32, color: '#a855f7', skill: 'Двоен образ' },
-      { name: 'Квантов Заклинател', school: 'Пространство и време', tier: 'RARE', hpBonus: 10, dmgMult: 1.34, color: '#00ff9d', skill: 'Квантов скок' },
-      { name: 'Ехо Маг', school: 'Пространство и време', tier: 'RARE', hpBonus: 15, dmgMult: 1.27, color: '#67e8f9', skill: 'Ехо заклинание' },
-      { name: 'Господар на Измеренията', school: 'Пространство и време', tier: 'RARE', hpBonus: 30, dmgMult: 1.36, color: '#f472b6', skill: 'Свиване на измерение' },
+    const LEG_CLASSES = [
+      'Titan Mage','Void Emperor','Cosmic Overlord','World Shaper','Reality Breaker',
+      'Godkiller Mage','Eternal Archmage','Creator of Stars','Chaos Incarnate','The First Sorcerer'
+    ].map((name, i) => ({
+      name,
+      school: 'Легендарни скрити',
+      tier: 'LEGENDARY',
+      dmgMult: 1.5 + i * 0.02,
+      color: '#ffcc00'
+    }));
 
-      // Редки и брутални
-      { name: 'Биомант', school: 'Редки и брутални', tier: 'RARE', hpBonus: 40, dmgMult: 1.22, color: '#22c55e', skill: 'Мутация и регенерация' },
-      { name: 'Техномант', school: 'Редки и брутални', tier: 'RARE', hpBonus: 20, dmgMult: 1.30, color: '#00f0ff', skill: 'Плазмен разряд' },
-      { name: 'Вирусомант', school: 'Редки и брутални', tier: 'RARE', hpBonus: 10, dmgMult: 1.31, color: '#a3e635', skill: 'Заразна чума' },
-      { name: 'Гравимант', school: 'Редки и брутални', tier: 'RARE', hpBonus: 25, dmgMult: 1.29, color: '#6366f1', skill: 'Гравитационен натиск' },
-      { name: 'Геномаг', school: 'Редки и брутални', tier: 'RARE', hpBonus: 30, dmgMult: 1.28, color: '#10b981', skill: 'Пренаписване на ДНК' },
-      { name: 'Антимаг', school: 'Редки и брутални', tier: 'RARE', hpBonus: 20, dmgMult: 1.27, color: '#f43f5e', skill: 'Кражба на магия' },
-      { name: 'Етеромант', school: 'Редки и брутални', tier: 'RARE', hpBonus: 15, dmgMult: 1.30, color: '#38bdf8', skill: 'Етерен поток' },
-      { name: 'Психомант', school: 'Редки и брутални', tier: 'RARE', hpBonus: 10, dmgMult: 1.29, color: '#e879f9', skill: 'Умствен удар' },
-      { name: 'Хаосомант', school: 'Редки и брутални', tier: 'RARE', hpBonus: 15, dmgMult: 1.38, color: '#ff1844', skill: 'Хаотичен залп' },
-      { name: 'Омнимаг', school: 'Редки и брутални', tier: 'RARE', hpBonus: 30, dmgMult: 1.40, color: '#ffcc00', skill: 'Омни конвергенция' },
-      { name: 'Чернодупков Маг', school: 'Редки и брутални', tier: 'RARE', hpBonus: 25, dmgMult: 1.42, color: '#1e1b4b', skill: 'Сингулярно привличане' },
-      { name: 'Антиматериен Мъдрец', school: 'Редки и брутални', tier: 'RARE', hpBonus: 15, dmgMult: 1.44, color: '#f43f5e', skill: 'Анихилация' },
-      { name: 'Хакер на Реалността', school: 'Редки и брутални', tier: 'RARE', hpBonus: 20, dmgMult: 1.37, color: '#00ff9d', skill: 'Exploit на света' },
-      { name: 'Маг на Вероятностите', school: 'Редки и брутални', tier: 'RARE', hpBonus: 20, dmgMult: 1.36, color: '#fbbf24', skill: 'Критичен шанс 99%' },
-      { name: 'Ловец на Богове', school: 'Редки и брутални', tier: 'RARE', hpBonus: 35, dmgMult: 1.45, color: '#ff1844', skill: 'Божествен пробив' },
-
-      // Легендарни скрити класове
-      { name: 'Titan Mage', school: 'Легендарни скрити', tier: 'LEGENDARY', hpBonus: 90, dmgMult: 1.50, color: '#ffcc00', skill: 'Титаничен гняв' },
-      { name: 'Void Emperor', school: 'Легендарни скрити', tier: 'LEGENDARY', hpBonus: 70, dmgMult: 1.52, color: '#7c3aed', skill: 'Империя на пустотата' },
-      { name: 'Cosmic Overlord', school: 'Легендарни скрити', tier: 'LEGENDARY', hpBonus: 75, dmgMult: 1.55, color: '#00f0ff', skill: 'Космически колапс' },
-      { name: 'World Shaper', school: 'Легендарни скрити', tier: 'LEGENDARY', hpBonus: 85, dmgMult: 1.48, color: '#22c55e', skill: 'Прекрояване на терена' },
-      { name: 'Reality Breaker', school: 'Легендарни скрити', tier: 'LEGENDARY', hpBonus: 70, dmgMult: 1.58, color: '#ff1844', skill: 'Разбиване на реалността' },
-      { name: 'Godkiller Mage', school: 'Легендарни скрити', tier: 'LEGENDARY', hpBonus: 80, dmgMult: 1.62, color: '#f97316', skill: 'Екзекуция на бог' },
-      { name: 'Eternal Archmage', school: 'Легендарни скрити', tier: 'LEGENDARY', hpBonus: 85, dmgMult: 1.54, color: '#e2e8f0', skill: 'Вечна магия' },
-      { name: 'Creator of Stars', school: 'Легендарни скрити', tier: 'LEGENDARY', hpBonus: 80, dmgMult: 1.56, color: '#fde047', skill: 'Раждане на звезда' },
-      { name: 'Chaos Incarnate', school: 'Легендарни скрити', tier: 'LEGENDARY', hpBonus: 75, dmgMult: 1.60, color: '#e11d48', skill: 'Въплътен хаос' },
-      { name: 'The First Sorcerer', school: 'Легендарни скрити', tier: 'LEGENDARY', hpBonus: 100, dmgMult: 1.65, color: '#ffcc00', skill: 'Първородно заклинание' }
-    ];
+    const MAGIC_CLASSES = [...BASE_CLASSES, ...LEG_CLASSES];
 
     const canvas = document.getElementById('fpsView');
     const ctx = canvas.getContext('2d');
-
     const ARENA_MAP = [
       [1,1,1,1,1,1,1,1,1,1,1,1],
       [1,0,0,0,0,0,0,0,0,0,0,1],
@@ -438,32 +450,27 @@
       [1,0,0,0,0,0,0,0,0,0,0,1],
       [1,1,1,1,1,1,1,1,1,1,1,1]
     ];
-
     const WORLD_THEMES = {
       MEGONIA: { skyTop: '#16081a', skyBot: '#3b112c', floorTop: '#130916', floorBot: '#2e1328', wall: [225, 65, 118] },
       PERNIKONIA: { skyTop: '#0b121c', skyBot: '#243447', floorTop: '#0c131d', floorBot: '#1f2d3d', wall: [145, 165, 190] },
       SOFONIA: { skyTop: '#041224', skyBot: '#093959', floorTop: '#051526', floorBot: '#0c2f4a', wall: [0, 200, 245] }
     };
 
-    const targets = [
-      { x: 4.5, y: 2.5, hp: 100, alive: true, color: '#ff1844', crown: true },
-      { x: 7.5, y: 4.5, hp: 100, alive: true, color: '#00f0ff', crown: false },
-      { x: 5.5, y: 5.5, hp: 140, alive: true, color: '#ffcc00', crown: true }
-    ];
-
     let state = {
       page: 'home',
       user: 'ADMIRALERROR',
       faction: 'ALLIANCE',
       race: 'Ksaran',
-      heroClass: MAGIC_CLASSES[0].name,
+      heroClass: 'Хрономант',
+      mode: 'PvE',
       legendariesUnlocked: false,
       continent: 'MEGONIA',
       instance: 'Отворен свят',
       weapon: 'AK-47 Калашник',
-      hp: 150,
-      maxHp: 150,
-      mana: 100,
+      hp: 160,
+      maxHp: 160,
+      mana: 400,
+      maxMana: 400,
       level: 3,
       xp: 0,
       gold: 0,
@@ -473,44 +480,37 @@
       y: 1.8,
       angle: 0.4,
       phase: 0,
-      flash: 0
+      flash: 0,
+      gcdUntil: 0,
+      cooldowns: [0, 0, 0]
     };
 
     const keys = {};
 
-    function canUseLegendaries() {
-      return state.legendariesUnlocked || state.level >= 10;
+    function getSpellsForClass(clsName) {
+      if (SPECIAL_CLASS_SPELLS[clsName]) return SPECIAL_CLASS_SPELLS[clsName];
+      return [
+        { key: '1', name: 'Arcane Bolt', cd: 4, mana: 35, mult: 1.45, slow: 0.15, healPct: 0 },
+        { key: '2', name: 'Aegis Surge', cd: 20, mana: 90, mult: 1.9, slow: 0.25, healPct: 0.15 },
+        { key: '3', name: 'Cataclysm', cd: 210, mana: 280, mult: 4.8, slow: 0.35, healPct: 0.1 }
+      ];
     }
 
-    function getClassObj(name) {
-      return MAGIC_CLASSES.find(c => c.name === name) || MAGIC_CLASSES[0];
+    function canUseLegendaries() {
+      return state.legendariesUnlocked || state.level >= 10;
     }
 
     function populateClassSelect() {
       const schoolFilter = document.getElementById('schoolSelect').value;
       const sel = document.getElementById('classSelect');
       const unlocked = canUseLegendaries();
-
       const filtered = MAGIC_CLASSES.filter(c => {
         if (c.tier === 'LEGENDARY' && !unlocked) return false;
-        if (schoolFilter === 'ALL') return true;
-        return c.school === schoolFilter;
+        return schoolFilter === 'ALL' || c.school === schoolFilter;
       });
-
-      sel.innerHTML = filtered.map(c =>
-        `<option value="${c.name}">[${c.school}] ${c.name} — ${c.skill}</option>`
-      ).join('');
-
-      if (filtered.some(c => c.name === state.heroClass)) {
-        sel.value = state.heroClass;
-      } else if (filtered.length) {
-        state.heroClass = filtered[0].name;
-      }
-
-      document.getElementById('devLegStatus').textContent = unlocked
-        ? 'Легендарните класове са ОТКЛЮЧЕНИ!'
-        : 'Отключват се автоматично на Ниво 10+ или с бутона тук.';
-
+      sel.innerHTML = filtered.map(c => `<option value="${c.name}">[${c.school}] ${c.name}</option>`).join('');
+      if (filtered.some(c => c.name === state.heroClass)) sel.value = state.heroClass;
+      else if (filtered.length) state.heroClass = filtered[0].name;
       updateCharPreview();
     }
 
@@ -520,9 +520,62 @@
       updateHud();
     }
 
+    function setCombatMode(m) {
+      state.mode = m;
+      document.getElementById('modePvE').classList.toggle('active', m === 'PvE');
+      document.getElementById('modePvP').classList.toggle('active', m === 'PvP');
+      updateHud();
+    }
+
+    function castSpell(idx) {
+      if (state.page !== 'game') return;
+      const now = performance.now() / 1000;
+      if (now < state.gcdUntil) return;
+      if (now < state.cooldowns[idx]) return;
+
+      const spells = getSpellsForClass(state.heroClass);
+      const sp = spells[idx];
+      if (!sp || state.mana < sp.mana) return;
+
+      const mod = COMBAT_BALANCE[state.mode];
+      state.mana -= sp.mana;
+      state.gcdUntil = now + COMBAT_BALANCE.gcd;
+      state.cooldowns[idx] = now + sp.cd;
+      state.flash = 4;
+
+      if (sp.healPct) {
+        state.hp = Math.max(1, Math.min(state.maxHp, Math.round(state.hp + state.maxHp * sp.healPct)));
+      }
+
+      const gainedXp = Math.round(28 * sp.mult * mod.dmgMult);
+      const gainedGold = Math.round(18 * sp.mult * mod.dmgMult);
+      state.kills += 1;
+      state.gold += gainedGold;
+      state.xp += gainedXp;
+      if (state.xp >= 100) {
+        state.level += Math.floor(state.xp / 100);
+        state.xp %= 100;
+        populateClassSelect();
+      }
+      updateHud();
+    }
+
+    function updateSpellButtons() {
+      const now = performance.now() / 1000;
+      const gcdRem = Math.max(0, state.gcdUntil - now);
+      const spells = getSpellsForClass(state.heroClass);
+      spells.forEach((sp, i) => {
+        const rem = Math.max(0, state.cooldowns[i] - now);
+        const btn = document.getElementById('spellBtn' + (i + 1));
+        if (!btn) return;
+        btn.disabled = rem > 0 || gcdRem > 0 || state.mana < sp.mana;
+        const cdTxt = rem > 0 ? ` (${rem.toFixed(1)}s CD)` : (gcdRem > 0 ? ` (GCD ${gcdRem.toFixed(1)}s)` : ` [CD ${sp.cd}s · ${sp.mana} MP]`);
+        btn.textContent = `[${sp.key}] ${sp.name}${cdTxt}`;
+      });
+    }
+
     function isWall(gx, gy) {
-      const r = Math.floor(gy);
-      const c = Math.floor(gx);
+      const r = Math.floor(gy), c = Math.floor(gx);
       if (r < 0 || r >= ARENA_MAP.length || c < 0 || c >= ARENA_MAP[0].length) return true;
       return ARENA_MAP[r][c] === 1;
     }
@@ -541,7 +594,6 @@
       document.getElementById('view-faction').classList.toggle('active', state.page === 'alliance' || state.page === 'horde');
       document.getElementById('view-game').classList.toggle('active', state.page === 'game');
       document.getElementById('view-dev').classList.toggle('active', state.page === 'dev');
-
       if (state.page === 'alliance') setFactionChoice('ALLIANCE');
       if (state.page === 'horde') setFactionChoice('HORDE');
       populateClassSelect();
@@ -563,17 +615,11 @@
     }
 
     function generateCharacter() {
-      const race = document.getElementById('customRaceName').value.trim() || document.getElementById('raceSelect').value;
-      const clsName = document.getElementById('classSelect').value || state.heroClass;
-      const nick = document.getElementById('charNick').value.trim() || state.user;
-      const clsObj = getClassObj(clsName);
-
-      state.race = race;
-      state.heroClass = clsObj.name;
-      state.user = nick;
-      state.maxHp = 140 + clsObj.hpBonus + (state.level - 1) * 12;
+      state.race = document.getElementById('customRaceName').value.trim() || document.getElementById('raceSelect').value;
+      state.heroClass = document.getElementById('classSelect').value || state.heroClass;
+      state.user = document.getElementById('charNick').value.trim() || state.user;
+      state.maxHp = 150 + (state.level - 1) * 12;
       state.hp = state.maxHp;
-
       updateCharPreview();
       updateHud();
     }
@@ -581,33 +627,26 @@
     function updateCharPreview() {
       const nick = document.getElementById('charNick')?.value.trim() || state.user;
       const race = document.getElementById('customRaceName')?.value.trim() || state.race;
-      const clsObj = getClassObj(document.getElementById('classSelect')?.value || state.heroClass);
+      const cls = document.getElementById('classSelect')?.value || state.heroClass;
       document.getElementById('charPreview').textContent =
-        `Генериран герой: ${nick} · ${state.faction} · Раса: ${race} · Клас: ${clsObj.name} (${clsObj.school}) · Умение: ${clsObj.skill}`;
+        `Генериран герой: ${nick} · ${state.faction} · Раса: ${race} · Клас: ${cls} · Режим: ${state.mode}`;
     }
 
-    function enterGameWithCharacter() {
-      generateCharacter();
-      openPage('game');
-    }
+    function enterGameWithCharacter() { generateCharacter(); openPage('game'); }
 
     function handleRegister() {
       const nick = document.getElementById('regNick').value.trim();
-      if (!nick) {
-        document.getElementById('homeStatus').textContent = 'Въведи потребителско име за регистрация.';
-        return;
-      }
+      if (!nick) return;
       state.user = nick;
       document.getElementById('loginNick').value = nick;
       document.getElementById('charNick').value = nick;
-      document.getElementById('homeStatus').textContent = `Регистриран профил: ${nick}. Натисни START GAME или избери фракция горе.`;
+      document.getElementById('homeStatus').textContent = `Регистриран профил: ${nick}.`;
     }
 
     function handleLogin() {
-      const nick = document.getElementById('loginNick').value.trim() || 'ADMIRALERROR';
-      state.user = nick;
-      document.getElementById('charNick').value = nick;
-      document.getElementById('homeStatus').textContent = `Влезе като: ${nick}.`;
+      state.user = document.getElementById('loginNick').value.trim() || 'ADMIRALERROR';
+      document.getElementById('charNick').value = state.user;
+      document.getElementById('homeStatus').textContent = `Влезе като: ${state.user}.`;
     }
 
     function startGameNow() {
@@ -623,102 +662,41 @@
       updateHud();
     }
 
-    function devSetInstance(inst) {
-      state.instance = inst;
-      updateHud();
-    }
-
-    function devWeapon(w) {
-      state.weapon = w;
-      updateHud();
-    }
-
+    function devSetInstance(inst) { state.instance = inst; updateHud(); }
+    function devWeapon(w) { state.weapon = w; updateHud(); }
     function devToggleSound() {
       state.soundOn = !state.soundOn;
       document.getElementById('devSoundBtn').textContent = state.soundOn ? '🔊 Звук: ВКЛ' : '🔇 Звук: ИЗКЛ';
     }
-
     function devBoostStats() {
-      state.gold += 100;
-      state.xp += 150;
-      if (state.xp >= 100) {
-        state.level += Math.floor(state.xp / 100);
-        state.xp %= 100;
-        populateClassSelect();
-      }
+      state.gold += 100; state.xp += 150;
+      if (state.xp >= 100) { state.level += Math.floor(state.xp / 100); state.xp %= 100; populateClassSelect(); }
       updateHud();
     }
 
     function updateHud() {
-      const clsObj = getClassObj(state.heroClass);
       document.getElementById('gameHeaderInfo').textContent =
-        `ИГРА // ${state.user} · ${state.faction} · ${state.race} · ${clsObj.name} [${clsObj.skill}]`;
+        `ИГРА // ${state.user} · ${state.faction} · ${state.race} · ${state.heroClass} [${state.mode}]`;
       document.getElementById('hudLeft').textContent =
-        `HP: ${state.hp}/${state.maxHp} | MANA: ${state.mana} | LVL ${state.level} (XP: ${state.xp}) | GOLD: ${state.gold}g`;
+        `HP: ${state.hp}/${state.maxHp} | MANA: ${Math.floor(state.mana)}/${state.maxMana} | LVL ${state.level} (XP: ${state.xp}) | GOLD: ${state.gold}g`;
       document.getElementById('hudRight').textContent =
         `КОНТИНЕНТ: ${state.continent} · ${state.instance} | ОРЪЖИЕ: ${state.weapon} | УБИЙСТВА: ${state.kills}`;
-    }
-
-    function draw4DWireframe(cx, cy, r, rot) {
-      const pts = [
-        [-1,-1,-1],[-1,1,-1],[1,1,-1],[1,-1,-1],
-        [-1,-1,1],[-1,1,1],[1,1,1],[1,-1,1]
-      ];
-      const cosA = Math.cos(rot), sinA = Math.sin(rot);
-      const proj = pts.map(([x, y, z]) => {
-        const xr = x * cosA - z * sinA;
-        const zr = x * sinA + z * cosA;
-        const p = 2.5 / (3.4 - zr);
-        return [cx + xr * p * r, cy + y * p * r];
-      });
-      ctx.save();
-      ctx.strokeStyle = 'rgba(0, 240, 255, 0.34)';
-      ctx.lineWidth = 1.4;
-      const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
-      for (const [a, b] of edges) {
-        ctx.beginPath();
-        ctx.moveTo(proj[a][0], proj[a][1]);
-        ctx.lineTo(proj[b][0], proj[b][1]);
-        ctx.stroke();
-      }
-      ctx.restore();
+      updateSpellButtons();
     }
 
     function renderGraphics() {
       const theme = WORLD_THEMES[state.continent] || WORLD_THEMES.MEGONIA;
-      const clsObj = getClassObj(state.heroClass);
-      const w = canvas.width;
-      const h = canvas.height;
-      const halfH = h / 2;
+      const w = canvas.width, h = canvas.height, halfH = h / 2;
 
       const skyGrad = ctx.createLinearGradient(0, 0, 0, halfH);
-      skyGrad.addColorStop(0, theme.skyTop);
-      skyGrad.addColorStop(1, theme.skyBot);
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, w, halfH);
+      skyGrad.addColorStop(0, theme.skyTop); skyGrad.addColorStop(1, theme.skyBot);
+      ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, w, halfH);
 
       const floorGrad = ctx.createLinearGradient(0, halfH, 0, h);
-      floorGrad.addColorStop(0, theme.floorTop);
-      floorGrad.addColorStop(1, theme.floorBot);
-      ctx.fillStyle = floorGrad;
-      ctx.fillRect(0, halfH, w, halfH);
+      floorGrad.addColorStop(0, theme.floorTop); floorGrad.addColorStop(1, theme.floorBot);
+      ctx.fillStyle = floorGrad; ctx.fillRect(0, halfH, w, halfH);
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
-      ctx.lineWidth = 1;
-      for (let i = -8; i <= 8; i++) {
-        ctx.beginPath();
-        ctx.moveTo(w / 2 + i * 35, halfH);
-        ctx.lineTo(w / 2 + i * 155, h);
-        ctx.stroke();
-      }
-
-      draw4DWireframe(w / 2 + Math.sin(state.phase) * 50, halfH - 36, 26, state.phase);
-
-      const fov = Math.PI / 2.6;
-      const rays = 240;
-      const rw = w / rays;
-      const zBuf = new Array(rays).fill(20);
-
+      const fov = Math.PI / 2.6, rays = 240, rw = w / rays;
       for (let i = 0; i < rays; i++) {
         const ra = state.angle - fov / 2 + (i / rays) * fov;
         const ex = Math.cos(ra), ey = Math.sin(ra);
@@ -732,7 +710,6 @@
           }
         }
         const pd = Math.max(0.15, d * Math.cos(ra - state.angle));
-        zBuf[i] = pd;
         const wh = Math.min(h * 1.3, h / pd);
         const shade = Math.max(0.2, 1 - pd / 14) * (side ? 0.75 : 1);
         const [wr, wg, wb] = theme.wall;
@@ -740,49 +717,13 @@
         ctx.fillRect(i * rw, halfH - wh / 2, rw + 0.6, wh);
       }
 
-      const list = targets
-        .filter(t => t.alive)
-        .map(t => {
-          const dx = t.x - state.x, dy = t.y - state.y;
-          const dist = Math.hypot(dx, dy);
-          let diff = Math.atan2(dy, dx) - state.angle;
-          while (diff > Math.PI) diff -= Math.PI * 2;
-          while (diff < -Math.PI) diff += Math.PI * 2;
-          return { t, dist, diff };
-        })
-        .filter(item => Math.abs(item.diff) < fov * 0.65 && item.dist > 0.3 && item.dist < 14)
-        .sort((a, b) => b.dist - a.dist);
-
-      for (const { t, dist, diff } of list) {
-        const sx = (0.5 + diff / fov) * w;
-        const sh = Math.min(h * 0.9, (h * (t.crown ? 0.85 : 0.62)) / dist);
-        const sw = sh * 0.55;
-        const topY = halfH - sh * 0.42;
-        const rIdx = Math.floor((sx / w) * rays);
-        if (rIdx >= 0 && rIdx < rays && zBuf[rIdx] < dist) continue;
-
-        ctx.fillStyle = t.color;
-        ctx.fillRect(sx - sw / 2, topY, sw, sh);
-        if (t.crown) {
-          ctx.fillStyle = '#ffcc00';
-          ctx.fillRect(sx - sw * 0.35, topY - 10, sw * 0.7, 8);
-        }
-      }
-
-      const gx = w * 0.63, gy = h * 0.67;
-      ctx.fillStyle = '#252f45';
-      ctx.fillRect(gx, gy, 150, 38);
-      ctx.fillStyle = clsObj.color || '#00f0ff';
-      ctx.fillRect(gx + 132, gy + 8, 34, 14);
-
       if (state.flash > 0) {
-        ctx.fillStyle = 'rgba(255, 204, 0, 0.25)';
+        ctx.fillStyle = 'rgba(0, 240, 255, 0.22)';
         ctx.fillRect(0, 0, w, h);
         state.flash--;
       }
 
-      ctx.strokeStyle = '#00ff9d';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#00ff9d'; ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(w / 2 - 12, h / 2); ctx.lineTo(w / 2 + 12, h / 2);
       ctx.moveTo(w / 2, h / 2 - 12); ctx.lineTo(w / 2, h / 2 + 12);
@@ -790,7 +731,7 @@
     }
 
     function loop() {
-      state.phase += 0.03;
+      state.mana = Math.min(state.maxMana, state.mana + 0.12);
       if (state.page === 'game') {
         const spd = 0.055;
         let mf = 0;
@@ -805,26 +746,18 @@
           if (!isWall(state.x, ny)) state.y = ny;
         }
         renderGraphics();
+        updateSpellButtons();
       }
       requestAnimationFrame(loop);
     }
 
-    canvas.addEventListener('click', () => {
-      if (state.page !== 'game') return;
-      const clsObj = getClassObj(state.heroClass);
-      state.flash = 4;
-      state.kills += 1;
-      state.gold += Math.round(20 * clsObj.dmgMult);
-      state.xp += Math.round(35 * clsObj.dmgMult);
-      if (state.xp >= 100) {
-        state.level += Math.floor(state.xp / 100);
-        state.xp %= 100;
-        populateClassSelect();
-      }
-      updateHud();
+    canvas.addEventListener('click', () => castSpell(0));
+    window.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      if (e.key === '1') castSpell(0);
+      if (e.key === '2') castSpell(1);
+      if (e.key === '3') castSpell(2);
     });
-
-    window.addEventListener('keydown', (e) => { keys[e.code] = true; });
     window.addEventListener('keyup', (e) => { keys[e.code] = false; });
     window.addEventListener('popstate', () => {
       state.page = new URLSearchParams(window.location.search).get('page') || 'home';
