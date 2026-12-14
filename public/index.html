@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>REDSOFTWAREGAME // 4D FPS + GETFIGHTER ARENA</title>
+  <title>REDSOFTWAREGAME // 4D WOW-FPS STEP 1</title>
   <style>
     :root {
       --bg: #04050a;
@@ -14,6 +14,7 @@
       --cyan: #00f0ff;
       --green: #00ff9d;
       --gold: #ffcc00;
+      --mana: #3b82f6;
       --text: #f5f7ff;
       --muted: #939ec0;
     }
@@ -39,8 +40,8 @@
       flex-wrap: wrap;
       padding: 12px 16px;
       border-radius: 14px;
-      background: linear-gradient(135deg, rgba(18, 10, 24, 0.95), rgba(8, 12, 26, 0.92));
-      border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(22, 11, 26, 0.96), rgba(9, 13, 28, 0.94));
+      border: 1px solid rgba(255, 204, 0, 0.35);
       margin-bottom: 10px;
     }
     h1 {
@@ -50,8 +51,33 @@
       text-transform: uppercase;
     }
     h1 span { color: var(--red); }
-    h1 em { font-style: normal; color: var(--cyan); font-size: 0.82rem; margin-left: 8px; }
+    h1 em { font-style: normal; color: var(--gold); font-size: 0.82rem; margin-left: 8px; }
     .sub { color: var(--muted); font-size: 0.84rem; margin-top: 2px; }
+
+    .wow-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(20, 14, 28, 0.95), rgba(10, 16, 30, 0.95));
+      border: 1px solid rgba(255, 204, 0, 0.28);
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+    .wow-box { display: flex; flex-direction: column; gap: 4px; }
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; transition: width 0.15s ease; }
+    .hp-fill { background: linear-gradient(90deg, #dc2626, #22c55e); }
+    .mana-fill { background: linear-gradient(90deg, #2563eb, #00f0ff); }
+    .xp-fill { background: linear-gradient(90deg, #d97706, #ffcc00); }
+
     .controls-row {
       display: flex;
       justify-content: space-between;
@@ -88,10 +114,10 @@
     }
     canvas#fpsView {
       width: 100%;
-      height: 540px;
+      height: 530px;
       display: block;
       border-radius: 14px;
-      border: 1px solid rgba(0, 240, 255, 0.42);
+      border: 1px solid rgba(255, 204, 0, 0.35);
       box-shadow: 0 0 32px rgba(0, 240, 255, 0.14);
       background: #05070f;
       cursor: crosshair;
@@ -142,15 +168,34 @@
   <div class="wrap">
     <div class="topbar">
       <div>
-        <h1>RED<span>SOFTWARE</span>GAME<em>// 4D FPS + GETFIGHTER</em></h1>
+        <h1>RED<span>SOFTWARE</span>GAME<em>// WOW-FPS BUILDER • STEP 1</em></h1>
         <div class="sub">
-          3 различни 3D мапа с реални стаи и укрития · Оправен GETFIGHTER боец без засядане в стени · 10v10 респаун · 4D Warp
+          Стъпка 1 (WoW RPG HUD + Loot Shards / XP / Нива) върху 4D FPS арената · 3 мапа · GETFIGHTER · 10v10 респаун
         </div>
       </div>
       <div class="group">
         <input type="text" id="nickInput" value="ADMIRALERROR" style="width:150px;" placeholder="Ник" />
         <button class="btn-sec" id="teamBtn" type="button" onclick="switchTeam()">Отбор: RED</button>
         <button class="btn-sec" id="soundBtn" type="button" onclick="toggleSound()">🔊 Звук: ВКЛ</button>
+      </div>
+    </div>
+
+    <div class="wow-bar">
+      <div class="wow-box">
+        <div id="wowHpText">⚔️ HP: 100 / 100</div>
+        <div class="bar-track"><div class="bar-fill hp-fill" id="wowHpBar" style="width:100%"></div></div>
+      </div>
+      <div class="wow-box">
+        <div id="wowManaText">💧 RUNES / MANA: 100 / 100</div>
+        <div class="bar-track"><div class="bar-fill mana-fill" id="wowManaBar" style="width:100%"></div></div>
+      </div>
+      <div class="wow-box">
+        <div id="wowXpText">⭐ LEVEL 1 (XP: 0 / 100)</div>
+        <div class="bar-track"><div class="bar-fill xp-fill" id="wowXpBar" style="width:0%"></div></div>
+      </div>
+      <div class="wow-box" style="justify-content:center;">
+        <div id="wowGoldText" style="color:var(--gold);">🪙 GOLD LOOT: 0g</div>
+        <div class="sub" id="wowClassText" style="color:var(--cyan);">Клас: Death Knight / Marksman</div>
       </div>
     </div>
 
@@ -168,11 +213,11 @@
       </div>
     </div>
 
-    <canvas id="fpsView" width="1180" height="540"></canvas>
+    <canvas id="fpsView" width="1180" height="530"></canvas>
 
     <div class="hud">
-      <div class="hud-stat" id="hudLeft">HP: 100 | AK-47 Калашник (30/30) | Мап: DUST BASTION</div>
-      <div class="hud-score" id="hudRight">УБИЙСТВА: 0 | СМЪРТИ: 0 | GETFIGHTER: АКТИВЕН | 10v10 Живи: 1</div>
+      <div class="hud-stat" id="hudLeft">Оръжие: AK-47 Калашник (30/30) | Мап: DUST BASTION</div>
+      <div class="hud-score" id="hudRight">УБИЙСТВА: 0 | СМЪРТИ: 0 | 4D WARP: ГОТОВ | 10v10 Живи: 1</div>
       <div class="group">
         <button type="button" onclick="saveScore()">Запиши резултат</button>
       </div>
@@ -184,11 +229,10 @@
         <div id="scoresBox">Зареждане...</div>
       </div>
       <div class="panel">
-        <h3>⚔️ Мапове & GetFighter Fix</h3>
+        <h3>🧱 WoW Roadmap (Градим 1 по 1)</h3>
         <div class="sub">
-          • <strong>DUST BASTION:</strong> централна крепост, дълги коридори и странични стаи.<br/>
-          • <strong>REACTOR MAZE:</strong> лабиринт от стаи с колони и тесни проходи.<br/>
-          • <strong>FIGHTER RING:</strong> отворена бойна арена за <strong>GETFIGHTER</strong> с плъзгане по стени и анти-засядане.
+          • <strong>Стъпка 1 (Активна):</strong> WoW ленти (HP / Mana / Level XP / Gold) + златни Loot кристали по мапа и от ботовете.<br/>
+          • <strong>Следваща стъпка по твой избор:</strong> магии/умения (като Death Grip / Nova), босове, инвентар или куестове.
         </div>
       </div>
     </div>
@@ -201,7 +245,6 @@
     const hudRight = document.getElementById('hudRight');
     const scoresBox = document.getElementById('scoresBox');
 
-    // Различна архитектура на стените за всеки мап (1 = стена, 0 = коридор/стая)
     const MAPS = {
       DUST_BASTION: {
         name: 'DUST BASTION',
@@ -282,14 +325,21 @@
     let soundOn = true;
     let audioCtx = null;
 
+    // WoW RPG прогрес (Стъпка 1)
+    let wowLevel = 1;
+    let wowXp = 0;
+    let wowGold = 0;
+    let mana = 100;
+
     let myId = 'LOCAL';
     let peers = [];
     let ws = null;
 
-    let cam = { x: 1.5, y: 1.5, angle: 0, hp: 100, alive: true, respawn: 0 };
+    let cam = { x: 1.5, y: 1.5, angle: 0, hp: 100, maxHp: 100, alive: true, respawn: 0 };
     let kills = 0;
     let deaths = 0;
     let bots = [];
+    let lootShards = [];
     const keys = {};
     let mouseDown = false;
 
@@ -314,6 +364,20 @@
     function toggleSound() {
       soundOn = !soundOn;
       document.getElementById('soundBtn').textContent = soundOn ? '🔊 Звук: ВКЛ' : '🔇 Звук: ИЗКЛ';
+    }
+
+    function grantXpAndGold(xpGain, goldGain) {
+      wowXp += xpGain;
+      wowGold += goldGain;
+      const needed = wowLevel * 100;
+      while (wowXp >= needed) {
+        wowXp -= needed;
+        wowLevel++;
+        cam.maxHp += 15;
+        cam.hp = cam.maxHp;
+        beep(1040, 0.14, 'triangle', 0.05);
+      }
+      updateHud();
     }
 
     function setWeapon(k) {
@@ -344,6 +408,7 @@
       mapKey = k;
       Object.keys(MAPS).forEach(m => document.getElementById('map-' + m)?.classList.toggle('active', m === k));
       buildRoster();
+      spawnLootShards(6);
       respawnPlayer();
       beep(720, 0.06);
       updateHud();
@@ -374,19 +439,36 @@
       return { x: 1.5, y: 1.5 };
     }
 
+    function spawnLootShards(count = 6) {
+      lootShards = [];
+      const grid = MAPS[mapKey].grid;
+      for (let i = 0; i < count; i++) {
+        for (let t = 0; t < 60; t++) {
+          const gx = 1.5 + Math.random() * (grid[0].length - 3);
+          const gy = 1.5 + Math.random() * (grid.length - 3);
+          if (isClearSpot(gx, gy, 0.2)) {
+            lootShards.push({ x: gx, y: gy, gold: 15 + Math.floor(Math.random() * 20), xp: 25, active: true });
+            break;
+          }
+        }
+      }
+    }
+
     function respawnPlayer() {
       const spot = randomFreeSpot(myTeam === 'RED');
       cam.x = spot.x;
       cam.y = spot.y;
       cam.angle = myTeam === 'RED' ? 0 : Math.PI;
-      cam.hp = 100;
+      cam.hp = cam.maxHp;
+      mana = 100;
       cam.alive = true;
       cam.respawn = 0;
       mag = WEAPONS[weaponKey].mag;
     }
 
     function trigger4DWarp() {
-      if (!cam.alive || warpCooldown > 0) return;
+      if (!cam.alive || warpCooldown > 0 || mana < 25) return;
+      mana -= 25;
       const stepDist = 1.25;
       const nx = cam.x + Math.cos(cam.angle) * stepDist;
       const ny = cam.y + Math.sin(cam.angle) * stepDist;
@@ -400,7 +482,6 @@
       updateHud();
     }
 
-    // Оправен GETFIGHTER + стандартни ботове с отделно X/Y плъзгане по стени и анти-засядане
     function createBot(team, idx, isGetFighter = false) {
       const spot = randomFreeSpot(team === 'RED');
       return {
@@ -431,7 +512,6 @@
     }
 
     function moveBotSafely(b, speed) {
-      // Ако е GetFighter и е жив, насочва се към най-близкия противник
       if (b.isGetFighter) {
         let target = null;
         let bestDist = 999;
@@ -446,8 +526,7 @@
           }
         }
         if (target && b.stuckTicks < 8) {
-          const desired = Math.atan2(target.y - b.y, target.x - b.x);
-          b.dir = desired;
+          b.dir = Math.atan2(target.y - b.y, target.x - b.x);
         }
       } else if (Math.random() < 0.025) {
         b.dir = Math.random() * Math.PI * 2;
@@ -456,21 +535,12 @@
       const vx = Math.cos(b.dir) * speed;
       const vy = Math.sin(b.dir) * speed;
       let moved = false;
-
-      if (isClearSpot(b.x + vx, b.y, 0.24)) {
-        b.x += vx;
-        moved = true;
-      }
-      if (isClearSpot(b.x, b.y + vy, 0.24)) {
-        b.y += vy;
-        moved = true;
-      }
+      if (isClearSpot(b.x + vx, b.y, 0.24)) { b.x += vx; moved = true; }
+      if (isClearSpot(b.x, b.y + vy, 0.24)) { b.y += vy; moved = true; }
 
       if (!moved) {
         b.stuckTicks++;
-        // Плъзгане по перпендикулярна ос или нов ъгъл, за да не засяда никога
-        const altAng = b.dir + Math.PI * 0.55 + Math.random() * 0.6;
-        b.dir = altAng;
+        b.dir += Math.PI * 0.55 + Math.random() * 0.6;
         const ax = Math.cos(b.dir) * speed;
         const ay = Math.sin(b.dir) * speed;
         if (isClearSpot(b.x + ax, b.y, 0.24)) b.x += ax;
@@ -511,6 +581,7 @@
               b.alive = false;
               b.respawn = 150;
               kills += b.isGetFighter ? 2 : 1;
+              grantXpAndGold(b.isGetFighter ? 60 : 35, b.isGetFighter ? 35 : 15);
               beep(980, 0.09);
             }
           }
@@ -553,6 +624,7 @@
 
     function step() {
       phase4D += 0.035;
+      if (mana < 100) mana = Math.min(100, mana + 0.14);
       if (cooldown > 0) cooldown--;
       if (warpCooldown > 0) warpCooldown--;
       if (warpFlash > 0) warpFlash--;
@@ -581,6 +653,20 @@
           if (isClearSpot(cam.x, cam.y + vy, 0.25)) cam.y += vy;
         }
         if (mouseDown) shoot();
+
+        // Събиране на Loot кристали
+        for (const shard of lootShards) {
+          if (!shard.active) continue;
+          if (Math.hypot(shard.x - cam.x, shard.y - cam.y) < 0.65) {
+            shard.active = false;
+            grantXpAndGold(shard.xp, shard.gold);
+            beep(880, 0.08, 'sine', 0.05);
+            setTimeout(() => {
+              const spot = randomFreeSpot(Math.random() < 0.5);
+              shard.x = spot.x; shard.y = spot.y; shard.active = true;
+            }, 6000);
+          }
+        }
       }
 
       for (const b of bots) {
@@ -592,9 +678,7 @@
           }
           continue;
         }
-
         moveBotSafely(b, b.isGetFighter ? 0.045 : 0.03);
-
         b.cd--;
         if (b.cd <= 0) {
           b.cd = b.isGetFighter ? 28 : 55 + Math.floor(Math.random() * 55);
@@ -604,11 +688,7 @@
             if (dist < rangeLimit && Math.random() < (b.isGetFighter ? 0.35 : 0.24)) {
               cam.hp -= b.isGetFighter ? 14 : 9;
               beep(180, 0.07, 'sawtooth', 0.04);
-              if (cam.hp <= 0) {
-                cam.alive = false;
-                cam.respawn = 150;
-                deaths++;
-              }
+              if (cam.hp <= 0) { cam.alive = false; cam.respawn = 150; deaths++; }
               updateHud();
             }
           }
@@ -616,6 +696,7 @@
       }
 
       render4DFps();
+      updateHud();
       requestAnimationFrame(step);
     }
 
@@ -676,6 +757,26 @@
         const [r, g, b] = m.wallRGB;
         ctx.fillStyle = `rgb(${Math.floor(r * shade)},${Math.floor(g * shade)},${Math.floor(b * shade)})`;
         ctx.fillRect(i * rayWidth, halfH - wallH / 2, rayWidth + 0.6, wallH);
+      }
+
+      // Loot кристали в 3D пространството
+      for (const shard of lootShards) {
+        if (!shard.active) continue;
+        const dx = shard.x - cam.x;
+        const dy = shard.y - cam.y;
+        const dist = Math.hypot(dx, dy);
+        let angDiff = Math.atan2(dy, dx) - cam.angle;
+        while (angDiff > Math.PI) angDiff -= Math.PI * 2;
+        while (angDiff < -Math.PI) angDiff += Math.PI * 2;
+        if (Math.abs(angDiff) < fov * 0.6 && dist > 0.3 && dist < 14) {
+          const sx = (0.5 + angDiff / fov) * w;
+          const sz = Math.min(48, 95 / dist);
+          const sy = halfH + (120 / dist);
+          ctx.fillStyle = '#ffcc00';
+          ctx.beginPath();
+          ctx.arc(sx, sy, sz * 0.35, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       const visibleBots = [];
@@ -752,10 +853,24 @@
     }
 
     function updateHud() {
+      const hpSafe = Math.max(0, cam.hp);
+      document.getElementById('wowHpText').textContent = `⚔️ HP: ${hpSafe} / ${cam.maxHp}`;
+      document.getElementById('wowHpBar').style.width = `${Math.min(100, (hpSafe / cam.maxHp) * 100)}%`;
+
+      const manaSafe = Math.floor(mana);
+      document.getElementById('wowManaText').textContent = `💧 RUNES / MANA: ${manaSafe} / 100`;
+      document.getElementById('wowManaBar').style.width = `${manaSafe}%`;
+
+      const needed = wowLevel * 100;
+      document.getElementById('wowXpText').textContent = `⭐ LEVEL ${wowLevel} (XP: ${wowXp} / ${needed})`;
+      document.getElementById('wowXpBar').style.width = `${Math.min(100, (wowXp / needed) * 100)}%`;
+
+      document.getElementById('wowGoldText').textContent = `🪙 GOLD LOOT: ${wowGold}g`;
+
       const liveHumans = 1 + peers.length;
       const warpStatus = warpCooldown <= 0 ? 'ГОТОВ' : `${Math.ceil(warpCooldown / 60)}s`;
-      hudLeft.textContent = `HP: ${Math.max(0, cam.hp)} | ${WEAPONS[weaponKey].name} (${mag}/${WEAPONS[weaponKey].mag}) | ${MAPS[mapKey].name}`;
-      hudRight.textContent = `УБИЙСТВА: ${kills} | СМЪРТИ: ${deaths} | GETFIGHTER: OK | 4D WARP: ${warpStatus} | 10v10 Живи: ${liveHumans}`;
+      hudLeft.textContent = `Оръжие: ${WEAPONS[weaponKey].name} (${mag}/${WEAPONS[weaponKey].mag}) | Мап: ${MAPS[mapKey].name}`;
+      hudRight.textContent = `УБИЙСТВА: ${kills} | СМЪРТИ: ${deaths} | 4D WARP: ${warpStatus} | 10v10 Живи: ${liveHumans}`;
     }
 
     canvas.addEventListener('click', () => {
@@ -831,13 +946,13 @@
 
     async function saveScore() {
       const player = document.getElementById('nickInput').value.trim() || 'ADMIRALERROR';
-      const pts = kills * 30;
+      const pts = kills * 30 + wowGold;
       if (pts <= 0) return;
       try {
         await fetch('/api/scores', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ player, game: `4D_FPS_${mapKey}`, score: pts })
+          body: JSON.stringify({ player, game: `WOW_FPS_${mapKey}`, score: pts })
         });
         beep(860, 0.1);
         loadScores();
@@ -845,6 +960,7 @@
     }
 
     buildRoster();
+    spawnLootShards(6);
     respawnPlayer();
     updateHud();
     loadScores();
