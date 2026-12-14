@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>REDSOFTWAREGAME // CUSTOM ROSTER & 4D WORLD</title>
+  <title>REDSOFTWAREGAME // WORLD MAP [M] & 4D CONTINENTS</title>
   <style>
     :root {
       --bg: #04050a;
@@ -147,6 +147,9 @@
       color: #fff;
       border-color: #ff1844;
     }
+    .stage-wrap {
+      position: relative;
+    }
     canvas#fpsView {
       width: 100%;
       height: 520px;
@@ -157,6 +160,57 @@
       background: #05070f;
       cursor: crosshair;
       touch-action: none;
+    }
+    .map-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(4, 7, 16, 0.92);
+      border-radius: 14px;
+      border: 1px solid rgba(0, 240, 255, 0.55);
+      padding: 18px;
+      z-index: 20;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .map-overlay.open {
+      display: flex;
+    }
+    .map-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      flex: 1;
+    }
+    .cont-card {
+      background: rgba(13, 19, 36, 0.95);
+      border: 1px solid rgba(147, 158, 192, 0.28);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .cont-card.here {
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(255, 204, 0, 0.22);
+    }
+    .party-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(10, 15, 28, 0.95);
+      border: 1px solid rgba(0, 255, 157, 0.28);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
     }
     .hud {
       display: flex;
@@ -197,19 +251,23 @@
     .panel h3 { margin: 0 0 8px; color: var(--cyan); font-size: 0.9rem; text-transform: uppercase; }
     .score-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(147, 158, 192, 0.12); font-size: 0.84rem; }
     .score-row:last-child { border-bottom: none; }
+    @media (max-width: 820px) {
+      .map-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="topbar">
       <div>
-        <h1>RED<span>SOFTWARE</span>GAME<em>// CUSTOM RACES, CYBORGS & 4D WORLD</em></h1>
+        <h1>RED<span>SOFTWARE</span>GAME<em>// WORLD MAP [M] & 4D CONTINENTS</em></h1>
         <div class="sub">
-          Мъже & жени · Блъд/Найт елфи · Кифли · Кракен · Модерен робот · Жълти орки [МИНЬОР] · Духове с цилиндри · Лич Кинг · Златен немъртъв · Вълк · Самодива · Черен човек · Киборги
+          Натисни <strong>[M]</strong> за карта на 3-те континента, текущата ти локация и хората в партито · Мъже & жени · Видове & киборги
         </div>
       </div>
       <div class="group">
         <input type="text" id="nickInput" value="ADMIRALERROR" style="width:140px;" placeholder="Ник" />
+        <button class="btn-sec" id="mapToggleBtn" type="button" onclick="toggleWorldMap()">🗺️ Карта [M]</button>
         <button class="btn-sec" id="genderBtn" type="button" onclick="toggleGender()">Пол: МЪЖ</button>
         <button class="btn-sec" id="teamBtn" type="button" onclick="switchTeam()">Отбор: RED (Horde)</button>
         <button class="btn-sec" id="soundBtn" type="button" onclick="toggleSound()">🔊 Звук: ВКЛ</button>
@@ -231,7 +289,7 @@
 
     <div class="wow-bar">
       <div class="wow-box">
-        <div id="wowHpText">⚔️ HP: 165 / 165</div>
+        <div id="wowHpText">⚔️ HP: 140 / 140</div>
         <div class="bar-track"><div class="bar-fill hp-fill" id="wowHpBar" style="width:100%"></div></div>
       </div>
       <div class="wow-box">
@@ -265,11 +323,30 @@
       </div>
     </div>
 
-    <canvas id="fpsView" width="1260" height="520"></canvas>
+    <div class="stage-wrap">
+      <canvas id="fpsView" width="1260" height="520"></canvas>
+
+      <!-- Карта на 3-те континента при натискане на [M] -->
+      <div class="map-overlay" id="worldMapOverlay">
+        <div class="map-head">
+          <div>
+            <h3 style="margin:0; color:var(--gold);">🗺️ КАРТА НА СВЕТА — MEGONIA · PERNIKONIA · SOFONIA</h3>
+            <div class="sub" id="mapLocationSummary">Текуща локация: зареждане...</div>
+          </div>
+          <button class="btn-sec" type="button" onclick="toggleWorldMap()">✖ Затвори [M]</button>
+        </div>
+
+        <div class="map-grid" id="mapContinentsGrid"></div>
+
+        <div class="party-bar" id="mapPartyInfo">
+          👥 Парти / Група: зареждане...
+        </div>
+      </div>
+    </div>
 
     <div class="hud">
       <div class="hud-stat" id="hudLeft">Оръжие: AK-47 Калашник (30/30) | Вид: МЪЖ</div>
-      <div class="hud-score" id="hudRight">УБИЙСТВА: 0 | СМЪРТИ: 0 | СЪЩЕСТВА: АКТИВНИ</div>
+      <div class="hud-score" id="hudRight">УБИЙСТВА: 0 | СМЪРТИ: 0 | КАРТА: [M]</div>
       <div class="group">
         <button type="button" onclick="saveScore()">Запиши резултат</button>
       </div>
@@ -281,9 +358,9 @@
         <div id="scoresBox">Зареждане...</div>
       </div>
       <div class="panel">
-        <h3>🧬 Видове, същества & киборги</h3>
+        <h3>🧭 Карта [M] & Парти</h3>
         <div class="sub">
-          • <strong>Герои/видове (мъже & жени):</strong> Блъд елфи, Найт елфи, Хумани, Кифли, Кракен (пипала), Модерен робот, Жълти орки [МИНЬОР], Духове с цилиндри (18 в.), Лич Кинг, Златен немъртъв, Вълк, Самодива, Черен човек и Киборги (половин човек / половин робот).
+          • Натисни <strong>[M]</strong> по всяко време, за да видиш <strong>3-те континента</strong>, териториите им, <strong>къде се намираш ти</strong> (с координати X/Y) и <strong>хората/съюзниците в партито ти</strong>.
         </div>
       </div>
     </div>
@@ -295,6 +372,7 @@
     const hudLeft = document.getElementById('hudLeft');
     const hudRight = document.getElementById('hudRight');
     const scoresBox = document.getElementById('scoresBox');
+    const worldMapOverlay = document.getElementById('worldMapOverlay');
 
     const CONTINENTS = {
       MEGONIA: {
@@ -342,7 +420,6 @@
       { id: 'INST_61_81', label: '👑 Цитадела 81 (Lvl 61-81)', minLvl: 61, maxLvl: 81, bosses: ['Древен Пазител', 'Астрален Повелител', 'Император 81'] }
     ];
 
-    // Разнообразни видове и същества по вкус на играча
     const HEROES = [
       { key: 'BLOOD_ELF', name: 'БЛЪД ЕЛФ', shape: 'ELF', hp: 140, dmgMult: 1.2, canHeal: false, color: '#ff2a55' },
       { key: 'NIGHT_ELF', name: 'НАЙТ ЕЛФ', shape: 'ELF', hp: 135, dmgMult: 1.2, canHeal: false, color: '#4f46e5' },
@@ -417,13 +494,14 @@
       awp: { name: 'AWP Снайпер', mag: 5, dmg: 120, cd: 34, barrelColor: '#00f0ff' }
     };
 
-    let gender = 'МЪЖ'; // 'МЪЖ' или 'ЖЕНА'
+    let gender = 'МЪЖ';
     let continentKey = 'MEGONIA';
     let zoneId = 'MEG_ALLIANCE';
     let selectedInstanceId = INSTANCES[0].id;
     let activeInstance = null;
     let instStage = 1;
     let instBossSpawned = false;
+    let mapOpen = false;
 
     let heroIdx = 0;
     let mapKey = 'DUST_BASTION';
@@ -460,6 +538,59 @@
     let lootShards = [];
     const keys = {};
     let mouseDown = false;
+
+    function toggleWorldMap(forceState) {
+      mapOpen = typeof forceState === 'boolean' ? forceState : !mapOpen;
+      worldMapOverlay.classList.toggle('open', mapOpen);
+      if (mapOpen) {
+        if (document.pointerLockElement === canvas) document.exitPointerLock?.();
+        renderWorldMapView();
+      }
+      beep(mapOpen ? 760 : 520, 0.05);
+    }
+
+    function renderWorldMapView() {
+      const nick = document.getElementById('nickInput').value.trim() || 'ADMIRALERROR';
+      const zObj = CONTINENTS[continentKey].zones.find(z => z.id === zoneId);
+      const locText = activeInstance
+        ? `ИНСТАНС: ${activeInstance.label} (Етап ${instStage}/3) · Координати (${cam.x.toFixed(1)}, ${cam.y.toFixed(1)})`
+        : `Континент: ${continentKey} · Територия: ${zObj ? zObj.label : zoneId} · Координати (${cam.x.toFixed(1)}, ${cam.y.toFixed(1)})`;
+
+      document.getElementById('mapLocationSummary').textContent = `📍 ${nick} — ${locText}`;
+
+      const gridEl = document.getElementById('mapContinentsGrid');
+      gridEl.innerHTML = Object.keys(CONTINENTS).map(k => {
+        const c = CONTINENTS[k];
+        const isHere = !activeInstance && k === continentKey;
+        const zoneListHtml = c.zones.map(z => {
+          const activeZ = isHere && z.id === zoneId;
+          return `<div style="padding:4px 0; color:${activeZ ? 'var(--gold)' : 'var(--text)'};">${activeZ ? '▶ ' : '• '}${z.label}${activeZ ? ' <strong>[ТИ СИ ТУК]</strong>' : ''}</div>`;
+        }).join('');
+        return `
+          <div class="cont-card ${isHere ? 'here' : ''}">
+            <div>
+              <div style="font-weight:900; color:${isHere ? 'var(--gold)' : 'var(--cyan)'}; font-size:1rem; margin-bottom:6px;">
+                🌍 ${c.name} ${isHere ? '· ТУК СИ' : ''}
+              </div>
+              <div style="font-size:0.82rem;">${zoneListHtml}</div>
+            </div>
+            <div style="margin-top:10px;">
+              <button class="btn-sec" type="button" onclick="selectContinent('${k}'); renderWorldMapView();">Отиди в ${c.name}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const partyEl = document.getElementById('mapPartyInfo');
+      if (partyAllies.length) {
+        const members = partyAllies.map(a =>
+          `<span style="color:${a.alive ? 'var(--green)' : '#ff4d6d'};">[${a.role} · ${a.alive ? `${Math.max(0, Math.floor(a.hp))} HP` : 'МЪРТЪВ'} @ (${a.x.toFixed(1)}, ${a.y.toFixed(1)})]</span>`
+        ).join(' ');
+        partyEl.innerHTML = `<strong>👥 Парти (5p):</strong> <span style="color:var(--gold);">[ТИ: ${HEROES[heroIdx].name} @ (${cam.x.toFixed(1)}, ${cam.y.toFixed(1)})]</span> ${members}`;
+      } else {
+        partyEl.innerHTML = `<strong>👥 Парти:</strong> <span style="color:var(--gold);">[ТИ: ${HEROES[heroIdx].name} @ (${cam.x.toFixed(1)}, ${cam.y.toFixed(1)})]</span> <span class="sub">(Влез в инстанс за пълно 5p парти с Tank/Healer/DPS или извикай съюзници)</span>`;
+      }
+    }
 
     function toggleGender() {
       gender = gender === 'МЪЖ' ? 'ЖЕНА' : 'МЪЖ';
@@ -795,7 +926,6 @@
         cd: 34
       });
 
-      // Разнообразни видове на терена (Кракен, Модерен робот, Жълти орки-миньори, Духове с цилиндри, Вълк, Самодива, Черен човек, Киборги)
       const mixShapes = ['KRAKEN', 'BOT', 'MINER', 'GHOST', 'WOLF', 'SAMODIVA', 'DARK_HUMAN', 'CYBORG', 'ELF', 'KIFLA'];
       for (let i = 0; i < 10; i++) {
         const team = i < 5 ? 'RED' : 'BLUE';
@@ -819,7 +949,6 @@
         });
       }
 
-      // 10 дефендъра около 2-те бази
       for (let i = 0; i < 10; i++) {
         const team = i < 5 ? 'RED' : 'BLUE';
         const anchor = team === 'RED' ? towers[0] : towers[1];
@@ -869,7 +998,7 @@
     }
 
     function shoot() {
-      if (!cam.alive || cooldown > 0) return;
+      if (mapOpen || !cam.alive || cooldown > 0) return;
       if (mag <= 0) { beep(170, 0.1, 'sawtooth'); return; }
       const wpn = WEAPONS[weaponKey];
       const h = HEROES[heroIdx];
@@ -912,7 +1041,7 @@
     }
 
     function trigger4DWarp() {
-      if (!cam.alive || warpCooldown > 0 || mana < 25) return;
+      if (mapOpen || !cam.alive || warpCooldown > 0 || mana < 25) return;
       mana -= 25;
       const stepDist = 1.25;
       const nx = cam.x + Math.cos(cam.angle) * stepDist;
@@ -956,41 +1085,34 @@
       ctx.restore();
     }
 
-    // Визуален рендер на специфичните същества в 3D пространство
     function drawEntitySprite(u, screenX, topY, spriteW, spriteH) {
       const x = screenX - spriteW / 2;
       ctx.fillStyle = u.color || '#ff1844';
       ctx.fillRect(x, topY, spriteW, spriteH);
 
       if (u.shape === 'KRAKEN') {
-        // Пипала като октопод отдолу
         ctx.fillStyle = '#00f0ff';
         for (let t = -2; t <= 2; t++) {
           ctx.fillRect(screenX + t * (spriteW * 0.18) - 2, topY + spriteH * 0.65, 5, spriteH * 0.42);
         }
       } else if (u.shape === 'GHOST') {
-        // Цилиндър на джентълмен от 18 век
         ctx.fillStyle = '#0f172a';
         ctx.fillRect(screenX - spriteW * 0.25, topY - spriteH * 0.22, spriteW * 0.5, spriteH * 0.22);
         ctx.fillRect(screenX - spriteW * 0.35, topY, spriteW * 0.7, spriteH * 0.05);
       } else if (u.shape === 'MINER') {
-        // Жълт орг с етикет МИНЬОР
         ctx.fillStyle = '#ffcc00';
         ctx.font = `bold ${Math.max(10, Math.floor(spriteW * 0.26))}px Segoe UI, sans-serif`;
         ctx.fillText('МИНЬОР', x, topY - 4);
       } else if (u.shape === 'CYBORG') {
-        // Половин човек (ляво) / половин робот (дясно)
         ctx.fillStyle = '#00f0ff';
         ctx.fillRect(screenX, topY, spriteW * 0.5, spriteH);
       } else if (u.shape === 'KIFLA') {
-        // Акцент за кифлите
         ctx.fillStyle = '#ffc0cb';
         ctx.beginPath();
         ctx.arc(screenX - spriteW * 0.18, topY + spriteH * 0.36, spriteW * 0.16, 0, Math.PI * 2);
         ctx.arc(screenX + spriteW * 0.18, topY + spriteH * 0.36, spriteW * 0.16, 0, Math.PI * 2);
         ctx.fill();
       } else if (u.shape === 'SAMODIVA') {
-        // Светещ ореол за самодива
         ctx.strokeStyle = '#6ee7b7';
         ctx.lineWidth = 2;
         ctx.strokeRect(x - 2, topY - 2, spriteW + 4, spriteH + 4);
@@ -1006,49 +1128,51 @@
       if (muzzleFlash > 0) muzzleFlash--;
       if (recoil > 0.3) recoil *= 0.82;
 
-      if (!cam.alive) {
-        cam.respawn--;
-        if (cam.respawn <= 0) { respawnPlayer(); updateHud(); }
-      } else {
-        if (keys['ArrowLeft']) cam.angle -= 0.045;
-        if (keys['ArrowRight']) cam.angle += 0.045;
+      if (!mapOpen) {
+        if (!cam.alive) {
+          cam.respawn--;
+          if (cam.respawn <= 0) { respawnPlayer(); updateHud(); }
+        } else {
+          if (keys['ArrowLeft']) cam.angle -= 0.045;
+          if (keys['ArrowRight']) cam.angle += 0.045;
 
-        let moveF = 0, moveS = 0;
-        if (keys['KeyW'] || keys['ArrowUp']) moveF += 1;
-        if (keys['KeyS'] || keys['ArrowDown']) moveF -= 1;
-        if (keys['KeyD']) moveS += 1;
-        if (keys['KeyA']) moveS -= 1;
+          let moveF = 0, moveS = 0;
+          if (keys['KeyW'] || keys['ArrowUp']) moveF += 1;
+          if (keys['KeyS'] || keys['ArrowDown']) moveF -= 1;
+          if (keys['KeyD']) moveS += 1;
+          if (keys['KeyA']) moveS -= 1;
 
-        if (moveF !== 0 || moveS !== 0) {
-          walkBob += 0.16;
-          const speed = 0.068;
-          const vx = (Math.cos(cam.angle) * moveF - Math.sin(cam.angle) * moveS) * speed;
-          const vy = (Math.sin(cam.angle) * moveF + Math.cos(cam.angle) * moveS) * speed;
-          if (isClearSpot(cam.x + vx, cam.y, 0.25)) cam.x += vx;
-          if (isClearSpot(cam.x, cam.y + vy, 0.25)) cam.y += vy;
-        }
-        if (mouseDown) shoot();
+          if (moveF !== 0 || moveS !== 0) {
+            walkBob += 0.16;
+            const speed = 0.068;
+            const vx = (Math.cos(cam.angle) * moveF - Math.sin(cam.angle) * moveS) * speed;
+            const vy = (Math.sin(cam.angle) * moveF + Math.cos(cam.angle) * moveS) * speed;
+            if (isClearSpot(cam.x + vx, cam.y, 0.25)) cam.x += vx;
+            if (isClearSpot(cam.x, cam.y + vy, 0.25)) cam.y += vy;
+          }
+          if (mouseDown) shoot();
 
-        if (!activeInstance) {
-          for (const t of towers) {
-            if (Math.hypot(t.x - cam.x, t.y - cam.y) < 1.35 && t.owner !== myTeam) {
-              t.owner = myTeam;
-              grantXpAndGold(50, 30);
-              beep(1180, 0.12, 'triangle', 0.06);
+          if (!activeInstance) {
+            for (const t of towers) {
+              if (Math.hypot(t.x - cam.x, t.y - cam.y) < 1.35 && t.owner !== myTeam) {
+                t.owner = myTeam;
+                grantXpAndGold(50, 30);
+                beep(1180, 0.12, 'triangle', 0.06);
+              }
             }
           }
-        }
 
-        for (const shard of lootShards) {
-          if (!shard.active) continue;
-          if (Math.hypot(shard.x - cam.x, shard.y - cam.y) < 0.65) {
-            shard.active = false;
-            grantXpAndGold(shard.xp, shard.gold);
-            beep(880, 0.08, 'sine', 0.05);
-            setTimeout(() => {
-              const s = randomFreeSpot(Math.random() < 0.5);
-              shard.x = s.x; shard.y = s.y; shard.active = true;
-            }, 6000);
+          for (const shard of lootShards) {
+            if (!shard.active) continue;
+            if (Math.hypot(shard.x - cam.x, shard.y - cam.y) < 0.65) {
+              shard.active = false;
+              grantXpAndGold(shard.xp, shard.gold);
+              beep(880, 0.08, 'sine', 0.05);
+              setTimeout(() => {
+                const s = randomFreeSpot(Math.random() < 0.5);
+                shard.x = s.x; shard.y = s.y; shard.active = true;
+              }, 6000);
+            }
           }
         }
       }
@@ -1132,6 +1256,7 @@
 
       render4DFps();
       updateHud();
+      if (mapOpen) renderWorldMapView();
       requestAnimationFrame(step);
     }
 
@@ -1287,21 +1412,32 @@
       document.getElementById('wowClassText').textContent = `Вид: ${h.name} (${gender}) · ${activeInstance ? activeInstance.label : continentKey}`;
 
       hudLeft.textContent = `Оръжие: ${WEAPONS[weaponKey].name} (${mag}/${WEAPONS[weaponKey].mag}) | Пол: ${gender}`;
-      hudRight.textContent = `УБИЙСТВА: ${kills} | СМЪРТИ: ${deaths} | ${activeInstance ? `ЕТАП ${instStage}/3` : `КУЛИ: ${towers[0].owner}/${towers[1].owner}`}`;
+      hudRight.textContent = `УБИЙСТВА: ${kills} | СМЪРТИ: ${deaths} | КАРТА: [M]`;
     }
 
     canvas.addEventListener('click', () => {
+      if (mapOpen) return;
       if (document.pointerLockElement !== canvas) canvas.requestPointerLock?.();
       shoot();
     });
     window.addEventListener('mousemove', (e) => {
-      if (document.pointerLockElement === canvas) cam.angle += e.movementX * 0.0026;
+      if (!mapOpen && document.pointerLockElement === canvas) cam.angle += e.movementX * 0.0026;
     });
-    canvas.addEventListener('pointerdown', () => { mouseDown = true; shoot(); });
+    canvas.addEventListener('pointerdown', () => { if (!mapOpen) { mouseDown = true; shoot(); } });
     window.addEventListener('pointerup', () => { mouseDown = false; });
 
     window.addEventListener('keydown', (e) => {
-      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) && document.activeElement?.tagName !== 'INPUT') {
+      if (document.activeElement?.tagName === 'INPUT') return;
+      if (e.code === 'KeyM') {
+        e.preventDefault();
+        toggleWorldMap();
+        return;
+      }
+      if (mapOpen && e.code === 'Escape') {
+        toggleWorldMap(false);
+        return;
+      }
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
         e.preventDefault();
       }
       keys[e.code] = true;
