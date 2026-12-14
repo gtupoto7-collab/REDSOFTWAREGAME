@@ -52,7 +52,7 @@ const server = http.createServer((req, res) => {
         const player = String(parsed.player || 'ADMIRALERROR').trim().slice(0, 24) || 'ADMIRALERROR';
         const game = String(parsed.game || 'GTA').trim().slice(0, 24);
         const score = Number(parsed.score) || 0;
-        if (score <= 0) return sendJson(res, 400, { ok: false, error: 'Rezultatut trqbva da e nad 0.' });
+        if (score <= 0) return sendJson(res, 400, { ok: false, error: 'Резултатът трябва да е над 0.' });
 
         const list = loadScores();
         list.unshift({
@@ -66,7 +66,7 @@ const server = http.createServer((req, res) => {
         saveScores(top);
         return sendJson(res, 200, { ok: true, scores: top });
       } catch {
-        return sendJson(res, 400, { ok: false, error: 'Nevalidni danni.' });
+        return sendJson(res, 400, { ok: false, error: 'Невалидни данни.' });
       }
     });
     return;

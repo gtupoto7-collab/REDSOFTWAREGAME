@@ -7,8 +7,8 @@
   <style>
     :root {
       --bg: #030408;
-      --panel: rgba(10, 12, 22, 0.84);
-      --border: rgba(255, 24, 68, 0.42);
+      --panel: rgba(10, 12, 22, 0.88);
+      --border: rgba(255, 24, 68, 0.45);
       --red: #ff1844;
       --red-dark: #9c0622;
       --cyan: #00f0ff;
@@ -22,7 +22,7 @@
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: 'Segoe UI', 'Orbitron', Roboto, Arial, sans-serif;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
       min-height: 100vh;
       overflow-x: hidden;
     }
@@ -43,17 +43,16 @@
         to bottom,
         transparent 0px,
         transparent 2px,
-        rgba(0, 0, 0, 0.22) 3px,
-        rgba(0, 0, 0, 0.22) 4px
+        rgba(0, 0, 0, 0.2) 3px,
+        rgba(0, 0, 0, 0.2) 4px
       );
     }
     .wrap {
       max-width: 1280px;
       margin: 0 auto;
-      padding: 22px 18px 56px;
+      padding: 20px 16px 56px;
       position: relative;
       z-index: 2;
-      perspective: 1200px;
     }
     .topbar {
       display: flex;
@@ -61,35 +60,29 @@
       align-items: center;
       gap: 14px;
       flex-wrap: wrap;
-      padding: 18px 22px;
+      padding: 16px 20px;
       border-radius: 18px;
-      background: linear-gradient(135deg, rgba(16, 10, 24, 0.92), rgba(8, 12, 26, 0.88));
+      background: linear-gradient(135deg, rgba(16, 10, 24, 0.94), rgba(8, 12, 26, 0.9));
       border: 1px solid var(--border);
-      box-shadow: 0 0 42px rgba(255, 24, 68, 0.22), inset 0 0 28px rgba(0, 240, 255, 0.06);
-      margin-bottom: 20px;
-      backdrop-filter: blur(12px);
+      box-shadow: 0 0 42px rgba(255, 24, 68, 0.24), inset 0 0 28px rgba(0, 240, 255, 0.06);
+      margin-bottom: 18px;
     }
     .brand { display: flex; align-items: center; gap: 14px; }
     .emblem {
-      width: 52px;
-      height: 52px;
+      width: 50px;
+      height: 50px;
       border-radius: 14px;
       background: radial-gradient(circle at 30% 30%, #ff1844, #450310);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 24px rgba(255, 24, 68, 0.6);
-      animation: pulseCore 2.4s infinite ease-in-out;
-    }
-    @keyframes pulseCore {
-      0%, 100% { transform: scale(1) rotate(0deg); box-shadow: 0 0 22px rgba(255, 24, 68, 0.55); }
-      50% { transform: scale(1.06) rotate(2deg); box-shadow: 0 0 36px rgba(0, 240, 255, 0.65); }
+      box-shadow: 0 0 24px rgba(255, 24, 68, 0.65);
     }
     h1 {
       margin: 0;
-      font-size: 2.05rem;
-      letter-spacing: 1.5px;
+      font-size: 1.95rem;
+      letter-spacing: 1.4px;
       text-transform: uppercase;
       text-shadow: 0 0 22px rgba(255, 24, 68, 0.75);
     }
@@ -107,87 +100,65 @@
       border: 1px solid var(--green);
       color: var(--green);
       background: rgba(0, 255, 157, 0.1);
-      box-shadow: 0 0 16px rgba(0, 255, 157, 0.22);
     }
     .chip.cyan {
       border-color: var(--cyan);
       color: var(--cyan);
       background: rgba(0, 240, 255, 0.1);
-      box-shadow: 0 0 16px rgba(0, 240, 255, 0.22);
     }
 
-    /* 4D GAME CARDS GRID */
     .games-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
-      gap: 14px;
-      margin-bottom: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 13px;
+      margin-bottom: 18px;
     }
     .g-card {
-      background: linear-gradient(160deg, rgba(16, 19, 36, 0.92), rgba(8, 10, 20, 0.94));
-      border: 1px solid rgba(147, 158, 192, 0.24);
+      background: linear-gradient(160deg, rgba(16, 19, 36, 0.94), rgba(8, 10, 20, 0.95));
+      border: 1px solid rgba(147, 158, 192, 0.26);
       border-radius: 16px;
-      padding: 16px;
+      padding: 15px;
       cursor: pointer;
-      transform-style: preserve-3d;
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 14px;
-      position: relative;
-      overflow: hidden;
-    }
-    .g-card::before {
-      content: "";
-      position: absolute;
-      inset: -1px;
-      border-radius: 16px;
-      padding: 1px;
-      background: linear-gradient(125deg, var(--red), transparent 45%, var(--cyan));
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      opacity: 0.45;
-      pointer-events: none;
+      gap: 12px;
     }
     .g-card:hover {
-      transform: translateY(-5px) rotateX(3deg) rotateY(-2deg);
+      transform: translateY(-4px);
       border-color: var(--red);
-      box-shadow: 0 14px 34px rgba(255, 24, 68, 0.28), 0 0 22px rgba(0, 240, 255, 0.15);
+      box-shadow: 0 12px 30px rgba(255, 24, 68, 0.28);
     }
     .g-card.active {
       border-color: var(--green);
-      box-shadow: 0 0 30px rgba(0, 255, 157, 0.28), inset 0 0 20px rgba(0, 255, 157, 0.08);
+      box-shadow: 0 0 28px rgba(0, 255, 157, 0.28);
     }
     .card-head { display: flex; align-items: center; gap: 12px; }
     .brutal-icon {
-      width: 54px;
-      height: 54px;
+      width: 52px;
+      height: 52px;
       border-radius: 14px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 30% 25%, rgba(255, 24, 68, 0.35), rgba(10, 14, 28, 0.95));
+      background: radial-gradient(circle at 30% 25%, rgba(255, 24, 68, 0.36), rgba(10, 14, 28, 0.96));
       border: 1px solid rgba(255, 24, 68, 0.55);
-      box-shadow: 0 0 18px rgba(255, 24, 68, 0.32), inset 0 0 12px rgba(0, 240, 255, 0.18);
-      transition: transform 0.2s ease;
+      box-shadow: 0 0 18px rgba(255, 24, 68, 0.32);
     }
-    .g-card:hover .brutal-icon { transform: scale(1.08) rotate(-4deg); }
     .g-card.active .brutal-icon {
       border-color: var(--green);
       box-shadow: 0 0 22px rgba(0, 255, 157, 0.45);
     }
     .g-kicker { font-size: 0.7rem; font-weight: 900; letter-spacing: 0.9px; color: var(--cyan); text-transform: uppercase; }
-    .g-card h3 { margin: 2px 0 0; font-size: 1.08rem; letter-spacing: 0.4px; }
+    .g-card h3 { margin: 2px 0 0; font-size: 1.06rem; }
 
-    /* PRO START BUTTONS */
     .start-btn {
       width: 100%;
       padding: 11px 16px;
       border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       background: linear-gradient(135deg, #ff1844 0%, #a30724 100%);
       color: #fff;
       font-weight: 900;
@@ -199,13 +170,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      box-shadow: 0 6px 20px rgba(255, 24, 68, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
-    }
-    .start-btn:hover {
-      filter: brightness(1.14);
-      transform: translateY(-1px);
-      box-shadow: 0 8px 26px rgba(255, 24, 68, 0.65);
+      box-shadow: 0 6px 20px rgba(255, 24, 68, 0.42);
     }
     .g-card.active .start-btn {
       background: linear-gradient(135deg, #00ff9d 0%, #00a868 100%);
@@ -213,15 +178,13 @@
       box-shadow: 0 6px 22px rgba(0, 255, 157, 0.48);
     }
 
-    /* ARENA DECK */
     .deck {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 18px;
       margin-bottom: 18px;
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72), 0 0 30px rgba(255, 24, 68, 0.12);
-      backdrop-filter: blur(12px);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72);
     }
     .deck-top {
       display: flex;
@@ -240,12 +203,12 @@
       border-radius: 14px;
       border: 1px solid rgba(0, 240, 255, 0.35);
       background: #03050b;
-      box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.9), 0 0 26px rgba(0, 240, 255, 0.12);
       cursor: crosshair;
+      touch-action: none;
     }
     .board-panel {
       display: none;
-      background: radial-gradient(circle at 50% 0%, rgba(255, 24, 68, 0.12), #050711 70%);
+      background: radial-gradient(circle at 50% 0%, rgba(255, 24, 68, 0.14), #050711 70%);
       border: 1px solid rgba(0, 240, 255, 0.35);
       border-radius: 14px;
       padding: 20px;
@@ -262,7 +225,6 @@
       border-radius: 8px;
       overflow: hidden;
       margin: 12px auto;
-      box-shadow: 0 0 28px rgba(0, 240, 255, 0.22);
     }
     .sq {
       display: flex;
@@ -289,11 +251,9 @@
       cursor: pointer;
       border: 2px solid #cbd3ea;
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
-      transition: transform 0.14s ease, border-color 0.14s ease;
       user-select: none;
     }
     .playing-card.red { color: #e11638; }
-    .playing-card:hover { transform: translateY(-5px) scale(1.04); border-color: var(--cyan); }
 
     button {
       background: linear-gradient(135deg, var(--red), var(--red-dark));
@@ -304,16 +264,12 @@
       font-weight: 800;
       cursor: pointer;
       font-size: 0.84rem;
-      letter-spacing: 0.4px;
-      transition: transform 0.12s ease, filter 0.12s ease;
     }
-    button:hover { filter: brightness(1.14); transform: translateY(-1px); }
     .btn-sec {
       background: rgba(20, 25, 45, 0.95);
       border: 1px solid rgba(0, 240, 255, 0.3);
       color: var(--text);
     }
-    .btn-sec:hover { border-color: var(--cyan); }
 
     .hud-bar {
       display: flex;
@@ -325,7 +281,7 @@
       padding-top: 12px;
       border-top: 1px solid rgba(147, 158, 192, 0.18);
     }
-    .hud-readout { font-weight: 900; color: var(--green); font-size: 0.96rem; letter-spacing: 0.5px; }
+    .hud-readout { font-weight: 900; color: var(--green); font-size: 0.96rem; }
     input {
       background: #050711;
       border: 1px solid rgba(0, 240, 255, 0.35);
@@ -340,9 +296,8 @@
       border: 1px solid rgba(147, 158, 192, 0.22);
       border-radius: 16px;
       padding: 16px;
-      backdrop-filter: blur(10px);
     }
-    .panel h3 { margin: 0 0 10px; color: var(--cyan); font-size: 1rem; text-transform: uppercase; letter-spacing: 0.7px; }
+    .panel h3 { margin: 0 0 10px; color: var(--cyan); font-size: 1rem; text-transform: uppercase; }
     .score-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(147, 158, 192, 0.14); font-size: 0.88rem; }
     .score-row:last-child { border-bottom: none; }
     code { background: rgba(0, 240, 255, 0.1); padding: 2px 7px; border-radius: 6px; color: var(--cyan); }
@@ -364,19 +319,19 @@
         <div>
           <h1>RED<span>SOFTWARE</span>GAME<em>// 4D LIVE ENGINE</em></h1>
           <div class="sub">
-            RED SOFTWARE TEAM LTD · Интерактивна 4D бойна и гейминг станция — цъкаш START и влизаш веднага
+            RED SOFTWARE TEAM LTD · Цъкаш START GAME на коя да е игра и тръгва веднага (Клавиатура WASD/Стрелки или Мишка/Тъч)
           </div>
         </div>
       </div>
       <div class="sys-badges">
-        <span class="chip">4D ENGINE • LIVE</span>
-        <span class="chip cyan">7 PRO MODES</span>
-        <button class="btn-sec" id="soundToggle" onclick="toggleSound()">🔊 Звук: ВКЛ</button>
+        <span class="chip">4D ENGINE • READY</span>
+        <span class="chip cyan">7 GAMES</span>
+        <button class="btn-sec" id="soundToggle" type="button" onclick="toggleSound()">🔊 Звук: ВКЛ</button>
       </div>
     </div>
 
     <div class="games-grid">
-      <div class="g-card active" id="card-GTA" onclick="startGame('GTA')">
+      <div class="g-card active" id="card-GTA" onclick="launchMode(event, 'GTA')">
         <div>
           <div class="card-head">
             <div class="brutal-icon">
@@ -385,7 +340,6 @@
                 <circle cx="10" cy="9" r="1.2" fill="#ff1844"/>
                 <circle cx="14" cy="9" r="1.2" fill="#ff1844"/>
                 <path d="M9 15v3h6v-3" stroke="#00f0ff"/>
-                <path d="M4 20l4-2M20 20l-4-2" stroke="#ff1844"/>
               </svg>
             </div>
             <div>
@@ -393,19 +347,18 @@
               <h3>RED GTA: Neon City</h3>
             </div>
           </div>
-          <div class="sub" style="margin-top:10px;">Нощни булеварди, полицейски сирени, енергийни ядра и турбо. WASD / Стрелки + Space/Shift.</div>
+          <div class="sub" style="margin-top:10px;">Нощни булеварди, патрули и енергийни ядра. WASD / Стрелки или клик/влачене в арената.</div>
         </div>
-        <button class="start-btn" type="button">▶ START GAME</button>
+        <button class="start-btn" type="button" onclick="launchMode(event, 'GTA')">▶ START GAME</button>
       </div>
 
-      <div class="g-card" id="card-MINECRAFT" onclick="startGame('MINECRAFT')">
+      <div class="g-card" id="card-MINECRAFT" onclick="launchMode(event, 'MINECRAFT')">
         <div>
           <div class="card-head">
             <div class="brutal-icon">
               <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#00ff9d" stroke-width="2">
                 <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" stroke="#00ff9d"/>
                 <polyline points="3.3 7 12 12 20.7 7" stroke="#00f0ff"/>
-                <line x1="12" y1="22" x2="12" y2="12" stroke="#fff"/>
               </svg>
             </div>
             <div>
@@ -415,10 +368,10 @@
           </div>
           <div class="sub" style="margin-top:10px;">Светещи вокселни кубове и руди — добив с клик + движение с WASD / Стрелки.</div>
         </div>
-        <button class="start-btn" type="button">▶ START GAME</button>
+        <button class="start-btn" type="button" onclick="launchMode(event, 'MINECRAFT')">▶ START GAME</button>
       </div>
 
-      <div class="g-card" id="card-CARS" onclick="startGame('CARS')">
+      <div class="g-card" id="card-CARS" onclick="launchMode(event, 'CARS')">
         <div>
           <div class="card-head">
             <div class="brutal-icon">
@@ -426,7 +379,6 @@
                 <path d="M3 14l2-5h14l2 5v4h-2v-2H5v2H3v-4z" stroke="#fff"/>
                 <circle cx="7" cy="15" r="1.5" fill="#ff1844"/>
                 <circle cx="17" cy="15" r="1.5" fill="#00f0ff"/>
-                <path d="M6 9l2-3h8l2 3" stroke="#ffcc00"/>
               </svg>
             </div>
             <div>
@@ -434,22 +386,18 @@
               <h3>RED DRIFT: Highway</h3>
             </div>
           </div>
-          <div class="sub" style="margin-top:10px;">Високоскоростна магистрала, неон ленти и изпреварване на трафик. WASD / Стрелки.</div>
+          <div class="sub" style="margin-top:10px;">Скоростна магистрала, неон ленти и изпреварване на трафик. WASD / Стрелки или клик.</div>
         </div>
-        <button class="start-btn" type="button">▶ START GAME</button>
+        <button class="start-btn" type="button" onclick="launchMode(event, 'CARS')">▶ START GAME</button>
       </div>
 
-      <div class="g-card" id="card-RANGE" onclick="startGame('RANGE')">
+      <div class="g-card" id="card-RANGE" onclick="launchMode(event, 'RANGE')">
         <div>
           <div class="card-head">
             <div class="brutal-icon">
               <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2">
                 <circle cx="12" cy="12" r="8" stroke="#ff1844"/>
                 <circle cx="12" cy="12" r="3" stroke="#00f0ff"/>
-                <line x1="12" y1="2" x2="12" y2="6" stroke="#fff"/>
-                <line x1="12" y1="18" x2="12" y2="22" stroke="#fff"/>
-                <line x1="2" y1="12" x2="6" y2="12" stroke="#fff"/>
-                <line x1="18" y1="12" x2="22" y2="12" stroke="#fff"/>
               </svg>
             </div>
             <div>
@@ -457,12 +405,12 @@
               <h3>RED STRIKE: Range</h3>
             </div>
           </div>
-          <div class="sub" style="margin-top:10px;">Лазерен мерник, плазмени изстрели с клик, искри и R за презареждане.</div>
+          <div class="sub" style="margin-top:10px;">Лазерен мерник, плазмени изстрели с клик по мишените и R за презареждане.</div>
         </div>
-        <button class="start-btn" type="button">▶ START GAME</button>
+        <button class="start-btn" type="button" onclick="launchMode(event, 'RANGE')">▶ START GAME</button>
       </div>
 
-      <div class="g-card" id="card-CARDS" onclick="startGame('CARDS')">
+      <div class="g-card" id="card-CARDS" onclick="launchMode(event, 'CARDS')">
         <div>
           <div class="card-head">
             <div class="brutal-icon">
@@ -476,18 +424,17 @@
               <h3>RED КАРТИ: 21</h3>
             </div>
           </div>
-          <div class="sub" style="margin-top:10px;">Тегли карта или спри срещу дилъра до 21 с мигновени точки.</div>
+          <div class="sub" style="margin-top:10px;">Тегли карта или спри срещу дилъра до 21.</div>
         </div>
-        <button class="start-btn" type="button">▶ START GAME</button>
+        <button class="start-btn" type="button" onclick="launchMode(event, 'CARDS')">▶ START GAME</button>
       </div>
 
-      <div class="g-card" id="card-CHESS" onclick="startGame('CHESS')">
+      <div class="g-card" id="card-CHESS" onclick="launchMode(event, 'CHESS')">
         <div>
           <div class="card-head">
             <div class="brutal-icon">
               <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2">
                 <path d="M6 20h12M7 17h10l-1-9-4 3-4-3-1 9z" stroke="#fff"/>
-                <circle cx="12" cy="5" r="1.5" fill="#ff1844"/>
               </svg>
             </div>
             <div>
@@ -495,18 +442,17 @@
               <h3>RED ШАХ</h3>
             </div>
           </div>
-          <div class="sub" style="margin-top:10px;">Класическа шахматна дъска 8x8 — избираш фигура и квадрат, ботът отговаря.</div>
+          <div class="sub" style="margin-top:10px;">Класическа дъска 8x8 — цъкаш фигура и квадрат, противникът отговаря.</div>
         </div>
-        <button class="start-btn" type="button">▶ START GAME</button>
+        <button class="start-btn" type="button" onclick="launchMode(event, 'CHESS')">▶ START GAME</button>
       </div>
 
-      <div class="g-card" id="card-BELOT" onclick="startGame('BELOT')">
+      <div class="g-card" id="card-BELOT" onclick="launchMode(event, 'BELOT')">
         <div>
           <div class="card-head">
             <div class="brutal-icon">
               <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#00ff9d" stroke-width="2">
                 <path d="M12 3C9 7 6 9.5 6 12.5a3.5 3.5 0 006 2.4 3.5 3.5 0 006-2.4C18 9.5 15 7 12 3z" fill="#00ff9d"/>
-                <path d="M12 15v5M9 20h6" stroke="#fff"/>
               </svg>
             </div>
             <div>
@@ -516,19 +462,19 @@
           </div>
           <div class="sub" style="margin-top:10px;">Ръка с коз, битка на карти и трупане на точки.</div>
         </div>
-        <button class="start-btn" type="button">▶ START GAME</button>
+        <button class="start-btn" type="button" onclick="launchMode(event, 'BELOT')">▶ START GAME</button>
       </div>
     </div>
 
-    <div class="deck" id="gameDeck">
+    <div class="deck" id="gameDeck" tabindex="0">
       <div class="deck-top">
         <div>
           <strong id="activeTitle" style="font-size:1.15rem; color:var(--cyan);">🎮 RED GTA: Neon City</strong>
-          <div class="sub" id="activeHint">Управление: WASD или стрелки за движение, Space/Shift за турбо.</div>
+          <div class="sub" id="activeHint">Управление: WASD / Стрелки или кликни/дръж мишката в арената.</div>
         </div>
         <div class="deck-actions">
-          <button class="btn-sec" onclick="startGame(currentMode)">↻ Рестарт</button>
-          <button class="btn-sec" onclick="toggleFullscreen()">⛶ Пълен екран</button>
+          <button class="btn-sec" type="button" onclick="startGame(currentMode)">↻ Рестарт</button>
+          <button class="btn-sec" type="button" onclick="toggleFullscreen()">⛶ Пълен екран</button>
         </div>
       </div>
 
@@ -541,9 +487,9 @@
         <div class="sub">Ти:</div>
         <div class="cards-row" id="bjPlayerCards"></div>
         <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
-          <button onclick="bjHit()">Тегли карта</button>
-          <button class="btn-sec" onclick="bjStand()">Спри</button>
-          <button class="btn-sec" onclick="initBlackjack()">Ново раздаване</button>
+          <button type="button" onclick="bjHit()">Тегли карта</button>
+          <button class="btn-sec" type="button" onclick="bjStand()">Спри</button>
+          <button class="btn-sec" type="button" onclick="initBlackjack()">Ново раздаване</button>
         </div>
       </div>
 
@@ -559,7 +505,7 @@
         <div class="sub">Твоята ръка:</div>
         <div class="cards-row" id="belotHand"></div>
         <div style="margin-top:12px;">
-          <button class="btn-sec" onclick="initBelot()">Ново раздаване белот</button>
+          <button class="btn-sec" type="button" onclick="initBelot()">Ново раздаване белот</button>
         </div>
       </div>
 
@@ -567,7 +513,7 @@
         <div class="hud-readout" id="hud">ТОЧКИ: 0 | НИВО: 1 | СТАТУС: АКТИВЕН</div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <input type="text" id="playerName" value="ADMIRALERROR" placeholder="Играч" style="width:170px;" />
-          <button onclick="saveScore()">Запиши резултат</button>
+          <button type="button" onclick="saveScore()">Запиши резултат</button>
         </div>
       </div>
     </div>
@@ -590,7 +536,7 @@
   </div>
 
   <script>
-    // --- LIVE 4D BACKGROUND ENGINE ---
+    // --- 4D BACKGROUND ---
     const bgCanvas = document.getElementById('bg4d');
     const bgCtx = bgCanvas.getContext('2d');
     let bgW = 0, bgH = 0, bgTick = 0;
@@ -601,7 +547,7 @@
     }
     window.addEventListener('resize', resizeBg);
     resizeBg();
-    for (let i = 0; i < 95; i++) {
+    for (let i = 0; i < 90; i++) {
       stars4D.push({
         x: (Math.random() - 0.5) * 2000,
         y: (Math.random() - 0.5) * 2000,
@@ -611,13 +557,11 @@
     }
     function render4DBackground() {
       bgTick += 0.018;
-      bgCtx.fillStyle = 'rgba(3, 4, 8, 0.34)';
+      bgCtx.fillStyle = 'rgba(3, 4, 8, 0.36)';
       bgCtx.fillRect(0, 0, bgW, bgH);
+      const cx = bgW / 2 + Math.sin(bgTick * 0.7) * 55;
+      const cy = bgH / 2 + Math.cos(bgTick * 0.5) * 35;
 
-      const cx = bgW / 2 + Math.sin(bgTick * 0.7) * 60;
-      const cy = bgH / 2 + Math.cos(bgTick * 0.5) * 40;
-
-      // 4D Warp Grid Horizon
       bgCtx.strokeStyle = 'rgba(255, 24, 68, 0.14)';
       bgCtx.lineWidth = 1;
       for (let i = -8; i <= 8; i++) {
@@ -633,8 +577,6 @@
         bgCtx.lineTo(bgW, y);
         bgCtx.stroke();
       }
-
-      // 4D Depth Particles
       for (const s of stars4D) {
         s.z -= 6.5;
         if (s.z <= 20) s.z = 1400;
@@ -645,7 +587,6 @@
         bgCtx.fillStyle = s.color;
         bgCtx.fillRect(px, py, size, size);
       }
-
       requestAnimationFrame(render4DBackground);
     }
     render4DBackground();
@@ -664,6 +605,7 @@
       if (!soundEnabled) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = type;
@@ -687,10 +629,10 @@
     }
 
     const META = {
-      GTA: { title: '🎮 RED GTA: Neon City', hint: 'WASD / Стрелки за движение, Space/Shift за турбо. Събирай зелените ядра и избягвай патрулите.' },
+      GTA: { title: '🎮 RED GTA: Neon City', hint: 'WASD / Стрелки или кликни/дръж в арената за управление. Space/Shift за турбо.' },
       MINECRAFT: { title: '⛏️ RED CRAFT: Voxel', hint: 'WASD / Стрелки за движение, кликни върху блоковете за добив на енергия.' },
-      CARS: { title: '🏎️ RED DRIFT: Highway', hint: 'WASD / Стрелки по магистралата, Space/Shift за турбо.' },
-      RANGE: { title: '🎯 RED STRIKE: Range', hint: 'Мерник с мишката, клик за изстрел, R за презареждане.' },
+      CARS: { title: '🏎️ RED DRIFT: Highway', hint: 'WASD / Стрелки или кликни/дръж в арената за смяна на лента.' },
+      RANGE: { title: '🎯 RED STRIKE: Range', hint: 'Мерник с мишката, клик за изстрел по мишените, R за презареждане.' },
       CARDS: { title: '🃏 RED КАРТИ: 21', hint: 'Тегли карта или спри срещу дилъра до 21.' },
       CHESS: { title: '♟️ RED ШАХ', hint: 'Цъкни бяла фигура и после целеви квадрат.' },
       BELOT: { title: '🂡 RED БЕЛОТ', hint: 'Избери карта от ръката си — печели по-силната карта или козът.' }
@@ -708,9 +650,9 @@
     let particles = [];
     let trail = [];
     const keys = {};
-    const mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+    const pointer = { x: canvas.width / 2, y: canvas.height / 2, active: false };
 
-    let player = { x: 180, y: 230, w: 40, h: 22, angle: 0, speed: 4.2 };
+    let player = { x: 180, y: 230, w: 40, h: 22, angle: 0, speed: 4.4 };
     let targetItem = { x: 860, y: 230, r: 14 };
     let bots = [];
     let blocks = [];
@@ -943,7 +885,12 @@
       ).join('');
     }
 
-    function startGame(mode) {
+    function launchMode(e, mode) {
+      if (e) e.stopPropagation();
+      startGame(mode, true);
+    }
+
+    function startGame(mode, shouldScroll = false) {
       currentMode = mode;
       alive = true;
       ammo = 12;
@@ -951,8 +898,9 @@
       laserShots = [];
       particles = [];
       trail = [];
+      pointer.active = false;
       if (CANVAS_MODES.includes(mode)) { score = 0; level = 1; }
-      player = { x: 180, y: 230, w: 40, h: 22, angle: 0, speed: 4.2 };
+      player = { x: 180, y: 230, w: 40, h: 22, angle: 0, speed: 4.4 };
       targetItem = { x: 860, y: 230, r: 14 };
       beep(700, 0.09);
 
@@ -965,7 +913,7 @@
       if (activeCard) {
         activeCard.classList.add('active');
         const btn = activeCard.querySelector('.start-btn');
-        if (btn) btn.textContent = '⚡ ACTIVE // RESTART';
+        if (btn) btn.textContent = '⚡ АКТИВНА // RESTART';
       }
 
       activeTitle.textContent = META[mode].title;
@@ -983,6 +931,12 @@
       else if (mode === 'CHESS') initChess();
       else if (mode === 'BELOT') initBelot();
       updateHud();
+
+      const deck = document.getElementById('gameDeck');
+      deck.focus({ preventScroll: true });
+      if (shouldScroll) {
+        deck.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
     }
 
     function updateHud() {
@@ -1024,6 +978,16 @@
           if (keys['KeyS'] || keys['ArrowDown']) dy += 1;
           if (keys['KeyA'] || keys['ArrowLeft']) dx -= 1;
           if (keys['KeyD'] || keys['ArrowRight']) dx += 1;
+
+          if (dx === 0 && dy === 0 && pointer.active) {
+            const diffX = pointer.x - (player.x + player.w / 2);
+            const diffY = pointer.y - (player.y + player.h / 2);
+            if (Math.hypot(diffX, diffY) > 6) {
+              dx = diffX;
+              dy = diffY;
+            }
+          }
+
           if (dx !== 0 || dy !== 0) {
             player.angle = Math.atan2(dy, dx);
             const len = Math.hypot(dx, dy);
@@ -1085,7 +1049,6 @@
       ctx.save();
       if (shake > 0.4) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
 
-      // 4D Dynamic Perspective Grid inside Arena
       ctx.fillStyle = '#04060e';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -1125,7 +1088,6 @@
         ctx.setLineDash([]);
       }
 
-      // Neon Motion Trail
       for (const tr of trail) {
         ctx.fillStyle = `rgba(255, 24, 68, ${tr.life / 24})`;
         ctx.fillRect(tr.x - 6, tr.y - 6, 12, 12);
@@ -1176,31 +1138,28 @@
 
       if (currentMode === 'RANGE') {
         ctx.strokeStyle = '#00f0ff'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(mouse.x, mouse.y, 16, 0, Math.PI * 2);
-        ctx.moveTo(mouse.x - 24, mouse.y); ctx.lineTo(mouse.x + 24, mouse.y);
-        ctx.moveTo(mouse.x, mouse.y - 24); ctx.lineTo(mouse.x, mouse.y + 24);
+        ctx.beginPath(); ctx.arc(pointer.x, pointer.y, 16, 0, Math.PI * 2);
+        ctx.moveTo(pointer.x - 24, pointer.y); ctx.lineTo(pointer.x + 24, pointer.y);
+        ctx.moveTo(pointer.x, pointer.y - 24); ctx.lineTo(pointer.x, pointer.y + 24);
         ctx.stroke();
       }
 
       if (!alive) {
         ctx.fillStyle = 'rgba(3,4,8,0.8)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.fillStyle = '#ff1844'; ctx.font = 'bold 28px Segoe UI, sans-serif';
-        ctx.fillText('СИСТЕМЕН СРИВ — Цъкни START GAME за нов рунд', 225, 230);
+        ctx.fillText('СИСТЕМЕН СРИВ — Цъкни Рестарт или START GAME', 225, 230);
       }
 
       ctx.restore();
     }
 
-    canvas.addEventListener('mousemove', (e) => {
+    function updatePointer(clientX, clientY) {
       const rect = canvas.getBoundingClientRect();
-      mouse.x = ((e.clientX - rect.left) / rect.width) * canvas.width;
-      mouse.y = ((e.clientY - rect.top) / rect.height) * canvas.height;
-    });
+      pointer.x = ((clientX - rect.left) / rect.width) * canvas.width;
+      pointer.y = ((clientY - rect.top) / rect.height) * canvas.height;
+    }
 
-    canvas.addEventListener('mousedown', (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const mx = ((e.clientX - rect.left) / rect.width) * canvas.width;
-      const my = ((e.clientY - rect.top) / rect.height) * canvas.height;
+    function handleCanvasAction(mx, my) {
       if (currentMode === 'MINECRAFT' && alive) {
         for (const bl of blocks) {
           if (bl.hp > 0 && mx >= bl.x && mx <= bl.x + bl.size && my >= bl.y && my <= bl.y + bl.size) {
@@ -1223,39 +1182,60 @@
         }
         updateHud();
       }
+    }
+
+    canvas.addEventListener('pointermove', (e) => {
+      updatePointer(e.clientX, e.clientY);
+    });
+    canvas.addEventListener('pointerdown', (e) => {
+      updatePointer(e.clientX, e.clientY);
+      pointer.active = true;
+      handleCanvasAction(pointer.x, pointer.y);
+    });
+    window.addEventListener('pointerup', () => {
+      pointer.active = false;
     });
 
     window.addEventListener('keydown', (e) => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) && document.activeElement?.tagName !== 'INPUT') {
+        e.preventDefault();
+      }
       keys[e.code] = true;
       if (e.code === 'KeyR' && currentMode === 'RANGE') { ammo = 12; beep(520, 0.08); updateHud(); }
     });
     window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
     async function loadScores() {
-      const r = await fetch('/api/scores');
-      const d = await r.json();
-      const rows = d.scores || [];
-      if (!rows.length) {
-        scoresList.innerHTML = '<div class="sub">Няма записани резултати още.</div>';
-        return;
+      try {
+        const r = await fetch('/api/scores');
+        const d = await r.json();
+        const rows = d.scores || [];
+        if (!rows.length) {
+          scoresList.innerHTML = '<div class="sub">Няма записани резултати още.</div>';
+          return;
+        }
+        scoresList.innerHTML = rows.map(s =>
+          `<div class="score-row"><span><strong>${s.player}</strong> (${s.game})</span><span style="color:var(--green); font-weight:800;">${s.score} pts</span></div>`
+        ).join('');
+      } catch {
+        scoresList.innerHTML = '<div class="sub">Готов за нови резултати.</div>';
       }
-      scoresList.innerHTML = rows.map(s =>
-        `<div class="score-row"><span><strong>${s.player}</strong> (${s.game})</span><span style="color:var(--green); font-weight:800;">${s.score} pts</span></div>`
-      ).join('');
     }
 
     async function saveScore() {
       const playerName = document.getElementById('playerName').value.trim() || 'ADMIRALERROR';
-      await fetch('/api/scores', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ player: playerName, game: currentMode, score })
-      });
-      beep(860, 0.1);
-      loadScores();
+      try {
+        await fetch('/api/scores', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ player: playerName, game: currentMode, score })
+        });
+        beep(860, 0.1);
+        loadScores();
+      } catch {}
     }
 
-    startGame('GTA');
+    startGame('GTA', false);
     loadScores();
     step();
   </script>
