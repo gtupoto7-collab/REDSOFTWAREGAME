@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>REDSOFTWAREGAME // 4D LIVE ENGINE | RED SOFTWARE TEAM LTD</title>
+  <title>REDSOFTWAREGAME // 10v10 LIVE RESPAWN ARENA</title>
   <style>
     :root {
-      --bg: #030408;
-      --panel: rgba(10, 12, 22, 0.88);
+      --bg: #04050a;
+      --panel: rgba(11, 14, 26, 0.9);
       --border: rgba(255, 24, 68, 0.45);
       --red: #ff1844;
       --red-dark: #9c0622;
+      --blue: #00a8ff;
       --cyan: #00f0ff;
       --green: #00ff9d;
       --gold: #ffcc00;
@@ -26,616 +27,249 @@
       min-height: 100vh;
       overflow-x: hidden;
     }
-    #bg4d {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
-    }
-    .scanlines {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      pointer-events: none;
-      background: repeating-linear-gradient(
-        to bottom,
-        transparent 0px,
-        transparent 2px,
-        rgba(0, 0, 0, 0.2) 3px,
-        rgba(0, 0, 0, 0.2) 4px
-      );
-    }
     .wrap {
       max-width: 1280px;
       margin: 0 auto;
-      padding: 20px 16px 56px;
-      position: relative;
-      z-index: 2;
+      padding: 16px 16px 48px;
     }
     .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
-      padding: 16px 20px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, rgba(16, 10, 24, 0.94), rgba(8, 12, 26, 0.9));
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(18, 10, 24, 0.95), rgba(8, 12, 26, 0.92));
       border: 1px solid var(--border);
-      box-shadow: 0 0 42px rgba(255, 24, 68, 0.24), inset 0 0 28px rgba(0, 240, 255, 0.06);
-      margin-bottom: 18px;
-    }
-    .brand { display: flex; align-items: center; gap: 14px; }
-    .emblem {
-      width: 50px;
-      height: 50px;
-      border-radius: 14px;
-      background: radial-gradient(circle at 30% 30%, #ff1844, #450310);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 24px rgba(255, 24, 68, 0.65);
+      margin-bottom: 14px;
     }
     h1 {
       margin: 0;
-      font-size: 1.95rem;
-      letter-spacing: 1.4px;
+      font-size: 1.75rem;
+      letter-spacing: 1.2px;
       text-transform: uppercase;
-      text-shadow: 0 0 22px rgba(255, 24, 68, 0.75);
     }
     h1 span { color: var(--red); }
-    h1 em { font-style: normal; color: var(--cyan); font-size: 0.85rem; letter-spacing: 2px; margin-left: 8px; }
-    .sub { color: var(--muted); font-size: 0.88rem; margin-top: 4px; line-height: 1.45; }
-    .sys-badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .chip {
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 900;
-      letter-spacing: 0.7px;
-      text-transform: uppercase;
-      border: 1px solid var(--green);
-      color: var(--green);
-      background: rgba(0, 255, 157, 0.1);
-    }
-    .chip.cyan {
-      border-color: var(--cyan);
-      color: var(--cyan);
-      background: rgba(0, 240, 255, 0.1);
-    }
-
-    .games-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
-      gap: 13px;
-      margin-bottom: 18px;
-    }
-    .g-card {
-      background: linear-gradient(160deg, rgba(16, 19, 36, 0.94), rgba(8, 10, 20, 0.95));
-      border: 1px solid rgba(147, 158, 192, 0.26);
-      border-radius: 16px;
-      padding: 15px;
-      cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .g-card:hover {
-      transform: translateY(-4px);
-      border-color: var(--red);
-      box-shadow: 0 12px 30px rgba(255, 24, 68, 0.28);
-    }
-    .g-card.active {
-      border-color: var(--green);
-      box-shadow: 0 0 28px rgba(0, 255, 157, 0.28);
-    }
-    .card-head { display: flex; align-items: center; gap: 12px; }
-    .brutal-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 14px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at 30% 25%, rgba(255, 24, 68, 0.36), rgba(10, 14, 28, 0.96));
-      border: 1px solid rgba(255, 24, 68, 0.55);
-      box-shadow: 0 0 18px rgba(255, 24, 68, 0.32);
-    }
-    .g-card.active .brutal-icon {
-      border-color: var(--green);
-      box-shadow: 0 0 22px rgba(0, 255, 157, 0.45);
-    }
-    .g-kicker { font-size: 0.7rem; font-weight: 900; letter-spacing: 0.9px; color: var(--cyan); text-transform: uppercase; }
-    .g-card h3 { margin: 2px 0 0; font-size: 1.06rem; }
-
-    .start-btn {
-      width: 100%;
-      padding: 11px 16px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: linear-gradient(135deg, #ff1844 0%, #a30724 100%);
-      color: #fff;
-      font-weight: 900;
-      font-size: 0.86rem;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 6px 20px rgba(255, 24, 68, 0.42);
-    }
-    .g-card.active .start-btn {
-      background: linear-gradient(135deg, #00ff9d 0%, #00a868 100%);
-      color: #03110a;
-      box-shadow: 0 6px 22px rgba(0, 255, 157, 0.48);
-    }
-
-    .deck {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 18px;
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72);
-    }
-    .deck-top {
+    h1 em { font-style: normal; color: var(--cyan); font-size: 0.85rem; margin-left: 8px; }
+    .sub { color: var(--muted); font-size: 0.86rem; margin-top: 3px; }
+    .controls-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
       margin-bottom: 12px;
     }
-    .deck-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-
-    .weapon-bar {
-      display: none;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-      align-items: center;
-    }
-    .weapon-bar.show { display: flex; }
-    .w-btn {
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 900;
-      background: #14192d;
-      color: var(--text);
-      border: 1px solid rgba(0, 240, 255, 0.25);
-      cursor: pointer;
-    }
-    .w-btn.active {
-      background: linear-gradient(135deg, #ff1844, #a30724);
-      color: #fff;
-      border-color: #ff1844;
-      box-shadow: 0 0 14px rgba(255, 24, 68, 0.45);
-    }
-
-    canvas#stage {
-      width: 100%;
-      height: 470px;
-      display: block;
-      border-radius: 14px;
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      background: #03050b;
-      cursor: crosshair;
-      touch-action: none;
-    }
-    .board-panel {
-      display: none;
-      background: radial-gradient(circle at 50% 0%, rgba(255, 24, 68, 0.14), #050711 70%);
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      border-radius: 14px;
-      padding: 20px;
-      min-height: 470px;
-    }
-    .board-panel.active { display: block; }
-    .chess-grid {
-      display: grid;
-      grid-template-columns: repeat(8, 54px);
-      grid-template-rows: repeat(8, 54px);
-      width: 432px;
-      max-width: 100%;
-      border: 2px solid var(--cyan);
-      border-radius: 8px;
-      overflow: hidden;
-      margin: 12px auto;
-    }
-    .sq {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2.05rem;
-      cursor: pointer;
-      user-select: none;
-    }
-    .sq.light { background: #262e4d; }
-    .sq.dark { background: #101526; }
-    .sq.selected { outline: 3px solid var(--green); z-index: 2; }
-
-    .cards-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
-    .playing-card {
-      background: linear-gradient(160deg, #ffffff, #e2e7f5);
-      color: #090c16;
-      border-radius: 10px;
-      padding: 13px 16px;
-      min-width: 74px;
-      text-align: center;
-      font-weight: 900;
-      font-size: 1.24rem;
-      cursor: pointer;
-      border: 2px solid #cbd3ea;
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
-      user-select: none;
-    }
-    .playing-card.red { color: #e11638; }
-
+    .group { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
     button {
       background: linear-gradient(135deg, var(--red), var(--red-dark));
       color: #fff;
       border: none;
-      padding: 10px 16px;
-      border-radius: 9px;
+      padding: 8px 13px;
+      border-radius: 8px;
       font-weight: 800;
       cursor: pointer;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
     }
     .btn-sec {
-      background: rgba(20, 25, 45, 0.95);
-      border: 1px solid rgba(0, 240, 255, 0.3);
+      background: #141a2e;
+      border: 1px solid rgba(0, 240, 255, 0.28);
       color: var(--text);
     }
-
-    .hud-bar {
+    .btn-sec.active {
+      background: linear-gradient(135deg, #00f0ff, #0077b6);
+      color: #031018;
+      border-color: var(--cyan);
+    }
+    .btn-wpn.active {
+      background: linear-gradient(135deg, #ff1844, #a30724);
+      color: #fff;
+      border-color: #ff1844;
+    }
+    canvas#arena {
+      width: 100%;
+      height: 500px;
+      display: block;
+      border-radius: 14px;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      background: #060913;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .hud {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
       margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(147, 158, 192, 0.18);
-    }
-    .hud-readout { font-weight: 900; color: var(--green); font-size: 0.95rem; }
-    input {
-      background: #050711;
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      color: #fff;
-      padding: 9px 12px;
-      border-radius: 9px;
-      font-size: 0.88rem;
-    }
-    .bottom-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; }
-    .panel {
+      padding: 12px 16px;
+      border-radius: 12px;
       background: var(--panel);
       border: 1px solid rgba(147, 158, 192, 0.22);
-      border-radius: 16px;
-      padding: 16px;
+      font-weight: 800;
+      font-size: 0.92rem;
     }
-    .panel h3 { margin: 0 0 10px; color: var(--cyan); font-size: 1rem; text-transform: uppercase; }
-    .score-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(147, 158, 192, 0.14); font-size: 0.88rem; }
+    .hud-stat { color: var(--green); }
+    .hud-score { color: var(--gold); }
+    input {
+      background: #060913;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: #fff;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid rgba(147, 158, 192, 0.2);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .panel h3 { margin: 0 0 8px; color: var(--cyan); font-size: 0.95rem; text-transform: uppercase; }
+    .score-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(147, 158, 192, 0.12); font-size: 0.85rem; }
     .score-row:last-child { border-bottom: none; }
-    code { background: rgba(0, 240, 255, 0.1); padding: 2px 7px; border-radius: 6px; color: var(--cyan); }
   </style>
 </head>
 <body>
-  <canvas id="bg4d"></canvas>
-  <div class="scanlines"></div>
-
   <div class="wrap">
     <div class="topbar">
-      <div class="brand">
-        <div class="emblem">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
-            <path d="M12 2L4 6v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V6l-8-4z"/>
-            <path d="M9 12l2 2 4-4" stroke="#00ff9d" stroke-width="2.4"/>
-          </svg>
-        </div>
-        <div>
-          <h1>RED<span>SOFTWARE</span>GAME<em>// 4D LIVE ENGINE</em></h1>
-          <div class="sub">
-            RED SOFTWARE TEAM LTD · Цъкаш START GAME на коя да е игра и тръгва веднага (Клавиатура WASD/Стрелки или Мишка/Тъч)
-          </div>
+      <div>
+        <h1>RED<span>SOFTWARE</span>GAME<em>// 10v10 LIVE RESPAWN</em></h1>
+        <div class="sub">
+          Веднага с оръжие в ръка · 10 на 10 (ботове + живи хора на мястото на ботовете) · Автоматичен респаун след 2.5 сек · Смяна на мапове
         </div>
       </div>
-      <div class="sys-badges">
-        <span class="chip">4D ENGINE • READY</span>
-        <span class="chip cyan">7 GAMES + CS REPLICA</span>
-        <button class="btn-sec" id="soundToggle" type="button" onclick="toggleSound()">🔊 Звук: ВКЛ</button>
+      <div class="group">
+        <input type="text" id="nickInput" value="ADMIRALERROR" style="width:155px;" placeholder="Ник" />
+        <button class="btn-sec" id="teamBtn" type="button" onclick="switchTeam()">Отбор: RED (T)</button>
+        <button class="btn-sec" id="soundBtn" type="button" onclick="toggleSound()">🔊 Звук: ВКЛ</button>
       </div>
     </div>
 
-    <div class="games-grid">
-      <div class="g-card" id="card-GTA" onclick="launchMode(event, 'GTA')">
-        <div>
-          <div class="card-head">
-            <div class="brutal-icon">
-              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ff1844" stroke-width="2">
-                <circle cx="12" cy="10" r="6" stroke="#fff"/>
-                <circle cx="10" cy="9" r="1.2" fill="#ff1844"/>
-                <circle cx="14" cy="9" r="1.2" fill="#ff1844"/>
-                <path d="M9 15v3h6v-3" stroke="#00f0ff"/>
-              </svg>
-            </div>
-            <div>
-              <div class="g-kicker">Cyber Pursuit • 4D</div>
-              <h3>RED GTA: Neon City</h3>
-            </div>
-          </div>
-          <div class="sub" style="margin-top:10px;">Нощни булеварди, патрули и енергийни ядра. WASD / Стрелки или клик/влачене в арената.</div>
-        </div>
-        <button class="start-btn" type="button" onclick="launchMode(event, 'GTA')">▶ START GAME</button>
+    <div class="controls-row">
+      <div class="group">
+        <button class="btn-sec active" id="map-DUST_MIRAGE" type="button" onclick="changeMap('DUST_MIRAGE')">🏜️ DUST MIRAGE</button>
+        <button class="btn-sec" id="map-NUCLEAR_LAB" type="button" onclick="changeMap('NUCLEAR_LAB')">☢️ NUCLEAR LAB</button>
+        <button class="btn-sec" id="map-CYBER_YARD" type="button" onclick="changeMap('CYBER_YARD')">⚡ CYBER YARD</button>
       </div>
-
-      <div class="g-card" id="card-MINECRAFT" onclick="launchMode(event, 'MINECRAFT')">
-        <div>
-          <div class="card-head">
-            <div class="brutal-icon">
-              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#00ff9d" stroke-width="2">
-                <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" stroke="#00ff9d"/>
-                <polyline points="3.3 7 12 12 20.7 7" stroke="#00f0ff"/>
-              </svg>
-            </div>
-            <div>
-              <div class="g-kicker">Quantum Voxel • 4D</div>
-              <h3>RED CRAFT: Voxel</h3>
-            </div>
-          </div>
-          <div class="sub" style="margin-top:10px;">Светещи вокселни кубове и руди — добив с клик + движение с WASD / Стрелки.</div>
-        </div>
-        <button class="start-btn" type="button" onclick="launchMode(event, 'MINECRAFT')">▶ START GAME</button>
-      </div>
-
-      <div class="g-card" id="card-CARS" onclick="launchMode(event, 'CARS')">
-        <div>
-          <div class="card-head">
-            <div class="brutal-icon">
-              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffcc00" stroke-width="2">
-                <path d="M3 14l2-5h14l2 5v4h-2v-2H5v2H3v-4z" stroke="#fff"/>
-                <circle cx="7" cy="15" r="1.5" fill="#ff1844"/>
-                <circle cx="17" cy="15" r="1.5" fill="#00f0ff"/>
-              </svg>
-            </div>
-            <div>
-              <div class="g-kicker">Hyperway Drift • 4D</div>
-              <h3>RED DRIFT: Highway</h3>
-            </div>
-          </div>
-          <div class="sub" style="margin-top:10px;">Скоростна магистрала, неон ленти и изпреварване на трафик. WASD / Стрелки или клик.</div>
-        </div>
-        <button class="start-btn" type="button" onclick="launchMode(event, 'CARS')">▶ START GAME</button>
-      </div>
-
-      <div class="g-card active" id="card-RANGE" onclick="launchMode(event, 'RANGE')">
-        <div>
-          <div class="card-head">
-            <div class="brutal-icon">
-              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2">
-                <circle cx="12" cy="12" r="8" stroke="#ff1844"/>
-                <circle cx="12" cy="12" r="3" stroke="#00f0ff"/>
-              </svg>
-            </div>
-            <div>
-              <div class="g-kicker">CS Tactical Replica • 5v5 AI</div>
-              <h3>RED CS: Tactical Arena</h3>
-            </div>
-          </div>
-          <div class="sub" style="margin-top:10px;">HP/Броня, оръжия (1 Пистолет, 2 Автомат, 3 Снайпер), укрития, раунди и стрелба с мишка/WASD.</div>
-        </div>
-        <button class="start-btn" type="button" onclick="launchMode(event, 'RANGE')">▶ START GAME</button>
-      </div>
-
-      <div class="g-card" id="card-CARDS" onclick="launchMode(event, 'CARDS')">
-        <div>
-          <div class="card-head">
-            <div class="brutal-icon">
-              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ff1844" stroke-width="2">
-                <rect x="5" y="3" width="12" height="17" rx="2" stroke="#fff"/>
-                <path d="M11 8c-1.5-1.5-4-.5-4 1.5 0 2 4 4.5 4 4.5s4-2.5 4-4.5c0-2-2.5-3-4-1.5z" fill="#ff1844"/>
-              </svg>
-            </div>
-            <div>
-              <div class="g-kicker">Cyber Casino • 21</div>
-              <h3>RED КАРТИ: 21</h3>
-            </div>
-          </div>
-          <div class="sub" style="margin-top:10px;">Тегли карта или спри срещу дилъра до 21.</div>
-        </div>
-        <button class="start-btn" type="button" onclick="launchMode(event, 'CARDS')">▶ START GAME</button>
-      </div>
-
-      <div class="g-card" id="card-CHESS" onclick="launchMode(event, 'CHESS')">
-        <div>
-          <div class="card-head">
-            <div class="brutal-icon">
-              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2">
-                <path d="M6 20h12M7 17h10l-1-9-4 3-4-3-1 9z" stroke="#fff"/>
-              </svg>
-            </div>
-            <div>
-              <div class="g-kicker">Tactical 8x8 • Chess</div>
-              <h3>RED ШАХ</h3>
-            </div>
-          </div>
-          <div class="sub" style="margin-top:10px;">Класическа дъска 8x8 — цъкаш фигура и квадрат, противникът отговаря.</div>
-        </div>
-        <button class="start-btn" type="button" onclick="launchMode(event, 'CHESS')">▶ START GAME</button>
-      </div>
-
-      <div class="g-card" id="card-BELOT" onclick="launchMode(event, 'BELOT')">
-        <div>
-          <div class="card-head">
-            <div class="brutal-icon">
-              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#00ff9d" stroke-width="2">
-                <path d="M12 3C9 7 6 9.5 6 12.5a3.5 3.5 0 006 2.4 3.5 3.5 0 006-2.4C18 9.5 15 7 12 3z" fill="#00ff9d"/>
-              </svg>
-            </div>
-            <div>
-              <div class="g-kicker">Trump Deck • Belot</div>
-              <h3>RED БЕЛОТ</h3>
-            </div>
-          </div>
-          <div class="sub" style="margin-top:10px;">Ръка с коз, битка на карти и трупане на точки.</div>
-        </div>
-        <button class="start-btn" type="button" onclick="launchMode(event, 'BELOT')">▶ START GAME</button>
+      <div class="group">
+        <button class="btn-sec btn-wpn" id="wpn-pistol" type="button" onclick="setWeapon('pistol')">[1] Пистолет</button>
+        <button class="btn-sec btn-wpn active" id="wpn-ak" type="button" onclick="setWeapon('ak')">[2] AK Автомат</button>
+        <button class="btn-sec btn-wpn" id="wpn-awp" type="button" onclick="setWeapon('awp')">[3] AWP Снайпер</button>
+        <button class="btn-sec" type="button" onclick="reloadMag()">[R] Презареди</button>
       </div>
     </div>
 
-    <div class="deck" id="gameDeck" tabindex="0">
-      <div class="deck-top">
-        <div>
-          <strong id="activeTitle" style="font-size:1.15rem; color:var(--cyan);">🎯 RED CS: Tactical Arena</strong>
-          <div class="sub" id="activeHint">WASD / Стрелки за движение, мишка за прицел и стрелба (задръж за автомат), 1/2/3 за оръжие, R за презареждане.</div>
-        </div>
-        <div class="deck-actions">
-          <button class="btn-sec" type="button" onclick="startGame(currentMode)">↻ Рестарт</button>
-          <button class="btn-sec" type="button" onclick="toggleFullscreen()">⛶ Пълен екран</button>
-        </div>
-      </div>
+    <canvas id="arena" width="1180" height="500"></canvas>
 
-      <div class="weapon-bar show" id="weaponBar">
-        <button class="w-btn" id="w-pistol" type="button" onclick="selectWeapon('pistol')">[1] USP / Пистолет</button>
-        <button class="w-btn active" id="w-ak" type="button" onclick="selectWeapon('ak')">[2] AK-47 / Автомат</button>
-        <button class="w-btn" id="w-awp" type="button" onclick="selectWeapon('awp')">[3] AWP / Снайпер</button>
-        <button class="w-btn" type="button" onclick="reloadWeapon()">[R] Презареди</button>
-      </div>
-
-      <canvas id="stage" width="1180" height="470"></canvas>
-
-      <div class="board-panel" id="panel-CARDS">
-        <div class="hud-readout" id="bjStatus">Твоите карти срещу дилъра</div>
-        <div class="sub" style="margin-top:8px;">Дилър:</div>
-        <div class="cards-row" id="bjDealerCards"></div>
-        <div class="sub">Ти:</div>
-        <div class="cards-row" id="bjPlayerCards"></div>
-        <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
-          <button type="button" onclick="bjHit()">Тегли карта</button>
-          <button class="btn-sec" type="button" onclick="bjStand()">Спри</button>
-          <button class="btn-sec" type="button" onclick="initBlackjack()">Ново раздаване</button>
-        </div>
-      </div>
-
-      <div class="board-panel" id="panel-CHESS">
-        <div class="hud-readout" id="chessStatus">Твой ход (Бели) — цъкни фигура и после квадрат</div>
-        <div class="chess-grid" id="chessBoard"></div>
-      </div>
-
-      <div class="board-panel" id="panel-BELOT">
-        <div class="hud-readout" id="belotStatus">Коз: ♠ | Цъкни карта от ръката си</div>
-        <div class="sub" style="margin-top:10px;">На масата:</div>
-        <div class="cards-row" id="belotTableCards"></div>
-        <div class="sub">Твоята ръка:</div>
-        <div class="cards-row" id="belotHand"></div>
-        <div style="margin-top:12px;">
-          <button class="btn-sec" type="button" onclick="initBelot()">Ново раздаване белот</button>
-        </div>
-      </div>
-
-      <div class="hud-bar">
-        <div class="hud-readout" id="hud">HP: 100 | ARMOR: 100 | ТОЧКИ: 0 | РАУНД: 1</div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <input type="text" id="playerName" value="ADMIRALERROR" placeholder="Играч" style="width:170px;" />
-          <button type="button" onclick="saveScore()">Запиши резултат</button>
-        </div>
+    <div class="hud">
+      <div class="hud-stat" id="hudLeft">HP: 100 | Оръжие: AK Автомат (30/30) | Мап: DUST MIRAGE</div>
+      <div class="hud-score" id="hudRight">УБИЙСТВА: 0 | СМЪРТИ: 0 | Живи играчи в мапа: 1</div>
+      <div class="group">
+        <button type="button" onclick="saveScore()">Запиши резултат</button>
       </div>
     </div>
 
     <div class="bottom-grid">
       <div class="panel">
         <h3>🏆 Класация REDSOFTWAREGAME</h3>
-        <div id="scoresList">Зареждане...</div>
+        <div id="scoresBox">Зареждане...</div>
       </div>
       <div class="panel">
-        <h3>⚡ Render Engine Config</h3>
+        <h3>🎮 Управление & 10v10 Механика</h3>
         <div class="sub">
-          <strong>RED SOFTWARE TEAM LTD</strong> · Zero-dependency Node.js<br/><br/>
-          <strong>Build Command:</strong> <code>echo ok</code><br/>
-          <strong>Start Command:</strong> <code>node server.js</code><br/>
-          <strong>Health Endpoint:</strong> <code>/api/health</code>
+          • <strong>WASD / Стрелки</strong>: движение · <strong>Мишка</strong>: прицел и стрелба (задръж за автомат).<br/>
+          • <strong>1 / 2 / 3</strong>: смяна на оръжие · <strong>R</strong>: презареждане.<br/>
+          • Всеки отбор има <strong>10 слота</strong> (ти + съюзници срещу 10 противника). Ако влезе жив човек, заема слот на мястото на бот. При убийство следва <strong>респаун</strong>.
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    // --- 4D BACKGROUND ---
-    const bgCanvas = document.getElementById('bg4d');
-    const bgCtx = bgCanvas.getContext('2d');
-    let bgW = 0, bgH = 0, bgTick = 0;
-    const stars4D = [];
-    function resizeBg() {
-      bgW = bgCanvas.width = window.innerWidth;
-      bgH = bgCanvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resizeBg);
-    resizeBg();
-    for (let i = 0; i < 85; i++) {
-      stars4D.push({
-        x: (Math.random() - 0.5) * 2000,
-        y: (Math.random() - 0.5) * 2000,
-        z: Math.random() * 1400 + 100,
-        color: i % 3 === 0 ? '#ff1844' : (i % 3 === 1 ? '#00f0ff' : '#00ff9d')
-      });
-    }
-    function render4DBackground() {
-      bgTick += 0.018;
-      bgCtx.fillStyle = 'rgba(3, 4, 8, 0.36)';
-      bgCtx.fillRect(0, 0, bgW, bgH);
-      const cx = bgW / 2 + Math.sin(bgTick * 0.7) * 55;
-      const cy = bgH / 2 + Math.cos(bgTick * 0.5) * 35;
-
-      bgCtx.strokeStyle = 'rgba(255, 24, 68, 0.14)';
-      bgCtx.lineWidth = 1;
-      for (let i = -8; i <= 8; i++) {
-        bgCtx.beginPath();
-        bgCtx.moveTo(cx + i * 45, cy);
-        bgCtx.lineTo(cx + i * 240, bgH);
-        bgCtx.stroke();
-      }
-      for (let r = 1; r <= 7; r++) {
-        const y = cy + Math.pow((r + (bgTick % 1)) / 8, 2.1) * (bgH - cy);
-        bgCtx.beginPath();
-        bgCtx.moveTo(0, y);
-        bgCtx.lineTo(bgW, y);
-        bgCtx.stroke();
-      }
-      for (const s of stars4D) {
-        s.z -= 6.5;
-        if (s.z <= 20) s.z = 1400;
-        const k = 420 / s.z;
-        const px = cx + s.x * k;
-        const py = cy + s.y * k;
-        const size = Math.max(1.2, (1 - s.z / 1400) * 4.2);
-        bgCtx.fillStyle = s.color;
-        bgCtx.fillRect(px, py, size, size);
-      }
-      requestAnimationFrame(render4DBackground);
-    }
-    render4DBackground();
-
-    // --- AUDIO & FULLSCREEN ---
-    const canvas = document.getElementById('stage');
+    const canvas = document.getElementById('arena');
     const ctx = canvas.getContext('2d');
-    const hud = document.getElementById('hud');
-    const activeTitle = document.getElementById('activeTitle');
-    const activeHint = document.getElementById('activeHint');
-    const scoresList = document.getElementById('scoresList');
-    const weaponBar = document.getElementById('weaponBar');
+    const hudLeft = document.getElementById('hudLeft');
+    const hudRight = document.getElementById('hudRight');
+    const scoresBox = document.getElementById('scoresBox');
 
-    let soundEnabled = true;
+    const MAPS_DATA = {
+      DUST_MIRAGE: {
+        label: 'DUST MIRAGE',
+        floor: '#1a1510',
+        grid: 'rgba(255, 190, 90, 0.08)',
+        wall: '#4a3724',
+        wallBorder: '#e0a96d',
+        walls: [
+          { x: 290, y: 110, w: 65, h: 105 },
+          { x: 560, y: 205, w: 60, h: 90 },
+          { x: 825, y: 280, w: 65, h: 105 }
+        ]
+      },
+      NUCLEAR_LAB: {
+        label: 'NUCLEAR LAB',
+        floor: '#0b1817',
+        grid: 'rgba(0, 255, 157, 0.08)',
+        wall: '#153b37',
+        wallBorder: '#00ff9d',
+        walls: [
+          { x: 310, y: 270, w: 70, h: 95 },
+          { x: 560, y: 110, w: 60, h: 95 },
+          { x: 800, y: 130, w: 70, h: 100 }
+        ]
+      },
+      CYBER_YARD: {
+        label: 'CYBER YARD',
+        floor: '#0c0f1e',
+        grid: 'rgba(0, 240, 255, 0.09)',
+        wall: '#1b2342',
+        wallBorder: '#00f0ff',
+        walls: [
+          { x: 270, y: 140, w: 60, h: 85 },
+          { x: 460, y: 285, w: 70, h: 85 },
+          { x: 670, y: 120, w: 70, h: 85 },
+          { x: 860, y: 275, w: 60, h: 95 }
+        ]
+      }
+    };
+
+    const WEAPONS = {
+      pistol: { name: 'Пистолет', mag: 15, dmg: 35, cd: 13, color: '#ffcc00' },
+      ak: { name: 'AK Автомат', mag: 30, dmg: 38, cd: 7, color: '#ff1844' },
+      awp: { name: 'AWP Снайпер', mag: 5, dmg: 110, cd: 34, color: '#00f0ff' }
+    };
+
+    let currentMap = 'DUST_MIRAGE';
+    let myTeam = 'RED';
+    let weaponKey = 'ak';
+    let mag = 30;
+    let cooldown = 0;
+    let soundOn = true;
     let audioCtx = null;
-    function beep(freq = 520, dur = 0.08, type = 'triangle', gainVal = 0.06) {
-      if (!soundEnabled) return;
+
+    let myId = 'LOCAL';
+    let remotePeers = [];
+    let ws = null;
+
+    let me = { x: 130, y: 245, w: 28, h: 28, angle: 0, hp: 100, alive: true, respawnTimer: 0 };
+    let kills = 0;
+    let deaths = 0;
+    let units = []; // 10 RED + 10 BLUE слота (включва и играча)
+    let tracers = [];
+    let sparks = [];
+    const keys = {};
+    const mouse = { x: canvas.width / 2, y: canvas.height / 2, down: false };
+
+    function beep(freq = 500, dur = 0.06, type = 'square', vol = 0.04) {
+      if (!soundOn) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -643,7 +277,7 @@
         const gain = audioCtx.createGain();
         osc.type = type;
         osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
@@ -651,389 +285,143 @@
         osc.stop(audioCtx.currentTime + dur);
       } catch {}
     }
+
     function toggleSound() {
-      soundEnabled = !soundEnabled;
-      document.getElementById('soundToggle').textContent = soundEnabled ? '🔊 Звук: ВКЛ' : '🔇 Звук: ИЗКЛ';
-    }
-    function toggleFullscreen() {
-      const el = document.getElementById('gameDeck');
-      if (!document.fullscreenElement) el.requestFullscreen?.().catch(() => {});
-      else document.exitFullscreen?.().catch(() => {});
+      soundOn = !soundOn;
+      document.getElementById('soundBtn').textContent = soundOn ? '🔊 Звук: ВКЛ' : '🔇 Звук: ИЗКЛ';
     }
 
-    // --- CS WEAPONS & ARENA ---
-    const WEAPONS = {
-      pistol: { name: 'USP Пистолет', mag: 15, dmg: 34, fireRate: 14, spread: 0.03, color: '#ffcc00' },
-      ak: { name: 'AK-47 Автомат', mag: 30, dmg: 38, fireRate: 7, spread: 0.08, color: '#ff1844' },
-      awp: { name: 'AWP Снайпер', mag: 5, dmg: 115, fireRate: 36, spread: 0.005, color: '#00f0ff' }
-    };
-    let weaponKey = 'ak';
-    let magAmmo = 30;
-    let fireCooldown = 0;
-    let hp = 100;
-    let armor = 100;
-    let roundNum = 1;
-
-    const CS_WALLS = [
-      { x: 340, y: 110, w: 48, h: 105 },
-      { x: 560, y: 245, w: 60, h: 95 },
-      { x: 790, y: 115, w: 50, h: 115 }
-    ];
-
-    function selectWeapon(key) {
+    function setWeapon(key) {
       if (!WEAPONS[key]) return;
       weaponKey = key;
-      magAmmo = WEAPONS[key].mag;
-      ['pistol', 'ak', 'awp'].forEach(k => {
-        document.getElementById('w-' + k)?.classList.toggle('active', k === key);
-      });
-      beep(680, 0.06);
+      mag = WEAPONS[key].mag;
+      ['pistol', 'ak', 'awp'].forEach(k => document.getElementById('wpn-' + k)?.classList.toggle('active', k === key));
+      beep(660, 0.05);
       updateHud();
     }
 
-    function reloadWeapon() {
-      magAmmo = WEAPONS[weaponKey].mag;
-      beep(460, 0.12, 'triangle', 0.05);
+    function reloadMag() {
+      mag = WEAPONS[weaponKey].mag;
+      beep(430, 0.1, 'triangle', 0.04);
       updateHud();
     }
 
-    // --- MODES ---
-    const META = {
-      GTA: { title: '🎮 RED GTA: Neon City', hint: 'WASD / Стрелки или кликни/дръж в арената за движение. Space/Shift за турбо.' },
-      MINECRAFT: { title: '⛏️ RED CRAFT: Voxel', hint: 'WASD / Стрелки за движение, кликни върху блоковете за добив на енергия.' },
-      CARS: { title: '🏎️ RED DRIFT: Highway', hint: 'WASD / Стрелки или кликни/дръж в арената за смяна на лента.' },
-      RANGE: { title: '🎯 RED CS: Tactical Arena', hint: 'WASD за движение, мишка за прицел и стрелба (задръж за автомат), 1/2/3 оръжия, R презареждане.' },
-      CARDS: { title: '🃏 RED КАРТИ: 21', hint: 'Тегли карта или спри срещу дилъра до 21.' },
-      CHESS: { title: '♟️ RED ШАХ', hint: 'Цъкни бяла фигура и после целеви квадрат.' },
-      BELOT: { title: '🂡 RED БЕЛОТ', hint: 'Избери карта от ръката си — печели по-силната карта или козът.' }
-    };
-
-    const CANVAS_MODES = ['GTA', 'MINECRAFT', 'CARS', 'RANGE'];
-    let currentMode = 'RANGE';
-    let score = 0;
-    let level = 1;
-    let alive = true;
-    let tick = 0;
-    let shake = 0;
-    let laserShots = [];
-    let particles = [];
-    let trail = [];
-    const keys = {};
-    const pointer = { x: canvas.width / 2, y: canvas.height / 2, active: false };
-
-    let player = { x: 140, y: 235, w: 34, h: 34, angle: 0, speed: 4.3 };
-    let targetItem = { x: 860, y: 230, r: 14 };
-    let bots = [];
-    let blocks = [];
-    let roadLines = [];
-
-    function spawnSparks(x, y, color, count = 16) {
-      for (let i = 0; i < count; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const spd = 1.6 + Math.random() * 4.8;
-        particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 24 + Math.random() * 14, color });
-      }
-    }
-
-    function initRoadLines() {
-      roadLines = [];
-      for (let x = 0; x < canvas.width; x += 84) roadLines.push(x);
-    }
-
-    function initBlocks() {
-      blocks = [];
-      for (let r = 0; r < 7; r++) {
-        for (let c = 0; c < 15; c++) {
-          if (Math.random() < 0.3) {
-            blocks.push({ x: 110 + c * 66, y: 44 + r * 54, size: 44, type: Math.random() < 0.38 ? 'ore' : 'stone', hp: 1 });
-          }
-        }
-      }
-    }
-
-    function spawnCsRound() {
-      hp = 100;
-      armor = 100;
-      magAmmo = WEAPONS[weaponKey].mag;
-      player.x = 135;
-      player.y = 220;
-      bots = [];
-      const enemyCount = Math.min(6, 3 + roundNum);
-      for (let i = 0; i < enemyCount; i++) {
-        bots.push({
-          x: 650 + (i % 3) * 145,
-          y: 75 + i * 62,
-          w: 34,
-          h: 34,
-          hp: 100,
-          alive: true,
-          vx: (i % 2 === 0 ? -1.4 : 1.4),
-          vy: (i % 2 === 0 ? 1.2 : -1.2),
-          shootTimer: 45 + i * 22
-        });
-      }
-    }
-
-    function initBots() {
-      if (currentMode === 'RANGE') {
-        spawnCsRound();
-        return;
-      }
-      bots = [];
-      const count = 3 + Math.min(6, level);
-      for (let i = 0; i < count; i++) {
-        if (currentMode === 'CARS') {
-          const lanes = [90, 175, 260, 345];
-          bots.push({ x: 560 + i * 170, y: lanes[i % lanes.length] - 12, w: 62, h: 26, vx: -(2.8 + level * 0.45), vy: 0 });
-        } else {
-          bots.push({
-            x: 440 + i * 120, y: 60 + ((i * 84) % 310), w: 36, h: 24,
-            vx: (i % 2 === 0 ? -1 : 1) * (1.9 + level * 0.28),
-            vy: (i % 2 === 0 ? 1.5 : -1.5)
-          });
-        }
-      }
-    }
-
-    // --- КАРТИ 21 ---
-    const SUITS = ['♠', '♥', '♦', '♣'];
-    const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
-    let deck = [], bjPlayer = [], bjDealer = [], bjOver = false;
-    function newDeck() {
-      const d = [];
-      for (const s of SUITS) for (const r of RANKS) d.push({ s, r, red: s === '♥' || s === '♦' });
-      return d.sort(() => Math.random() - 0.5);
-    }
-    function cardVal(cards) {
-      let sum = 0, aces = 0;
-      for (const c of cards) {
-        if (c.r === 'A') { sum += 11; aces++; }
-        else if (['K', 'Q', 'J', '10'].includes(c.r)) sum += 10;
-        else sum += Number(c.r);
-      }
-      while (sum > 21 && aces > 0) { sum -= 10; aces--; }
-      return sum;
-    }
-    function renderCardsBox(el, cards) {
-      el.innerHTML = cards.map(c => `<div class="playing-card ${c.red ? 'red' : ''}">${c.r}${c.s}</div>`).join('');
-    }
-    function initBlackjack() {
-      deck = newDeck(); bjOver = false;
-      bjPlayer = [deck.pop(), deck.pop()]; bjDealer = [deck.pop(), deck.pop()];
-      renderCardsBox(document.getElementById('bjDealerCards'), bjDealer);
-      renderCardsBox(document.getElementById('bjPlayerCards'), bjPlayer);
-      document.getElementById('bjStatus').textContent = `Ти: ${cardVal(bjPlayer)} | Дилър: ${cardVal(bjDealer)}`;
-    }
-    function bjHit() {
-      if (bjOver) return;
-      beep(620, 0.07); bjPlayer.push(deck.pop());
-      renderCardsBox(document.getElementById('bjPlayerCards'), bjPlayer);
-      const pv = cardVal(bjPlayer);
-      if (pv > 21) { bjOver = true; beep(180, 0.2, 'sawtooth'); document.getElementById('bjStatus').textContent = `Над 21 (${pv}) — загуби рунда`; }
-      else document.getElementById('bjStatus').textContent = `Ти: ${pv} | Дилър: ${cardVal(bjDealer)}`;
-    }
-    function bjStand() {
-      if (bjOver) return;
-      while (cardVal(bjDealer) < 17) bjDealer.push(deck.pop());
-      renderCardsBox(document.getElementById('bjDealerCards'), bjDealer);
-      const pv = cardVal(bjPlayer), dv = cardVal(bjDealer);
-      bjOver = true;
-      if (dv > 21 || pv > dv) { score += 25; updateHud(); beep(880, 0.14); document.getElementById('bjStatus').textContent = `Победа! Ти: ${pv}, Дилър: ${dv} (+25 точки)`; }
-      else if (pv === dv) document.getElementById('bjStatus').textContent = `Равенство (${pv} : ${dv})`;
-      else { beep(200, 0.18, 'sawtooth'); document.getElementById('bjStatus').textContent = `Дилърът печели (${dv} срещу ${pv})`; }
-    }
-
-    // --- ШАХ ---
-    const START_BOARD = [
-      ['♜','♞','♝','♛','♚','♝','♞','♜'],
-      ['♟','♟','♟','♟','♟','♟','♟','♟'],
-      ['','','','','','','',''],
-      ['','','','','','','',''],
-      ['','','','','','','',''],
-      ['','','','','','','',''],
-      ['♙','♙','♙','♙','♙','♙','♙','♙'],
-      ['♖','♘','♗','♕','♔','♗','♘','♖']
-    ];
-    const WHITE_PIECES = new Set(['♖','♘','♗','♕','♔','♙']);
-    const BLACK_PIECES = new Set(['♜','♞','♝','♛','♚','♟']);
-    let board = [], selectedSq = null;
-    function initChess() {
-      board = START_BOARD.map(r => [...r]); selectedSq = null;
-      document.getElementById('chessStatus').textContent = 'Твой ход (Бели) — цъкни фигура и после квадрат';
-      renderChess();
-    }
-    function renderChess() {
-      const el = document.getElementById('chessBoard'); el.innerHTML = '';
-      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
-        const div = document.createElement('div');
-        const isSel = selectedSq && selectedSq.r === r && selectedSq.c === c;
-        div.className = `sq ${(r + c) % 2 === 0 ? 'light' : 'dark'} ${isSel ? 'selected' : ''}`;
-        div.textContent = board[r][c];
-        div.onclick = () => clickChessSq(r, c);
-        el.appendChild(div);
-      }
-    }
-    function clickChessSq(r, c) {
-      const piece = board[r][c];
-      if (!selectedSq) { if (WHITE_PIECES.has(piece)) { selectedSq = { r, c }; beep(540, 0.05); renderChess(); } return; }
-      if (selectedSq.r === r && selectedSq.c === c) { selectedSq = null; renderChess(); return; }
-      const moving = board[selectedSq.r][selectedSq.c];
-      if (WHITE_PIECES.has(piece)) { selectedSq = { r, c }; renderChess(); return; }
-      if (BLACK_PIECES.has(piece)) { score += 15; updateHud(); beep(760, 0.1); }
-      board[r][c] = moving; board[selectedSq.r][selectedSq.c] = ''; selectedSq = null; renderChess();
-      const blackMoves = [];
-      for (let br = 0; br < 8; br++) for (let bc = 0; bc < 8; bc++) if (BLACK_PIECES.has(board[br][bc])) {
-        for (const [dr, dc] of [[1,0],[1,1],[1,-1],[-1,0]]) {
-          const nr = br + dr, nc = bc + dc;
-          if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && !BLACK_PIECES.has(board[nr][nc])) blackMoves.push({ br, bc, nr, nc, cap: WHITE_PIECES.has(board[nr][nc]) });
-        }
-      }
-      if (blackMoves.length) {
-        const chosen = blackMoves.find(m => m.cap) || blackMoves[Math.floor(Math.random() * blackMoves.length)];
-        board[chosen.nr][chosen.nc] = board[chosen.br][chosen.bc]; board[chosen.br][chosen.bc] = ''; renderChess();
-      }
-    }
-
-    // --- БЕЛОТ ---
-    const BELOT_RANKS = ['7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
-    const BELOT_POWER = { '7': 1, '8': 2, '9': 3, '10': 5, 'J': 6, 'Q': 4, 'K': 7, 'A': 8 };
-    const BELOT_PTS = { '7': 0, '8': 0, '9': 0, '10': 10, 'J': 2, 'Q': 3, 'K': 4, 'A': 11 };
-    let belotTrump = '♠', belotHand = [], belotBotHand = [], belotTable = [];
-    function initBelot() {
-      const deckB = [];
-      for (const s of SUITS) for (const r of BELOT_RANKS) deckB.push({ s, r, red: s === '♥' || s === '♦' });
-      deckB.sort(() => Math.random() - 0.5);
-      belotTrump = SUITS[Math.floor(Math.random() * SUITS.length)];
-      belotHand = deckB.slice(0, 6); belotBotHand = deckB.slice(6, 12); belotTable = [];
-      document.getElementById('belotStatus').textContent = `Коз: ${belotTrump} | Цъкни карта от ръката си`;
-      renderBelot();
-    }
-    function playBelotCard(idx) {
-      if (!belotHand.length) return;
-      const myCard = belotHand.splice(idx, 1)[0];
-      const botCard = belotBotHand.pop() || { s: '♣', r: '7', red: false };
-      belotTable = [myCard, botCard];
-      const myTrump = myCard.s === belotTrump, botTrump = botCard.s === belotTrump;
-      let won = false;
-      if (myTrump && !botTrump) won = true;
-      else if (!myTrump && botTrump) won = false;
-      else if (myCard.s === botCard.s) won = BELOT_POWER[myCard.r] >= BELOT_POWER[botCard.r];
-      else won = true;
-      const pts = BELOT_PTS[myCard.r] + BELOT_PTS[botCard.r] + 10;
-      if (won) { score += pts; updateHud(); beep(820, 0.12); document.getElementById('belotStatus').textContent = `Взе ръката с ${myCard.r}${myCard.s} срещу ${botCard.r}${botCard.s} (+${pts} точки) | Коз: ${belotTrump}`; }
-      else { beep(240, 0.14, 'sawtooth'); document.getElementById('belotStatus').textContent = `Противникът взе ръката (${botCard.r}${botCard.s} срещу ${myCard.r}${myCard.s}) | Коз: ${belotTrump}`; }
-      if (!belotHand.length) initBelot(); else renderBelot();
-    }
-    function renderBelot() {
-      renderCardsBox(document.getElementById('belotTableCards'), belotTable);
-      document.getElementById('belotHand').innerHTML = belotHand.map((c, i) =>
-        `<div class="playing-card ${c.red ? 'red' : ''}" onclick="playBelotCard(${i})">${c.r}${c.s}</div>`
-      ).join('');
-    }
-
-    function launchMode(e, mode) {
-      if (e) e.stopPropagation();
-      startGame(mode, true);
-    }
-
-    function startGame(mode, shouldScroll = false) {
-      currentMode = mode;
-      alive = true;
-      shake = 0;
-      roundNum = 1;
-      laserShots = [];
-      particles = [];
-      trail = [];
-      pointer.active = false;
-      if (CANVAS_MODES.includes(mode)) { score = 0; level = 1; }
-      player = { x: 140, y: 235, w: 34, h: 34, angle: 0, speed: 4.3 };
-      targetItem = { x: 860, y: 230, r: 14 };
-      beep(700, 0.09);
-
-      weaponBar.classList.toggle('show', mode === 'RANGE');
-
-      document.querySelectorAll('.g-card').forEach(el => {
-        el.classList.remove('active');
-        const btn = el.querySelector('.start-btn');
-        if (btn) btn.textContent = '▶ START GAME';
-      });
-      const activeCard = document.getElementById('card-' + mode);
-      if (activeCard) {
-        activeCard.classList.add('active');
-        const btn = activeCard.querySelector('.start-btn');
-        if (btn) btn.textContent = '⚡ АКТИВНА // RESTART';
-      }
-
-      activeTitle.textContent = META[mode].title;
-      activeHint.textContent = META[mode].hint;
-
-      const isCanvas = CANVAS_MODES.includes(mode);
-      canvas.style.display = isCanvas ? 'block' : 'none';
-      ['CARDS', 'CHESS', 'BELOT'].forEach(m => {
-        const p = document.getElementById('panel-' + m);
-        if (p) p.className = 'board-panel' + (mode === m ? ' active' : '');
-      });
-
-      if (isCanvas) { initRoadLines(); initBlocks(); initBots(); }
-      else if (mode === 'CARDS') initBlackjack();
-      else if (mode === 'CHESS') initChess();
-      else if (mode === 'BELOT') initBelot();
+    function switchTeam() {
+      myTeam = myTeam === 'RED' ? 'BLUE' : 'RED';
+      document.getElementById('teamBtn').textContent = myTeam === 'RED' ? 'Отбор: RED (T)' : 'Отбор: BLUE (CT)';
+      build10v10Roster();
+      respawnMe();
       updateHud();
-
-      const deck = document.getElementById('gameDeck');
-      deck.focus({ preventScroll: true });
-      if (shouldScroll) deck.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    function updateHud() {
-      if (currentMode === 'RANGE') {
-        hud.textContent = `HP: ${Math.max(0, hp)} | ARMOR: ${Math.max(0, armor)} | ${WEAPONS[weaponKey].name} (${magAmmo}/${WEAPONS[weaponKey].mag}) | ТОЧКИ: ${score} | РАУНД: ${roundNum}`;
-      } else if (CANVAS_MODES.includes(currentMode)) {
-        hud.textContent = `ТОЧКИ: ${score} | НИВО: ${level} | СТАТУС: ${alive ? '4D LIVE' : 'КРАЙ (Цъкни START)'}`;
-      } else {
-        hud.textContent = `ТОЧКИ: ${score} | РЕЖИМ: ${currentMode} | СТАТУС: АКТИВЕН`;
-      }
+    function changeMap(mapName) {
+      if (!MAPS_DATA[mapName]) return;
+      currentMap = mapName;
+      Object.keys(MAPS_DATA).forEach(m => document.getElementById('map-' + m)?.classList.toggle('active', m === mapName));
+      build10v10Roster();
+      respawnMe();
+      beep(740, 0.07);
+      updateHud();
     }
 
-    function hit(a, b) {
+    function respawnMe() {
+      me.hp = 100;
+      me.alive = true;
+      me.respawnTimer = 0;
+      me.x = myTeam === 'RED' ? 110 + Math.random() * 90 : canvas.width - 140 - Math.random() * 90;
+      me.y = 70 + Math.random() * (canvas.height - 140);
+      mag = WEAPONS[weaponKey].mag;
+    }
+
+    function spawnBot(team, idx) {
+      const isRed = team === 'RED';
+      return {
+        id: `${team}_BOT_${idx}`,
+        name: `${isRed ? 'T' : 'CT'}-Bot${idx + 1}`,
+        team,
+        x: isRed ? 95 + Math.random() * 140 : canvas.width - 235 + Math.random() * 140,
+        y: 55 + Math.random() * (canvas.height - 110),
+        w: 26,
+        h: 26,
+        vx: (Math.random() - 0.5) * 2.4,
+        vy: (Math.random() - 0.5) * 2.4,
+        angle: isRed ? 0 : Math.PI,
+        hp: 100,
+        alive: true,
+        respawnTimer: 0,
+        cd: 25 + Math.floor(Math.random() * 45)
+      };
+    }
+
+    // 10 в RED и 10 в BLUE: живите хора заемат слотове вместо ботове
+    function build10v10Roster() {
+      const redHumanCount = (myTeam === 'RED' ? 1 : 0) + remotePeers.filter(p => p.team === 'RED').length;
+      const blueHumanCount = (myTeam === 'BLUE' ? 1 : 0) + remotePeers.filter(p => p.team === 'BLUE').length;
+      const redBotsNeeded = Math.max(0, 10 - redHumanCount);
+      const blueBotsNeeded = Math.max(0, 10 - blueHumanCount);
+
+      const nextUnits = [];
+      for (let i = 0; i < redBotsNeeded; i++) nextUnits.push(spawnBot('RED', i));
+      for (let i = 0; i < blueBotsNeeded; i++) nextUnits.push(spawnBot('BLUE', i));
+      units = nextUnits;
+    }
+
+    function hitsRect(a, b) {
       return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
     }
 
-    function fireCsShot(mx, my) {
-      if (!alive || fireCooldown > 0) return;
-      if (magAmmo <= 0) {
-        beep(160, 0.12, 'sawtooth');
+    function blockedByWall(box) {
+      for (const w of MAPS_DATA[currentMap].walls) {
+        if (hitsRect(box, w)) return true;
+      }
+      return false;
+    }
+
+    function addSparks(x, y, color, count = 10) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 1.5 + Math.random() * 4;
+        sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 16, color });
+      }
+    }
+
+    function fireWeapon() {
+      if (!me.alive || cooldown > 0) return;
+      if (mag <= 0) {
+        beep(170, 0.1, 'sawtooth');
         return;
       }
       const wpn = WEAPONS[weaponKey];
-      magAmmo--;
-      fireCooldown = wpn.fireRate;
-      shake = weaponKey === 'awp' ? 9 : 4;
+      mag--;
+      cooldown = wpn.cd;
+      const px = me.x + me.w / 2;
+      const py = me.y + me.h / 2;
+      const ang = Math.atan2(mouse.y - py, mouse.x - px);
+      const tx = px + Math.cos(ang) * 1100;
+      const ty = py + Math.sin(ang) * 1100;
 
-      const px = player.x + player.w / 2;
-      const py = player.y + player.h / 2;
-      const baseAngle = Math.atan2(my - py, mx - px);
-      const shotAngle = baseAngle + (Math.random() - 0.5) * wpn.spread * 2;
-      const endX = px + Math.cos(shotAngle) * 1100;
-      const endY = py + Math.sin(shotAngle) * 1100;
+      tracers.push({ x1: px, y1: py, x2: tx, y2: ty, color: wpn.color, life: 5 });
+      beep(weaponKey === 'awp' ? 230 : 860, 0.05, 'square', 0.035);
 
-      laserShots.push({ x1: px, y1: py, x2: endX, y2: endY, color: wpn.color, life: 6 });
-      beep(weaponKey === 'awp' ? 240 : 880, 0.06, 'square', 0.045);
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: 'shot', x1: px, y1: py, x2: tx, y2: ty, color: wpn.color }));
+      }
 
-      for (const b of bots) {
-        if (!b.alive) continue;
-        // Проверка на линията на изстрела срещу квадрата на бота
-        for (let t = 0.05; t <= 1; t += 0.03) {
-          const sx = px + (endX - px) * t;
-          const sy = py + (endY - py) * t;
-          if (sx >= b.x && sx <= b.x + b.w && sy >= b.y && sy <= b.y + b.h) {
-            b.hp -= wpn.dmg;
-            spawnSparks(sx, sy, wpn.color, 10);
-            if (b.hp <= 0) {
-              b.alive = false;
-              score += 50 * roundNum;
-              spawnSparks(b.x + b.w / 2, b.y + b.h / 2, '#ff1844', 20);
-              beep(960, 0.1);
+      for (const u of units) {
+        if (!u.alive || u.team === myTeam) continue;
+        for (let t = 0.04; t <= 1; t += 0.025) {
+          const sx = px + (tx - px) * t;
+          const sy = py + (ty - py) * t;
+          if (blockedByWall({ x: sx - 2, y: sy - 2, w: 4, h: 4 })) break;
+          if (sx >= u.x && sx <= u.x + u.w && sy >= u.y && sy <= u.y + u.h) {
+            u.hp -= wpn.dmg;
+            addSparks(sx, sy, wpn.color, 8);
+            if (u.hp <= 0) {
+              u.alive = false;
+              u.respawnTimer = 150; // ~2.5 сек респаун
+              kills++;
+              addSparks(u.x + u.w / 2, u.y + u.h / 2, '#ff1844', 18);
+              beep(980, 0.09);
             }
             break;
           }
@@ -1043,318 +431,273 @@
     }
 
     function step() {
-      tick++;
-      if (fireCooldown > 0) fireCooldown--;
-      if (shake > 0.2) shake *= 0.85;
-      laserShots = laserShots.filter(l => --l.life > 0);
-      particles = particles.filter(p => { p.x += p.vx; p.y += p.vy; return --p.life > 0; });
+      if (cooldown > 0) cooldown--;
+      tracers = tracers.filter(t => --t.life > 0);
+      sparks = sparks.filter(s => { s.x += s.vx; s.y += s.vy; return --s.life > 0; });
 
-      if (CANVAS_MODES.includes(currentMode) && alive) {
+      // Респаун на играча
+      if (!me.alive) {
+        me.respawnTimer--;
+        if (me.respawnTimer <= 0) {
+          respawnMe();
+          updateHud();
+        }
+      } else {
         let dx = 0, dy = 0;
         if (keys['KeyW'] || keys['ArrowUp']) dy -= 1;
         if (keys['KeyS'] || keys['ArrowDown']) dy += 1;
         if (keys['KeyA'] || keys['ArrowLeft']) dx -= 1;
         if (keys['KeyD'] || keys['ArrowRight']) dx += 1;
 
-        if (currentMode !== 'RANGE' && dx === 0 && dy === 0 && pointer.active) {
-          const diffX = pointer.x - (player.x + player.w / 2);
-          const diffY = pointer.y - (player.y + player.h / 2);
-          if (Math.hypot(diffX, diffY) > 6) { dx = diffX; dy = diffY; }
-        }
-
         if (dx !== 0 || dy !== 0) {
           const len = Math.hypot(dx, dy);
-          const prevX = player.x, prevY = player.y;
-          player.x += (dx / len) * player.speed;
-          player.y += (dy / len) * player.speed;
-          player.x = Math.max(20, Math.min(canvas.width - player.w - 20, player.x));
-          player.y = Math.max(20, Math.min(canvas.height - player.h - 20, player.y));
-          if (currentMode === 'RANGE') {
-            for (const w of CS_WALLS) {
-              if (hit(player, w)) { player.x = prevX; player.y = prevY; break; }
-            }
+          const nx = Math.max(20, Math.min(canvas.width - me.w - 20, me.x + (dx / len) * 4.2));
+          const ny = Math.max(20, Math.min(canvas.height - me.h - 20, me.y + (dy / len) * 4.2));
+          if (!blockedByWall({ x: nx, y: me.y, w: me.w, h: me.h })) me.x = nx;
+          if (!blockedByWall({ x: me.x, y: ny, w: me.w, h: me.h })) me.y = ny;
+        }
+        me.angle = Math.atan2(mouse.y - (me.y + me.h / 2), mouse.x - (me.x + me.w / 2));
+        if (mouse.down) fireWeapon();
+      }
+
+      // 10v10 ботове (движение, стрелба и респаун)
+      for (const u of units) {
+        if (!u.alive) {
+          u.respawnTimer--;
+          if (u.respawnTimer <= 0) {
+            const fresh = spawnBot(u.team, Math.floor(Math.random() * 10));
+            u.x = fresh.x;
+            u.y = fresh.y;
+            u.hp = 100;
+            u.alive = true;
           }
-          trail.push({ x: player.x + player.w / 2, y: player.y + player.h / 2, life: 14 });
+          continue;
         }
 
-        if (currentMode === 'RANGE') {
-          player.angle = Math.atan2(pointer.y - (player.y + player.h / 2), pointer.x - (player.x + player.w / 2));
-          if (pointer.active && (weaponKey === 'ak' || weaponKey === 'pistol')) {
-            fireCsShot(pointer.x, pointer.y);
-          }
+        if (Math.random() < 0.02) {
+          u.vx = (Math.random() - 0.5) * 2.6;
+          u.vy = (Math.random() - 0.5) * 2.6;
+        }
+        const bx = Math.max(20, Math.min(canvas.width - u.w - 20, u.x + u.vx));
+        const by = Math.max(20, Math.min(canvas.height - u.h - 20, u.y + u.vy));
+        if (!blockedByWall({ x: bx, y: u.y, w: u.w, h: u.h })) u.x = bx; else u.vx *= -1;
+        if (!blockedByWall({ x: u.x, y: by, w: u.w, h: u.h })) u.y = by; else u.vy *= -1;
 
-          for (const b of bots) {
-            if (!b.alive) continue;
-            const bxPrev = b.x, byPrev = b.y;
-            b.x += b.vx; b.y += b.vy;
-            if (b.x < 320 || b.x > canvas.width - b.w - 25) b.vx *= -1;
-            if (b.y < 25 || b.y > canvas.height - b.h - 25) b.vy *= -1;
-            for (const w of CS_WALLS) {
-              if (hit(b, w)) { b.x = bxPrev; b.y = byPrev; b.vx *= -1; b.vy *= -1; break; }
+        u.cd--;
+        if (u.cd <= 0) {
+          u.cd = 45 + Math.floor(Math.random() * 55);
+          // Потенциална цел: играчът (ако е противник) или противников бот
+          if (u.team !== myTeam && me.alive && Math.random() < 0.25) {
+            me.hp -= 12;
+            addSparks(me.x + me.w / 2, me.y + me.h / 2, '#ff1844', 6);
+            if (me.hp <= 0) {
+              me.alive = false;
+              me.respawnTimer = 150;
+              deaths++;
+              beep(160, 0.2, 'sawtooth', 0.06);
             }
-
-            b.shootTimer--;
-            if (b.shootTimer <= 0) {
-              b.shootTimer = Math.max(38, 85 - roundNum * 6);
-              if (Math.random() < 0.55) {
-                let dmg = 8 + roundNum * 2;
-                if (armor > 0) {
-                  const absorbed = Math.min(armor, Math.ceil(dmg * 0.5));
-                  armor -= absorbed;
-                  dmg -= absorbed;
-                }
-                hp -= dmg;
-                shake = 5;
-                beep(190, 0.08, 'sawtooth', 0.04);
-                if (hp <= 0) {
-                  alive = false;
-                  beep(140, 0.25, 'sawtooth', 0.08);
-                }
-                updateHud();
-              }
-            }
-          }
-
-          if (bots.every(b => !b.alive)) {
-            roundNum++;
-            score += 100;
-            beep(940, 0.16);
-            spawnCsRound();
             updateHud();
-          }
-        } else {
-          const boost = (keys['ShiftLeft'] || keys['ShiftRight'] || keys['Space']) ? 1.75 : 1;
-          if (dx !== 0 || dy !== 0) {
-            player.angle = Math.atan2(dy, dx);
-            const len = Math.hypot(dx, dy);
-            player.x += (dx / len) * player.speed * (boost - 1);
-            player.y += (dy / len) * player.speed * (boost - 1);
-            player.x = Math.max(20, Math.min(canvas.width - player.w - 20, player.x));
-            player.y = Math.max(20, Math.min(canvas.height - player.h - 20, player.y));
-          }
-          const itemBox = { x: targetItem.x - targetItem.r, y: targetItem.y - targetItem.r, w: targetItem.r * 2, h: targetItem.r * 2 };
-          if (hit(player, itemBox)) {
-            score += 15 * level;
-            level = 1 + Math.floor(score / 60);
-            spawnSparks(targetItem.x, targetItem.y, '#00ff9d', 18);
-            beep(780, 0.1);
-            targetItem.x = 180 + Math.floor(Math.random() * (canvas.width - 240));
-            targetItem.y = 55 + Math.floor(Math.random() * (canvas.height - 110));
-            initBots();
-            updateHud();
-          }
-          if (currentMode === 'CARS') {
-            for (let i = 0; i < roadLines.length; i++) {
-              roadLines[i] -= 6.5 * boost;
-              if (roadLines[i] < -40) roadLines[i] = canvas.width + 40;
-            }
-          }
-          for (const b of bots) {
-            b.x += b.vx; b.y += b.vy;
-            if (currentMode === 'CARS') {
-              if (b.x < -80) {
-                b.x = canvas.width + 60;
-                const lanes = [90, 175, 260, 345];
-                b.y = lanes[Math.floor(Math.random() * lanes.length)] - 12;
-                score += 5; updateHud();
+          } else {
+            const foe = units.find(other => other.alive && other.team !== u.team);
+            if (foe && Math.random() < 0.35) {
+              foe.hp -= 35;
+              tracers.push({
+                x1: u.x + u.w / 2, y1: u.y + u.h / 2,
+                x2: foe.x + foe.w / 2, y2: foe.y + foe.h / 2,
+                color: u.team === 'RED' ? 'rgba(255,24,68,0.45)' : 'rgba(0,168,255,0.45)',
+                life: 4
+              });
+              if (foe.hp <= 0) {
+                foe.alive = false;
+                foe.respawnTimer = 150;
               }
-            } else {
-              if (b.x < 240 || b.x > canvas.width - b.w - 20) b.vx *= -1;
-              if (b.y < 25 || b.y > canvas.height - b.h - 25) b.vy *= -1;
-            }
-            if (hit(player, b)) {
-              alive = false; shake = 14;
-              spawnSparks(player.x + 18, player.y + 11, '#ff1844', 26);
-              beep(150, 0.25, 'sawtooth', 0.08);
-              updateHud();
             }
           }
         }
       }
 
-      trail = trail.filter(t => --t.life > 0);
-      if (CANVAS_MODES.includes(currentMode)) draw();
+      draw();
       requestAnimationFrame(step);
     }
 
     function draw() {
-      ctx.save();
-      if (shake > 0.4) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
-
-      ctx.fillStyle = '#04060e';
+      const m = MAPS_DATA[currentMap];
+      ctx.fillStyle = m.floor;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      const pulse = Math.sin(tick * 0.05) * 18;
-      ctx.strokeStyle = 'rgba(0, 240, 255, 0.09)';
+      ctx.strokeStyle = m.grid;
       ctx.lineWidth = 1;
-      for (let x = (tick * 1.4) % 52; x < canvas.width; x += 52) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + pulse, canvas.height); ctx.stroke();
+      for (let x = 0; x < canvas.width; x += 48) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
       }
-      for (let y = 0; y < canvas.height; y += 52) {
+      for (let y = 0; y < canvas.height; y += 48) {
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
       }
 
-      if (currentMode === 'RANGE') {
-        for (const w of CS_WALLS) {
-          ctx.fillStyle = '#1b243b';
-          ctx.fillRect(w.x, w.y, w.w, w.h);
-          ctx.strokeStyle = '#00f0ff';
-          ctx.strokeRect(w.x, w.y, w.w, w.h);
-        }
-      } else if (currentMode === 'GTA') {
-        ctx.fillStyle = 'rgba(18, 24, 44, 0.9)';
-        ctx.fillRect(0, 95, canvas.width, 82); ctx.fillRect(0, 280, canvas.width, 82);
-        ctx.fillRect(340, 0, 92, canvas.height); ctx.fillRect(770, 0, 92, canvas.height);
-      } else if (currentMode === 'MINECRAFT') {
-        for (const bl of blocks) {
-          if (bl.hp <= 0) continue;
-          ctx.fillStyle = bl.type === 'ore' ? '#00f0ff' : '#263147';
-          ctx.fillRect(bl.x, bl.y, bl.size, bl.size);
-          ctx.strokeStyle = bl.type === 'ore' ? '#ffffff' : 'rgba(0,240,255,0.22)';
-          ctx.strokeRect(bl.x, bl.y, bl.size, bl.size);
-        }
-      } else if (currentMode === 'CARS') {
-        ctx.fillStyle = 'rgba(20, 32, 42, 0.85)';
-        ctx.fillRect(0, 0, canvas.width, 42); ctx.fillRect(0, canvas.height - 42, canvas.width, 42);
-        ctx.strokeStyle = 'rgba(0, 240, 255, 0.5)'; ctx.setLineDash([28, 22]);
-        for (const y of [132, 230, 328]) {
-          ctx.beginPath();
-          for (const lx of roadLines) { ctx.moveTo(lx, y); ctx.lineTo(lx + 28, y); }
-          ctx.stroke();
-        }
-        ctx.setLineDash([]);
+      for (const w of m.walls) {
+        ctx.fillStyle = m.wall;
+        ctx.fillRect(w.x, w.y, w.w, w.h);
+        ctx.strokeStyle = m.wallBorder;
+        ctx.strokeRect(w.x, w.y, w.w, w.h);
       }
 
-      for (const tr of trail) {
-        ctx.fillStyle = `rgba(255, 24, 68, ${tr.life / 24})`;
-        ctx.fillRect(tr.x - 5, tr.y - 5, 10, 10);
+      // 10v10 Ботове
+      for (const u of units) {
+        if (!u.alive) continue;
+        ctx.fillStyle = u.team === 'RED' ? '#ff1844' : '#00a8ff';
+        ctx.fillRect(u.x, u.y, u.w, u.h);
+        ctx.fillStyle = '#050711';
+        ctx.fillRect(u.x, u.y - 6, u.w, 4);
+        ctx.fillStyle = u.team === 'RED' ? '#ff6b88' : '#54c5ff';
+        ctx.fillRect(u.x, u.y - 6, u.w * Math.max(0, u.hp / 100), 4);
       }
 
-      if (currentMode !== 'RANGE') {
+      // Живи играчи в същия мап
+      for (const p of remotePeers) {
+        if (!p.alive) continue;
         ctx.save();
-        ctx.shadowColor = '#00ff9d'; ctx.shadowBlur = 18;
-        ctx.fillStyle = '#00ff9d';
-        ctx.beginPath(); ctx.arc(targetItem.x, targetItem.y, targetItem.r + Math.sin(tick * 0.12) * 2, 0, Math.PI * 2); ctx.fill();
+        ctx.translate(p.x + 14, p.y + 14);
+        ctx.rotate(p.angle || 0);
+        ctx.fillStyle = p.team === 'RED' ? '#ff476a' : '#38bdf8';
+        ctx.fillRect(-14, -14, 28, 28);
+        ctx.strokeStyle = '#ffffff';
+        ctx.strokeRect(-14, -14, 28, 28);
         ctx.restore();
       }
 
-      // Играч
-      ctx.save();
-      ctx.translate(player.x + player.w / 2, player.y + player.h / 2);
-      ctx.rotate(player.angle);
-      ctx.shadowColor = currentMode === 'RANGE' ? '#00ff9d' : '#ff1844';
-      ctx.shadowBlur = 14;
-      ctx.fillStyle = currentMode === 'RANGE' ? '#00ff9d' : '#ff1844';
-      ctx.fillRect(-player.w / 2, -player.h / 2, player.w, player.h);
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(player.w / 2 - 2, -3, 12, 6);
-      ctx.restore();
-
-      // Ботове / Противници
-      for (const b of bots) {
-        if (currentMode === 'RANGE' && !b.alive) continue;
-        ctx.fillStyle = currentMode === 'RANGE' ? '#ff1844' : (currentMode === 'GTA' ? '#00a8ff' : (currentMode === 'MINECRAFT' ? '#c24dff' : '#ffcc00'));
-        ctx.fillRect(b.x, b.y, b.w, b.h);
-        if (currentMode === 'RANGE') {
-          ctx.fillStyle = '#050711';
-          ctx.fillRect(b.x, b.y - 8, b.w, 5);
-          ctx.fillStyle = '#ff1844';
-          ctx.fillRect(b.x, b.y - 8, b.w * Math.max(0, b.hp / 100), 5);
-        }
+      // Ти
+      if (me.alive) {
+        ctx.save();
+        ctx.translate(me.x + me.w / 2, me.y + me.h / 2);
+        ctx.rotate(me.angle);
+        ctx.fillStyle = '#00ff9d';
+        ctx.fillRect(-me.w / 2, -me.h / 2, me.w, me.h);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(me.w / 2 - 2, -3, 13, 6);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = 'rgba(4, 5, 10, 0.72)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#ff1844';
+        ctx.font = 'bold 26px Segoe UI, sans-serif';
+        ctx.fillText(`РЕСПАУН СЛЕД ${Math.max(1, Math.ceil(me.respawnTimer / 60))} СЕК...`, 415, 250);
       }
 
-      for (const l of laserShots) {
-        ctx.strokeStyle = l.color;
-        ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.moveTo(l.x1, l.y1); ctx.lineTo(l.x2, l.y2); ctx.stroke();
+      for (const tr of tracers) {
+        ctx.strokeStyle = tr.color;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(tr.x1, tr.y1); ctx.lineTo(tr.x2, tr.y2); ctx.stroke();
       }
 
-      for (const p of particles) {
-        ctx.fillStyle = p.color;
-        ctx.fillRect(p.x, p.y, 4, 4);
+      for (const s of sparks) {
+        ctx.fillStyle = s.color;
+        ctx.fillRect(s.x, s.y, 4, 4);
       }
 
-      if (currentMode === 'RANGE') {
-        ctx.strokeStyle = '#00f0ff'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(pointer.x, pointer.y, 15, 0, Math.PI * 2);
-        ctx.moveTo(pointer.x - 22, pointer.y); ctx.lineTo(pointer.x + 22, pointer.y);
-        ctx.moveTo(pointer.x, pointer.y - 22); ctx.lineTo(pointer.x, pointer.y + 22);
-        ctx.stroke();
-      }
+      // Мерник
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(mouse.x, mouse.y, 14, 0, Math.PI * 2);
+      ctx.moveTo(mouse.x - 20, mouse.y); ctx.lineTo(mouse.x + 20, mouse.y);
+      ctx.moveTo(mouse.x, mouse.y - 20); ctx.lineTo(mouse.x, mouse.y + 20);
+      ctx.stroke();
+    }
 
-      if (!alive) {
-        ctx.fillStyle = 'rgba(3,4,8,0.82)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = '#ff1844'; ctx.font = 'bold 28px Segoe UI, sans-serif';
-        ctx.fillText('ЕЛИМИНИРАН — Цъкни Рестарт или START GAME за нов раунд', 200, 235);
-      }
-
-      ctx.restore();
+    function updateHud() {
+      const totalHumans = 1 + remotePeers.length;
+      hudLeft.textContent = `HP: ${Math.max(0, me.hp)} | Оръжие: ${WEAPONS[weaponKey].name} (${mag}/${WEAPONS[weaponKey].mag}) | Мап: ${MAPS_DATA[currentMap].label}`;
+      hudRight.textContent = `УБИЙСТВА: ${kills} | СМЪРТИ: ${deaths} | 10v10 Живи играчи в мапа: ${totalHumans}`;
     }
 
     function updatePointer(clientX, clientY) {
       const rect = canvas.getBoundingClientRect();
-      pointer.x = ((clientX - rect.left) / rect.width) * canvas.width;
-      pointer.y = ((clientY - rect.top) / rect.height) * canvas.height;
+      mouse.x = ((clientX - rect.left) / rect.width) * canvas.width;
+      mouse.y = ((clientY - rect.top) / rect.height) * canvas.height;
     }
 
     canvas.addEventListener('pointermove', (e) => updatePointer(e.clientX, e.clientY));
-    canvas.addEventListener('pointerdown', (e) => {
-      updatePointer(e.clientX, e.clientY);
-      pointer.active = true;
-      if (currentMode === 'MINECRAFT' && alive) {
-        for (const bl of blocks) {
-          if (bl.hp > 0 && pointer.x >= bl.x && pointer.x <= bl.x + bl.size && pointer.y >= bl.y && pointer.y <= bl.y + bl.size) {
-            bl.hp = 0; score += bl.type === 'ore' ? 25 : 10;
-            spawnSparks(pointer.x, pointer.y, bl.type === 'ore' ? '#00f0ff' : '#00ff9d', 14);
-            beep(720, 0.07); updateHud();
-          }
-        }
-      }
-      if (currentMode === 'RANGE') fireCsShot(pointer.x, pointer.y);
-    });
-    window.addEventListener('pointerup', () => { pointer.active = false; });
+    canvas.addEventListener('pointerdown', (e) => { updatePointer(e.clientX, e.clientY); mouse.down = true; fireWeapon(); });
+    window.addEventListener('pointerup', () => { mouse.down = false; });
 
     window.addEventListener('keydown', (e) => {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) && document.activeElement?.tagName !== 'INPUT') {
         e.preventDefault();
       }
       keys[e.code] = true;
-      if (currentMode === 'RANGE') {
-        if (e.code === 'Digit1') selectWeapon('pistol');
-        if (e.code === 'Digit2') selectWeapon('ak');
-        if (e.code === 'Digit3') selectWeapon('awp');
-        if (e.code === 'KeyR') reloadWeapon();
-      }
+      if (e.code === 'Digit1') setWeapon('pistol');
+      if (e.code === 'Digit2') setWeapon('ak');
+      if (e.code === 'Digit3') setWeapon('awp');
+      if (e.code === 'KeyR') reloadMag();
     });
     window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+    function connectLiveWs() {
+      try {
+        const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+        ws = new WebSocket(`${proto}//${location.host}/ws`);
+        ws.onmessage = (ev) => {
+          const msg = JSON.parse(ev.data);
+          if (msg.type === 'welcome') {
+            myId = msg.id;
+          } else if (msg.type === 'peers') {
+            const prevCount = remotePeers.length;
+            remotePeers = msg.peers || [];
+            if (prevCount !== remotePeers.length) build10v10Roster();
+            updateHud();
+          } else if (msg.type === 'shot') {
+            tracers.push({ x1: msg.x1, y1: msg.y1, x2: msg.x2, y2: msg.y2, color: msg.color, life: 5 });
+          }
+        };
+        setInterval(() => {
+          if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({
+              type: 'state',
+              name: document.getElementById('nickInput').value.trim() || 'ADMIRALERROR',
+              team: myTeam,
+              map: currentMap,
+              x: me.x,
+              y: me.y,
+              angle: me.angle,
+              hp: me.hp,
+              alive: me.alive
+            }));
+          }
+        }, 120);
+      } catch {}
+    }
 
     async function loadScores() {
       try {
         const r = await fetch('/api/scores');
         const d = await r.json();
         const rows = d.scores || [];
-        if (!rows.length) { scoresList.innerHTML = '<div class="sub">Няма записани резултати още.</div>'; return; }
-        scoresList.innerHTML = rows.map(s =>
+        if (!rows.length) { scoresBox.innerHTML = '<div class="sub">Няма записани резултати още.</div>'; return; }
+        scoresBox.innerHTML = rows.map(s =>
           `<div class="score-row"><span><strong>${s.player}</strong> (${s.game})</span><span style="color:var(--green); font-weight:800;">${s.score} pts</span></div>`
         ).join('');
-      } catch { scoresList.innerHTML = '<div class="sub">Готов за нови резултати.</div>'; }
+      } catch { scoresBox.innerHTML = '<div class="sub">Готов за нови резултати.</div>'; }
     }
 
     async function saveScore() {
-      const playerName = document.getElementById('playerName').value.trim() || 'ADMIRALERROR';
+      const player = document.getElementById('nickInput').value.trim() || 'ADMIRALERROR';
+      const pts = kills * 25;
+      if (pts <= 0) return;
       try {
         await fetch('/api/scores', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ player: playerName, game: currentMode, score })
+          body: JSON.stringify({ player, game: `10v10_${currentMap}`, score: pts })
         });
-        beep(860, 0.1); loadScores();
+        beep(860, 0.1);
+        loadScores();
       } catch {}
     }
 
-    startGame('RANGE', false);
+    build10v10Roster();
+    respawnMe();
+    updateHud();
     loadScores();
+    connectLiveWs();
     step();
   </script>
 </body>
