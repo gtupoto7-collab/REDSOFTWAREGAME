@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REDSOFTWAREGAME // ULTRA SHARP WORLD</title>
+  <style>
+    :root {
+      --bg: #04060e;
+      --panel: rgba(12, 16, 33, 0.96);
+      --red: #ff1844;
+      --red-dark: #9c0622;
+      --cyan: #00f0ff;
+      --green: #00ff9d;
+      --gold: #ffcc00;
+      --text: #f5f7ff;
+      --muted: #9aa6c9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.14), transparent 35%),
+        radial-gradient(circle at 85% 12%, rgba(255, 24, 68, 0.16), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 16px 18px 48px;
+    }
+    .faction-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .top-link {
+      text-decoration: none;
+      padding: 11px 22px;
+      border-radius: 12px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      font-size: 0.98rem;
+      text-transform: uppercase;
+    }
+    .top-alliance {
+      background: linear-gradient(135deg, #0077b6, #00f0ff);
+      color: #031018;
+    }
+    .top-horde {
+      background: linear-gradient(135deg, #ff1844, #9c0622);
+      color: #ffffff;
+    }
+    .page-panel {
+      display: none;
+      background: var(--panel);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .page-panel.active { display: block; }
+    .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    button {
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+    .btn-sec {
+      background: #141a2e;
+      border: 1px solid rgba(0, 240, 255, 0.32);
+      color: var(--text);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #ffcc00, #ea580c);
+      color: #090c14;
+      font-weight: 900;
+    }
+    canvas#worldView {
+      width: 100%;
+      height: 560px;
+      display: block;
+      border-radius: 14px;
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      background: #050814;
+      cursor: crosshair;
+    }
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(6, 10, 20, 0.92);
+      border: 1px solid rgba(147, 158, 192, 0.24);
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="faction-top">
+      <a class="top-link top-alliance" href="?page=alliance" onclick="openPage('alliance', event)">ALLIANCE</a>
+      <a class="top-link top-horde" href="?page=horde" onclick="openPage('horde', event)">HORDE</a>
+    </div>
+
+    <section class="page-panel active" id="view-game">
+      <div class="bar" style="justify-content:space-between;">
+        <div id="gameHeaderInfo" style="font-weight:800; color:var(--gold);">REDSOFTWAREGAME // ULTRA SHARP WORLD</div>
+        <div class="bar" style="margin:0;">
+          <button class="btn-gold" type="button" onclick="cycleMood()">✨ Атмосфера</button>
+          <button class="btn-sec" type="button" onclick="triggerEvent()">🐎 Събитие</button>
+        </div>
+      </div>
+
+      <canvas id="worldView"></canvas>
+
+      <div class="hud">
+        <div id="hudLeft" style="color:var(--green);">HiDPI / Retina рендер активен</div>
+        <div id="hudRight" style="color:var(--cyan);">Кликни по сцената за магически импулс</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('worldView');
+    const ctx = canvas.getContext('2d');
+
+    const MOODS = [
+      {
+        name: 'Emerald Wildlands',
+        skyTop: '#06192e',
+        skyMid: '#0f4c5c',
+        horizon: '#72efdd',
+        farMtn: '#0b2f3a',
+        nearMtn: '#08222b',
+        groundTop: '#1b6b46',
+        groundBot: '#071c13',
+        road: '#b57c3e',
+        accent: '#00ff9d'
+      },
+      {
+        name: 'Frost Empire',
+        skyTop: '#051936',
+        skyMid: '#19649e',
+        horizon: '#caf0f8',
+        farMtn: '#123d66',
+        nearMtn: '#0b2947',
+        groundTop: '#d8f3ff',
+        groundBot: '#133859',
+        road: '#6ba4c9',
+        accent: '#00f0ff'
+      },
+      {
+        name: 'Titan Dominion',
+        skyTop: '#081226',
+        skyMid: '#1e3a6e',
+        horizon: '#90e0ef',
+        farMtn: '#182b4d',
+        nearMtn: '#101d36',
+        groundTop: '#3a4a63',
+        groundBot: '#0e1524',
+        road: '#d97706',
+        accent: '#ffcc00'
+      }
+    ];
+
+    const EVENTS = [
+      'Керван преминава по King’s Road под охрана',
+      'Дракон прелита над далечните хребети',
+      'В кръчмата „The Dragon Mug“ звучи музика и се разказват истории',
+      'Рядък бос се появява край стария път'
+    ];
+
+    let state = {
+      moodIdx: 0,
+      eventIdx: 0,
+      phase: 0,
+      pulse: null,
+      cssW: 1220,
+      cssH: 560
+    };
+
+    function resizeHighDpi() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const rect = canvas.getBoundingClientRect();
+      state.cssW = Math.max(600, Math.round(rect.width || 1220));
+      state.cssH = Math.max(360, Math.round(rect.height || 560));
+      canvas.width = Math.round(state.cssW * dpr);
+      canvas.height = Math.round(state.cssH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function cycleMood() {
+      state.moodIdx = (state.moodIdx + 1) % MOODS.length;
+      updateHud();
+    }
+
+    function triggerEvent() {
+      state.eventIdx = (state.eventIdx + 1) % EVENTS.length;
+      updateHud();
+    }
+
+    function updateHud() {
+      const mood = MOODS[state.moodIdx];
+      document.getElementById('gameHeaderInfo').textContent =
+        `REDSOFTWAREGAME // ${mood.name.toUpperCase()}`;
+      document.getElementById('hudLeft').textContent =
+        `СЪБИТИЕ: ${EVENTS[state.eventIdx]}`;
+      document.getElementById('hudRight').textContent =
+        `РЕЗОЛЮЦИЯ: ${canvas.width}x${canvas.height}px (HiDPI)`;
+    }
+
+    function drawRidge(horizonY, amp, color, speed, freq) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      for (let x = 0; x <= state.cssW + 24; x += 24) {
+        const y =
+          horizonY -
+          (Math.sin(x * freq + state.phase * speed) * 0.5 + 0.5) * amp -
+          Math.abs(Math.cos(x * freq * 1.9 - state.phase * speed * 0.6)) * (amp * 0.35);
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(state.cssW, horizonY);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawTavernHouse(x, y, accent) {
+      ctx.save();
+      // Сянка
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(x + 48, y + 4, 56, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Стени
+      ctx.fillStyle = '#3b2416';
+      ctx.beginPath();
+      ctx.roundRect(x, y - 54, 96, 54, 6);
+      ctx.fill();
+
+      // Покрив
+      ctx.fillStyle = '#7c2d12';
+      ctx.beginPath();
+      ctx.moveTo(x - 10, y - 54);
+      ctx.lineTo(x + 48, y - 94);
+      ctx.lineTo(x + 106, y - 54);
+      ctx.closePath();
+      ctx.fill();
+
+      // Светещи прозорци
+      ctx.fillStyle = '#ffcc00';
+      ctx.shadowColor = '#ffcc00';
+      ctx.shadowBlur = 10;
+      ctx.fillRect(x + 16, y - 34, 16, 16);
+      ctx.fillRect(x + 64, y - 34, 16, 16);
+      ctx.shadowBlur = 0;
+
+      // Табела на кръчмата
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x + 36, y - 22, 24, 14);
+      ctx.restore();
+    }
+
+    function drawSharpHero(x, y, accent) {
+      const bob = Math.sin(state.phase * 3) * 3;
+      ctx.save();
+      ctx.translate(x, y + bob);
+
+      // Сянка
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 30, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Наметало
+      ctx.fillStyle = '#1e1b4b';
+      ctx.beginPath();
+      ctx.moveTo(-22, -78);
+      ctx.lineTo(22, -78);
+      ctx.lineTo(34, -8);
+      ctx.lineTo(-34, -8);
+      ctx.closePath();
+      ctx.fill();
+
+      // Тяло
+      ctx.fillStyle = '#263248';
+      ctx.beginPath();
+      ctx.roundRect(-18, -74, 36, 44, 6);
+      ctx.fill();
+
+      // Светещи рамене
+      ctx.fillStyle = accent;
+      ctx.shadowColor = accent;
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.arc(-24, -70, 12, 0, Math.PI * 2);
+      ctx.arc(24, -70, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Глава (леко уголемена)
+      ctx.fillStyle = '#f2c39d';
+      ctx.beginPath();
+      ctx.arc(0, -92, 15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Оръжие
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(26, -14);
+      ctx.lineTo(42, -126);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function renderScene() {
+      const mood = MOODS[state.moodIdx];
+      const w = state.cssW;
+      const h = state.cssH;
+      const horizonY = Math.round(h * 0.56);
+
+      // Небе
+      const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+      sky.addColorStop(0, mood.skyTop);
+      sky.addColorStop(0.62, mood.skyMid);
+      sky.addColorStop(1, mood.horizon);
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, horizonY);
+
+      // Планински вериги с дълбочина
+      drawRidge(horizonY, 92, mood.farMtn, 0.12, 0.006);
+      drawRidge(horizonY, 54, mood.nearMtn, 0.22, 0.011);
+
+      // Земя
+      const ground = ctx.createLinearGradient(0, horizonY, 0, h);
+      ground.addColorStop(0, mood.groundTop);
+      ground.addColorStop(1, mood.groundBot);
+      ctx.fillStyle = ground;
+      ctx.fillRect(0, horizonY, w, h - horizonY);
+
+      // Път в перспектива
+      ctx.fillStyle = mood.road;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.46, horizonY);
+      ctx.lineTo(w * 0.54, horizonY);
+      ctx.lineTo(w * 0.84, h);
+      ctx.lineTo(w * 0.16, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Кръчма / къща вдясно
+      drawTavernHouse(w * 0.68, horizonY + 34, mood.accent);
+
+      // Движещ се керван по пътя
+      const t = ((state.phase * 0.14) % 1);
+      const cx = w * (0.5 + (t - 0.5) * 0.52);
+      const cy = horizonY + t * (h - horizonY - 40);
+      const cScale = 0.45 + t * 0.75;
+      ctx.fillStyle = '#ffcc00';
+      ctx.fillRect(cx - 14 * cScale, cy - 8 * cScale, 28 * cScale, 8 * cScale);
+
+      // Герой на преден план
+      drawSharpHero(w * 0.25, h * 0.89, mood.accent);
+
+      // Ефект при клик
+      if (state.pulse && state.pulse.alpha > 0) {
+        ctx.save();
+        ctx.strokeStyle = mood.accent;
+        ctx.globalAlpha = state.pulse.alpha;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(state.pulse.x, state.pulse.y, state.pulse.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        state.pulse.r += 4;
+        state.pulse.alpha -= 0.035;
+      }
+    }
+
+    function loop() {
+      state.phase += 0.025;
+      renderScene();
+      requestAnimationFrame(loop);
+    }
+
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      state.pulse = {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top,
+        r: 10,
+        alpha: 0.95
+      };
+    });
+
+    window.addEventListener('resize', () => {
+      resizeHighDpi();
+      updateHud();
+    });
+
+    resizeHighDpi();
+    updateHud();
+    loop();
+  </script>
+</body>
+</html>
