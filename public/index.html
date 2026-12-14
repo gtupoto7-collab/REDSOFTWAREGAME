@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REDSOFTWAREGAME | RED SOFTWARE TEAM LTD</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #07070b;
+      color: #f4f5f9;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(255, 30, 56, 0.24), transparent 58%),
+        linear-gradient(180deg, #07070b 0%, #0b0c13 100%);
+    }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 30px 20px 50px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
+    h1 { margin: 0; font-size: 2.1rem; letter-spacing: 0.6px; }
+    h1 span { color: #ff1e38; }
+    .sub { color: #a1a4b8; font-size: 0.92rem; margin-top: 4px; line-height: 1.45; }
+    .pill-red {
+      background: rgba(255, 30, 56, 0.14);
+      color: #ff5468;
+      border: 1px solid #ff1e38;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .game-card {
+      background: #0f1018;
+      border: 1px solid #24273a;
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .game-card:hover { transform: translateY(-2px); border-color: #ff1e38; }
+    .game-card h3 { margin: 6px 0 6px; font-size: 1.12rem; color: #fff; }
+    .tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(0, 230, 118, 0.1);
+      color: #00e676;
+      border: 1px solid #00e676;
+    }
+    .tag.dev { background: rgba(255, 204, 0, 0.12); color: #ffcc00; border-color: #ffcc00; }
+    button {
+      background: #ff1e38;
+      color: #fff;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 8px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    button:hover { background: #d8132a; }
+    .btn-sec { background: #191c2b; border: 1px solid #2e334a; color: #f4f5f9; }
+    .btn-sec:hover { background: #24293e; }
+    .arena {
+      background: #0f1018;
+      border: 1px solid #24273a;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .arena-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .mode-btn.active { background: #00e676; color: #07100d; }
+    canvas {
+      width: 100%;
+      max-width: 100%;
+      height: 360px;
+      display: block;
+      background: #06070c;
+      border: 1px solid #292d42;
+      border-radius: 10px;
+    }
+    .hud { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+    .score-box { font-size: 1rem; font-weight: 800; color: #00e676; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .panel {
+      background: #0f1018;
+      border: 1px solid #24273a;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .panel h3 { margin: 0 0 10px; color: #ff5468; }
+    .score-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #1b1e2e; font-size: 0.88rem; }
+    .score-row:last-child { border-bottom: none; }
+    input {
+      background: #07070b;
+      border: 1px solid #2b2e42;
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>RED<span>SOFTWARE</span>GAME</h1>
+        <div class="sub">
+          RED SOFTWARE TEAM LTD · Avtorski igrovi prototipi i repliki (GTA stil, Minecraft blokov svyat i ulici s koli) + igra na zhivo v brauzura
+        </div>
+      </div>
+      <span class="pill-red">REDSOFTWAREGAME • PLAYABLE PROTOTYPES</span>
+    </div>
+
+    <div class="grid-3">
+      <div class="game-card">
+        <div>
+          <span class="tag">RAZRABOTKA V1.4</span>
+          <h3>RED GTA: Neon Streets</h3>
+          <div class="sub">Avtorska replika na gradski ulichni misii, byagstvo ot patruli i subírané na плячка v noShten grad.</div>
+        </div>
+        <button onclick="selectMode('GTA')">Puskay RED GTA</button>
+      </div>
+
+      <div class="game-card">
+        <div>
+          <span class="tag dev">RAZRABOTKA V1.2</span>
+          <h3>RED CRAFT: Block World</h3>
+          <div class="sub">Sobstven blokov svyat v stil Minecraft — kopane, stroezh na redstone/kristali i izbyagvane na dushove.</div>
+        </div>
+        <button onclick="selectMode('MINECRAFT')">Puskay RED CRAFT</button>
+      </div>
+
+      <div class="game-card">
+        <div>
+          <span class="tag">RAZRABOTKA V1.8</span>
+          <h3>RED DRIFT: Turbo Cars</h3>
+          <div class="sub">Ulichni goni s koli — smyana na lenti, nitro i visok skorosten obrat bez udari po magistralata.</div>
+        </div>
+        <button onclick="selectMode('CARS')">Puskay RED KOLI</button>
+      </div>
+    </div>
+
+    <div class="arena">
+      <div class="arena-head">
+        <div>
+          <strong id="arenaTitle">🎮 Aktivna igra: RED GTA: Neon Streets</strong>
+          <div class="sub">Upravlenie: strelki / WASD ili mishka/doplazvane v poleto</div>
+        </div>
+        <div class="mode-tabs">
+          <button class="mode-btn active" id="tab-GTA" onclick="selectMode('GTA')">GTA</button>
+          <button class="mode-btn btn-sec" id="tab-MINECRAFT" onclick="selectMode('MINECRAFT')">Minecraft</button>
+          <button class="mode-btn btn-sec" id="tab-CARS" onclick="selectMode('CARS')">Koli</button>
+          <button class="btn-sec" onclick="resetGame()">Restart</button>
+        </div>
+      </div>
+
+      <canvas id="gameCanvas" width="960" height="360"></canvas>
+
+      <div class="hud">
+        <div class="score-box" id="hudStats">Tochki: 0 | Nivo: 1 | Status: AKTIVNA</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <input type="text" id="playerName" value="ADMIRALERROR" placeholder="Igrach" style="width:160px;" />
+          <button onclick="saveScore()">Zapishi rezultat</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <h3>🏆 Tablo s rezultati (REDSOFTWAREGAME)</h3>
+        <div id="scoresList">Zarejdane...</div>
+      </div>
+
+      <div class="panel">
+        <h3>🛠️ Za razrabotkite i Render</h3>
+        <div class="sub">
+          Vsichki igrovi modove v <strong>REDSOFTWAREGAME</strong> sa predstaveni kato sobstveni fan/avtorski prototipi i repliki na <strong>RED SOFTWARE TEAM LTD</strong>.
+          <br/><br/>
+          <strong>Render Build Command:</strong> <code>echo ok</code><br/>
+          <strong>Render Start Command:</strong> <code>node server.js</code><br/>
+          <strong>Health check:</strong> <code>/api/health</code>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const hudStats = document.getElementById('hudStats');
+    const arenaTitle = document.getElementById('arenaTitle');
+    const scoresList = document.getElementById('scoresList');
+
+    const MODES = {
+      GTA: { title: '🎮 Aktivna igra: RED GTA: Neon Streets', playerColor: '#ff1e38', lootColor: '#00e676', enemyColor: '#4da6ff', bg: '#090b14' },
+      MINECRAFT: { title: '⛏️ Aktivna igra: RED CRAFT: Block World', playerColor: '#00e676', lootColor: '#ffcc00', enemyColor: '#b84dff', bg: '#0c100d' },
+      CARS: { title: '🏎️ Aktivna igra: RED DRIFT: Turbo Cars', playerColor: '#ff3b52', lootColor: '#00e676', enemyColor: '#ff9900', bg: '#090a10' }
+    };
+
+    let mode = 'GTA';
+    let score = 0;
+    let level = 1;
+    let gameOver = false;
+    const keys = {};
+
+    const player = { x: 120, y: 170, w: 28, h: 28, speed: 4.4 };
+    let loot = { x: 640, y: 160, r: 11 };
+    let hazards = [];
+
+    function spawnHazards() {
+      hazards = [];
+      const count = Math.min(8, 3 + level);
+      for (let i = 0; i < count; i++) {
+        hazards.push({
+          x: 320 + i * 85,
+          y: 35 + ((i * 67) % 280),
+          w: mode === 'CARS' ? 46 : 26,
+          h: mode === 'CARS' ? 24 : 26,
+          vx: (i % 2 === 0 ? -1 : 1) * (1.8 + level * 0.35),
+          vy: (mode === 'CARS' ? 0 : (i % 2 === 0 ? 1.5 : -1.5))
+        });
+      }
+    }
+
+    function resetGame() {
+      score = 0;
+      level = 1;
+      gameOver = false;
+      player.x = 120;
+      player.y = 170;
+      loot = { x: 680, y: 170, r: 11 };
+      spawnHazards();
+      updateHud();
+    }
+
+    function selectMode(nextMode) {
+      mode = nextMode;
+      arenaTitle.textContent = MODES[mode].title;
+      ['GTA', 'MINECRAFT', 'CARS'].forEach(m => {
+        const btn = document.getElementById('tab-' + m);
+        btn.className = 'mode-btn ' + (m === mode ? 'active' : 'btn-sec');
+      });
+      resetGame();
+    }
+
+    function updateHud() {
+      hudStats.textContent = `Tochki: ${score} | Nivo: ${level} | Status: ${gameOver ? 'KRAY (Restart)' : 'AKTIVNA'}`;
+    }
+
+    function rectsOverlap(a, b) {
+      return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    }
+
+    function step() {
+      if (!gameOver) {
+        if (keys['ArrowUp'] || keys['KeyW']) player.y -= player.speed;
+        if (keys['ArrowDown'] || keys['KeyS']) player.y += player.speed;
+        if (keys['ArrowLeft'] || keys['KeyA']) player.x -= player.speed;
+        if (keys['ArrowRight'] || keys['KeyD']) player.x += player.speed;
+
+        player.x = Math.max(10, Math.min(canvas.width - player.w - 10, player.x));
+        player.y = Math.max(10, Math.min(canvas.height - player.h - 10, player.y));
+
+        const lootBox = { x: loot.x - loot.r, y: loot.y - loot.r, w: loot.r * 2, h: loot.r * 2 };
+        if (rectsOverlap(player, lootBox)) {
+          score += 10 * level;
+          level = 1 + Math.floor(score / 50);
+          loot.x = 160 + Math.floor(Math.random() * (canvas.width - 220));
+          loot.y = 40 + Math.floor(Math.random() * (canvas.height - 80));
+          spawnHazards();
+          updateHud();
+        }
+
+        for (const h of hazards) {
+          h.x += h.vx;
+          h.y += h.vy;
+          if (h.x < 180 || h.x > canvas.width - h.w - 10) h.vx *= -1;
+          if (h.y < 15 || h.y > canvas.height - h.h - 15) h.vy *= -1;
+
+          if (rectsOverlap(player, h)) {
+            gameOver = true;
+            updateHud();
+          }
+        }
+      }
+
+      draw();
+      requestAnimationFrame(step);
+    }
+
+    function draw() {
+      const cfg = MODES[mode];
+      ctx.fillStyle = cfg.bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      for (let x = 0; x < canvas.width; x += 40) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += 40) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+      }
+
+      if (mode === 'CARS') {
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.setLineDash([12, 12]);
+        ctx.beginPath(); ctx.moveTo(0, 120); ctx.lineTo(canvas.width, 120); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, 240); ctx.lineTo(canvas.width, 240); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      ctx.fillStyle = cfg.lootColor;
+      ctx.beginPath();
+      ctx.arc(loot.x, loot.y, loot.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = cfg.enemyColor;
+      for (const h of hazards) {
+        ctx.fillRect(h.x, h.y, h.w, h.h);
+      }
+
+      ctx.fillStyle = cfg.playerColor;
+      ctx.fillRect(player.x, player.y, player.w, player.h);
+
+      if (gameOver) {
+        ctx.fillStyle = 'rgba(7,7,11,0.72)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#ff5468';
+        ctx.font = 'bold 28px Segoe UI, sans-serif';
+        ctx.fillText('GAME OVER — Natisni Restart za nova igra', 210, 185);
+      }
+    }
+
+    async function loadScores() {
+      const r = await fetch('/api/scores');
+      const d = await r.json();
+      const rows = d.scores || [];
+      if (!rows.length) {
+        scoresList.innerHTML = '<div class="sub">Nyama zapisani rezultati oshte. Napravi tochki i natisni „Zapishi rezultat“.</div>';
+        return;
+      }
+      scoresList.innerHTML = rows.map(s =>
+        `<div class="score-row"><span><strong>${s.player}</strong> (${s.game})</span><span style="color:#00e676; font-weight:800;">${s.score} pts</span></div>`
+      ).join('');
+    }
+
+    async function saveScore() {
+      const playerName = document.getElementById('playerName').value.trim() || 'ADMIRALERROR';
+      await fetch('/api/scores', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ player: playerName, game: mode, score })
+      });
+      loadScores();
+    }
+
+    window.addEventListener('keydown', (e) => { keys[e.code] = true; });
+    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+    spawnHazards();
+    updateHud();
+    loadScores();
+    step();
+  </script>
+</body>
+</html>
