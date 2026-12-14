@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AETHERIA — AQ3D Stylized 3D Arena (EDSOFTWAREGAME)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: #070510;
+    color: #f8fafc;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    user-select: none;
+  }
+  .aq-panel {
+    background: rgba(15, 11, 29, 0.84);
+    backdrop-filter: blur(12px);
+    border: 2px solid rgba(251, 191, 36, 0.35);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  }
+</style>
+</head>
+<body>
+<div id="aqRoot" class="fixed inset-0 w-screen h-screen"></div>
+
+<!-- ГОРЕН MMO HUD -->
+<div class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+  <div class="aq-panel rounded-xl px-4 py-2.5 flex flex-wrap items-center gap-4 pointer-events-auto">
+    <div>
+      <div class="text-[10px] uppercase tracking-wider text-amber-400 font-black">AETHERIA • AQ3D STYLE</div>
+      <div id="waveLbl" class="text-sm font-black text-white">Вълна 1 / 5</div>
+      <div id="classLbl" class="text-[11px] font-bold text-cyan-300">Клас: Titan Guardian</div>
+    </div>
+
+    <div class="w-36">
+      <div class="flex justify-between text-[11px] mb-1">
+        <span class="text-cyan-300 font-bold">Fortress Core</span>
+        <span id="coreVal" class="font-mono text-cyan-200">1200</span>
+      </div>
+      <div class="h-2.5 rounded-full bg-slate-900 overflow-hidden border border-cyan-500/30">
+        <div id="coreBar" class="h-full bg-gradient-to-r from-cyan-500 to-sky-300 transition-all duration-150" style="width:100%"></div>
+      </div>
+    </div>
+
+    <div class="w-36">
+      <div class="flex justify-between text-[11px] mb-1">
+        <span class="text-amber-300 font-bold">Hero / Titan HP</span>
+        <span id="hpVal" class="font-mono text-amber-200">550</span>
+      </div>
+      <div class="h-2.5 rounded-full bg-slate-900 overflow-hidden border border-amber-500/30">
+        <div id="hpBar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-150" style="width:100%"></div>
+      </div>
+    </div>
+
+    <div id="bossHud" class="hidden w-44">
+      <div class="flex justify-between text-[11px] mb-1">
+        <span id="bossTitle" class="text-rose-400 font-black">BOSS</span>
+        <span id="bossVal" class="font-mono text-rose-200">0</span>
+      </div>
+      <div class="h-2.5 rounded-full bg-slate-900 overflow-hidden border border-rose-500/40">
+        <div id="bossBar" class="h-full bg-gradient-to-r from-rose-600 to-pink-400 transition-all duration-150" style="width:100%"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="aq-panel rounded-xl px-4 py-2.5 flex items-center gap-3 pointer-events-auto text-xs">
+    <div>Злато/Рес: <span id="goldVal" class="font-black text-amber-300">150</span></div>
+    <div>Убити: <span id="killsVal" class="font-black text-rose-300">0</span></div>
+    <div>MVP: <span id="mvpVal" class="font-black text-purple-300">0</span></div>
+    <button onclick="cycleClassTheme()" class="px-2.5 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/50 text-purple-200 font-bold cursor-pointer">
+      Стил [Q]
+    </button>
+    <button onclick="resetArena()" class="px-3 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-bold cursor-pointer">
+      Рестарт
+    </button>
+  </div>
+</div>
+
+<!-- ДОЛЕН КОНТРОЛЕН ПАНЕЛ -->
+<div class="fixed bottom-3 left-3 right-3 z-20 flex flex-wrap items-end justify-between gap-2 pointer-events-none">
+  <div class="aq-panel rounded-xl px-4 py-2.5 text-xs space-y-1 pointer-events-auto">
+    <div class="font-black text-amber-300">Стилизирана 3D Арена:</div>
+    <div class="text-slate-200">
+      <span class="font-mono text-amber-300">WASD / Стрелки</span> — движение •
+      <span class="font-mono text-amber-300">Мишка + Клик / Space</span> — магия/снаряди •
+      <span class="font-mono text-amber-300">1 / 2 / 3</span> — кули •
+      <span class="font-mono text-amber-300">R</span> — лечение/ремонт •
+      <span class="font-mono text-amber-300">Q</span> — смяна на клас/стил
+    </div>
+  </div>
+
+  <div id="statusMsg" class="aq-panel rounded-xl px-4 py-2.5 text-xs font-bold text-cyan-300 pointer-events-auto">
+    Готов за бой в стилизираната арена на AETHERIA!
+  </div>
+</div>
+
+<!-- МОДАЛ ЗА КРАЙ -->
+<div id="endModal" class="hidden fixed inset-0 z-30 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="aq-panel max-w-md w-full rounded-2xl p-6 text-center space-y-4">
+    <div id="endTitle" class="text-2xl font-black text-amber-400">ПОБЕДА!</div>
+    <p id="endDesc" class="text-sm text-slate-300"></p>
+    <div id="endBox" class="rounded-xl bg-slate-950/90 border border-amber-500/25 p-3 text-xs text-slate-200 space-y-1"></div>
+    <button onclick="resetArena()" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm cursor-pointer">
+      Играй отново
+    </button>
+  </div>
+</div>
+
+<script>
+const root = document.getElementById("aqRoot");
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x090614);
+scene.fog = new THREE.FogExp2(0x090614, 0.015);
+
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / Math.max(window.innerHeight, 1), 0.1, 180);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
+root.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xd8b4fe, 0x1e1b4b, 1.3));
+const keyLight = new THREE.DirectionalLight(0xfef08a, 2.0);
+keyLight.position.set(14, 26, 16);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.width = 2048;
+keyLight.shadow.mapSize.height = 2048;
+scene.add(keyLight);
+
+const coreLight = new THREE.PointLight(0x22d3ee, 2.8, 22);
+coreLight.position.set(0, 5, 24);
+scene.add(coreLight);
+
+// Стилизиран терен и пътека с руни
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(58, 86),
+  new THREE.MeshStandardMaterial({ color: 0x130e24, roughness: 0.78, metalness: 0.25 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+const path = new THREE.Mesh(
+  new THREE.BoxGeometry(10.5, 0.35, 72),
+  new THREE.MeshStandardMaterial({ color: 0x261d3d, roughness: 0.55, metalness: 0.5 })
+);
+path.position.set(0, 0.17, -4);
+path.receiveShadow = true;
+scene.add(path);
+
+// Магически рунически кръгове по пътя
+[-14, 0, 13].forEach((zPos, i) => {
+  const runeColors = [0xf59e0b, 0xa855f7, 0x22d3ee];
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(2.6, 3.05, 28),
+    new THREE.MeshBasicMaterial({ color: runeColors[i], side: THREE.DoubleSide })
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.set(0, 0.36, zPos);
+  scene.add(ring);
+});
+
+// Fortress Core
+const fortress = new THREE.Group();
+fortress.position.set(0, 0, 24);
+const base = new THREE.Mesh(
+  new THREE.CylinderGeometry(4.5, 5.8, 2.2, 8),
+  new THREE.MeshStandardMaterial({ color: 0x312e81, metalness: 0.75, roughness: 0.25 })
+);
+base.position.y = 1.1;
+base.castShadow = true;
+fortress.add(base);
+
+const crystal = new THREE.Mesh(
+  new THREE.OctahedronGeometry(1.85, 0),
+  new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 1.05 })
+);
+crystal.position.y = 3.7;
+fortress.add(crystal);
+
+const halo = new THREE.Mesh(
+  new THREE.TorusGeometry(2.65, 0.14, 10, 32),
+  new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.7 })
+);
+halo.position.y = 3.7;
+fortress.add(halo);
+scene.add(fortress);
+
+// Стилизиран AQ3D герой / титан с накладки, наметало и оръжие
+const hero = new THREE.Group();
+hero.position.set(0, 0, 12);
+
+const armorMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.7, roughness: 0.25 });
+const capeMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0x7f1d1d, emissiveIntensity: 0.35, roughness: 0.6 });
+const helmMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 });
+
+const legL = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.3, 0.65), helmMat);
+legL.position.set(-0.5, 0.65, 0);
+legL.castShadow = true;
+hero.add(legL);
+
+const legR = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.3, 0.65), helmMat);
+legR.position.set(0.5, 0.65, 0);
+legR.castShadow = true;
+hero.add(legR);
+
+const torso = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.9, 1.35), armorMat);
+torso.position.y = 2.2;
+torso.castShadow = true;
+hero.add(torso);
+
+const cape = new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.0, 0.22), capeMat);
+cape.position.set(0, 2.0, 0.78);
+cape.rotation.x = 0.16;
+hero.add(cape);
+
+[-1.18, 1.18].forEach((sx) => {
+  const pauldron = new THREE.Mesh(new THREE.SphereGeometry(0.62, 12, 10), armorMat);
+  pauldron.position.set(sx, 2.95, 0);
+  pauldron.castShadow = true;
+  hero.add(pauldron);
+});
+
+const head = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.05, 1.05), helmMat);
+head.position.y = 3.65;
+head.castShadow = true;
+hero.add(head);
+
+const visor = new THREE.Mesh(
+  new THREE.BoxGeometry(0.88, 0.28, 0.25),
+  new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+);
+visor.position.set(0, 3.68, -0.5);
+hero.add(visor);
+
+const weaponBlade = new THREE.Mesh(
+  new THREE.BoxGeometry(0.24, 0.42, 2.5),
+  new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.85, metalness: 0.9, roughness: 0.15 })
+);
+weaponBlade.position.set(1.35, 2.25, -0.95);
+weaponBlade.castShadow = true;
+hero.add(weaponBlade);
+
+scene.add(hero);
+
+const aimRing = new THREE.Mesh(
+  new THREE.RingGeometry(0.45, 0.72, 24),
+  new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide })
+);
+aimRing.rotation.x = -Math.PI / 2;
+aimRing.position.y = 0.08;
+scene.add(aimRing);
+
+const CLASS_THEMES = [
+  { name: "Titan Guardian", armor: 0xf59e0b, cape: 0xdc2626, shot: 0x38bdf8 },
+  { name: "Void Shadowknight", armor: 0x7e22ce, cape: 0x311042, shot: 0xe879f9 },
+  { name: "Dragonflame Paladin", armor: 0xeab308, cape: 0xea580c, shot: 0xfbbf24 }
+];
+
+const slots = [
+  { x: -6.8, z: 12,  busy: false },
+  { x:  6.8, z: 12,  busy: false },
+  { x: -6.8, z: 1,   busy: false },
+  { x:  6.8, z: 1,   busy: false },
+  { x: -6.8, z: -11, busy: false },
+  { x:  6.8, z: -11, busy: false },
+  { x: -6.8, z: -22, busy: false },
+  { x:  6.8, z: -22, busy: false }
+];
+
+slots.forEach((s) => {
+  const pad = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.35, 1.55, 0.24, 16),
+    new THREE.MeshStandardMaterial({ color: 0x2e1065, metalness: 0.6, roughness: 0.35 })
+  );
+  pad.position.set(s.x, 0.12, s.z);
+  pad.receiveShadow = true;
+  scene.add(pad);
+});
+
+const WAVE_BOSSES = {
+  1: { name: "Bone Crusher",   hp: 240, maxHp: 240, speed: 2.15, dmgCore: 160, dmgHero: 38, color: 0xe2e8f0, accent: 0xfbbf24, scale: 2.0 },
+  2: { name: "Blood Behemoth", hp: 360, maxHp: 360, speed: 2.0,  dmgCore: 210, dmgHero: 48, color: 0x9f1239, accent: 0xfb7185, scale: 2.35 },
+  3: { name: "Iron Colossus",  hp: 500, maxHp: 500, speed: 1.85, dmgCore: 260, dmgHero: 56, color: 0x334155, accent: 0x38bdf8, scale: 2.65 },
+  4: { name: "Titan Emperor",  hp: 680, maxHp: 680, speed: 1.75, dmgCore: 320, dmgHero: 64, color: 0x78350f, accent: 0xf59e0b, scale: 2.9 },
+  5: { name: "Abyss Titan",    hp: 920, maxHp: 920, speed: 1.65, dmgCore: 420, dmgHero: 76, color: 0x4c1d95, accent: 0xe879f9, scale: 3.25 }
+};
+
+const state = {
+  running: true,
+  themeIdx: 0,
+  wave: 1,
+  maxWaves: 5,
+  spawned: 0,
+  waveTotal: 7,
+  spawnTimer: 0.5,
+  shotCd: 0,
+  coreHp: 1200,
+  maxCoreHp: 1200,
+  hp: 550,
+  maxHp: 550,
+  gold: 150,
+  kills: 0,
+  mvp: 0,
+  enemies: [],
+  shots: [],
+  towers: [],
+  sparks: []
+};
+
+const keys = {};
+window.addEventListener("keydown", (e) => {
+  const k = e.key.toLowerCase();
+  keys[k] = true;
+  if (k === "1") buildTower(30, 0x38bdf8, 22, 0.95, "Arcane Spire");
+  if (k === "2") buildTower(50, 0xf97316, 38, 0.78, "Pyro Obelisk");
+  if (k === "3") buildTower(75, 0xc084fc, 58, 0.58, "Void Pillar");
+  if (k === "r") healHero();
+  if (k === "q") cycleClassTheme();
+});
+window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
+
+const raycaster = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+const aimPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -2.0);
+const aimPt = new THREE.Vector3(0, 2.0, -10);
+let firing = false;
+
+renderer.domElement.addEventListener("pointermove", (e) => {
+  ndc.x = (e.clientX / window.innerWidth) * 2 - 1;
+  ndc.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(ndc, camera);
+  const hit = new THREE.Vector3();
+  if (raycaster.ray.intersectPlane(aimPlane, hit)) {
+    aimPt.copy(hit);
+    aimRing.position.set(hit.x, 0.08, hit.z);
+  }
+});
+renderer.domElement.addEventListener("pointerdown", () => { firing = true; });
+window.addEventListener("pointerup", () => { firing = false; });
+
+function setMsg(text, cls = "text-cyan-300") {
+  const el = document.getElementById("statusMsg");
+  el.className = `aq-panel rounded-xl px-4 py-2.5 text-xs font-bold pointer-events-auto ${cls}`;
+  el.textContent = text;
+}
+
+function cycleClassTheme() {
+  state.themeIdx = (state.themeIdx + 1) % CLASS_THEMES.length;
+  const th = CLASS_THEMES[state.themeIdx];
+  armorMat.color.setHex(th.armor);
+  capeMat.color.setHex(th.cape);
+  weaponBlade.material.color.setHex(th.shot);
+  weaponBlade.material.emissive.setHex(th.shot);
+  setMsg(`Активиран стил/клас: ${th.name}`, "text-amber-300");
+}
+
+function buildTower(cost, colorHex, dmg, rate, label) {
+  if (!state.running) return;
+  if (state.gold < cost) {
+    setMsg(`Нужни са ${cost} злато/ресурси за ${label}.`, "text-rose-300");
+    return;
+  }
+  const slot = slots.find((s) => !s.busy);
+  if (!slot) {
+    setMsg("Няма свободни слотове за кули.", "text-amber-300");
+    return;
+  }
+  state.gold -= cost;
+  state.mvp += 10;
+  slot.busy = true;
+
+  const grp = new THREE.Group();
+  grp.position.set(slot.x, 0, slot.z);
+  const pil = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.65, 1.0, 2.6, 8),
+    new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.75, roughness: 0.25 })
+  );
+  pil.position.y = 1.3;
+  pil.castShadow = true;
+  grp.add(pil);
+
+  const orb = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.7, 0),
+    new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 0.65 })
+  );
+  orb.position.y = 3.1;
+  grp.add(orb);
+  scene.add(grp);
+
+  state.towers.push({ x: slot.x, z: slot.z, dmg, rate, cd: 0.2, colorHex, mesh: grp, orb });
+  setMsg(`Построен ${label} (-${cost}, +10 MVP).`, "text-cyan-300");
+}
+
+function healHero() {
+  if (!state.running) return;
+  if (state.hp >= state.maxHp) {
+    setMsg("Здравето/бронята вече са на максимум.", "text-slate-300");
+    return;
+  }
+  if (state.gold < 25) {
+    setMsg("Нужни са 25 ресурса за лечение/ремонт.", "text-rose-300");
+    return;
+  }
+  state.gold -= 25;
+  state.hp = Math.min(state.maxHp, state.hp + 180);
+  state.mvp += 8;
+  setMsg("Възстановени +180 HP (+8 MVP).", "text-emerald-300");
+}
+
+function addSparks(pos, colorHex, count = 9) {
+  for (let i = 0; i < count; i++) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.24), new THREE.MeshBasicMaterial({ color: colorHex }));
+    m.position.copy(pos);
+    scene.add(m);
+    state.sparks.push({
+      mesh: m,
+      vel: new THREE.Vector3((Math.random() - 0.5) * 11, 2.5 + Math.random() * 6, (Math.random() - 0.5) * 11),
+      life: 0.55
+    });
+  }
+}
+
+function spawnEnemy() {
+  const bossCfg = (state.spawned === state.waveTotal - 1) ? WAVE_BOSSES[state.wave] : null;
+  if (bossCfg) {
+    const grp = new THREE.Group();
+    const s = bossCfg.scale;
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(1.5 * s, 2.2 * s, 1.4 * s),
+      new THREE.MeshStandardMaterial({ color: bossCfg.color, emissive: bossCfg.accent, emissiveIntensity: 0.35, metalness: 0.6, roughness: 0.3 })
+    );
+    body.position.y = 1.1 * s;
+    body.castShadow = true;
+    grp.add(body);
+
+    [-0.95 * s, 0.95 * s].forEach((sx) => {
+      const horn = new THREE.Mesh(
+        new THREE.ConeGeometry(0.45 * s, 1.1 * s, 6),
+        new THREE.MeshStandardMaterial({ color: bossCfg.accent, emissive: bossCfg.accent, emissiveIntensity: 0.5 })
+      );
+      horn.position.set(sx, 2.05 * s, 0);
+      grp.add(horn);
+    });
+
+    grp.position.set(0, 0, -32);
+    scene.add(grp);
+    state.enemies.push({
+      grp,
+      isBoss: true,
+      bossName: bossCfg.name,
+      hp: bossCfg.hp,
+      maxHp: bossCfg.maxHp,
+      speed: bossCfg.speed,
+      dmgCore: bossCfg.dmgCore,
+      dmgHero: bossCfg.dmgHero,
+      atkCd: 0
+    });
+    setMsg(`БОС НА ВЪЛНА ${state.wave}: ${bossCfg.name}!`, "text-rose-400");
+  } else {
+    const grp = new THREE.Group();
+    const isElite = state.wave >= 2 && state.spawned % 3 === 0;
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(isElite ? 1.5 : 1.25, isElite ? 2.3 : 1.9, isElite ? 1.5 : 1.25),
+      new THREE.MeshStandardMaterial({
+        color: isElite ? 0xbe123c : 0x881337,
+        emissive: isElite ? 0xf43f5e : 0x4c0519,
+        emissiveIntensity: 0.45
+      })
+    );
+    body.position.y = isElite ? 1.15 : 0.95;
+    body.castShadow = true;
+    grp.add(body);
+    grp.position.set((Math.random() - 0.5) * 7.2, 0, -31);
+    scene.add(grp);
+
+    state.enemies.push({
+      grp,
+      isBoss: false,
+      isElite,
+      hp: (isElite ? 95 : 52) + state.wave * 20,
+      speed: (isElite ? 2.85 : 3.55) + state.wave * 0.22,
+      dmgCore: isElite ? 65 : 35,
+      dmgHero: isElite ? 22 : 13,
+      atkCd: 0
+    });
+  }
+  state.spawned += 1;
+}
+
+function shoot(origin, target, dmg, colorHex, fromTower = false) {
+  const dir = new THREE.Vector3().subVectors(target, origin);
+  dir.y = 0;
+  if (dir.lengthSq() < 0.0001) dir.set(0, 0, -1);
+  dir.normalize();
+
+  const orb = new THREE.Mesh(new THREE.SphereGeometry(fromTower ? 0.24 : 0.35, 10, 10), new THREE.MeshBasicMaterial({ color: colorHex }));
+  orb.position.copy(origin);
+  scene.add(orb);
+  state.shots.push({ mesh: orb, vel: dir.multiplyScalar(fromTower ? 29 : 36), dmg, fromTower, life: 1.5 });
+}
+
+function updateHud() {
+  const th = CLASS_THEMES[state.themeIdx];
+  document.getElementById("waveLbl").textContent = `Вълна ${state.wave} / ${state.maxWaves}`;
+  document.getElementById("classLbl").textContent = `Клас: ${th.name}`;
+  document.getElementById("coreVal").textContent = Math.max(0, Math.round(state.coreHp));
+  document.getElementById("coreBar").style.width = `${Math.max(0, (state.coreHp / state.maxCoreHp) * 100)}%`;
+  document.getElementById("hpVal").textContent = Math.max(0, Math.round(state.hp));
+  document.getElementById("hpBar").style.width = `${Math.max(0, (state.hp / state.maxHp) * 100)}%`;
+  document.getElementById("goldVal").textContent = state.gold;
+  document.getElementById("killsVal").textContent = state.kills;
+  document.getElementById("mvpVal").textContent = state.mvp;
+
+  const boss = state.enemies.find((e) => e.isBoss);
+  const bossHud = document.getElementById("bossHud");
+  if (boss) {
+    bossHud.classList.remove("hidden");
+    document.getElementById("bossTitle").textContent = boss.bossName;
+    document.getElementById("bossVal").textContent = Math.max(0, Math.round(boss.hp));
+    document.getElementById("bossBar").style.width = `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
+  } else {
+    bossHud.classList.add("hidden");
+  }
+}
+
+function finishRun(victory, desc) {
+  state.running = false;
+  document.getElementById("endModal").classList.remove("hidden");
+  const title = document.getElementById("endTitle");
+  title.textContent = victory ? "ПОБЕДА В AETHERIA!" : "КРЕПОСТТА Е ЗАВЗЕТА";
+  title.className = `text-2xl font-black ${victory ? "text-amber-400" : "text-rose-400"}`;
+  document.getElementById("endDesc").textContent = desc;
+  document.getElementById("endBox").innerHTML = `
+    <div>Вълна: <b>${state.wave} / ${state.maxWaves}</b></div>
+    <div>Убити цели: <b>${state.kills}</b></div>
+    <div>MVP точки: <b>${state.mvp}</b></div>
+    ${victory ? '<div class="text-emerald-300 font-bold pt-1">3 Безплатни награди: Epic Chest • Mount XP • Fortress Token</div>' : ""}
+  `;
+}
+
+function resetArena() {
+  state.enemies.forEach((e) => scene.remove(e.grp));
+  state.shots.forEach((s) => scene.remove(s.mesh));
+  state.towers.forEach((t) => scene.remove(t.mesh));
+  state.sparks.forEach((p) => scene.remove(p.mesh));
+  slots.forEach((s) => { s.busy = false; });
+
+  state.running = true;
+  state.wave = 1;
+  state.spawned = 0;
+  state.waveTotal = 7;
+  state.spawnTimer = 0.4;
+  state.shotCd = 0;
+  state.coreHp = state.maxCoreHp;
+  state.hp = state.maxHp;
+  state.gold = 150;
+  state.kills = 0;
+  state.mvp = 0;
+  state.enemies = [];
+  state.shots = [];
+  state.towers = [];
+  state.sparks = [];
+  hero.position.set(0, 0, 12);
+  document.getElementById("endModal").classList.add("hidden");
+  setMsg("Нов рунд в AQ3D стилизираната арена!", "text-emerald-300");
+  updateHud();
+}
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, clock.getDelta());
+  const elapsed = clock.getElapsedTime();
+
+  crystal.rotation.y += dt * 1.5;
+  halo.rotation.z += dt * 1.2;
+  halo.rotation.x = Math.sin(elapsed * 1.5) * 0.5;
+
+  if (state.running) {
+    let mx = 0, mz = 0;
+    if (keys["a"] || keys["arrowleft"]) mx -= 1;
+    if (keys["d"] || keys["arrowright"]) mx += 1;
+    if (keys["w"] || keys["arrowup"]) mz -= 1;
+    if (keys["s"] || keys["arrowdown"]) mz += 1;
+
+    if (mx !== 0 || mz !== 0) {
+      const len = Math.hypot(mx, mz);
+      hero.position.x = Math.max(-17, Math.min(17, hero.position.x + (mx / len) * 12 * dt));
+      hero.position.z = Math.max(-25, Math.min(20, hero.position.z + (mz / len) * 12 * dt));
+      legL.position.z = Math.sin(elapsed * 13) * 0.35;
+      legR.position.z = -Math.sin(elapsed * 13) * 0.35;
+      cape.rotation.x = 0.28 + Math.abs(Math.sin(elapsed * 10)) * 0.14;
+    } else {
+      legL.position.z = 0;
+      legR.position.z = 0;
+      cape.rotation.x = 0.14;
+    }
+
+    const dx = aimPt.x - hero.position.x;
+    const dz = aimPt.z - hero.position.z;
+    hero.rotation.y = Math.atan2(dx, dz) + Math.PI;
+
+    state.shotCd = Math.max(0, state.shotCd - dt);
+    if ((firing || keys[" "]) && state.shotCd <= 0) {
+      state.shotCd = 0.16;
+      const th = CLASS_THEMES[state.themeIdx];
+      shoot(new THREE.Vector3(hero.position.x, 2.25, hero.position.z), aimPt, 34, th.shot, false);
+    }
+
+    state.spawnTimer -= dt;
+    if (state.spawned < state.waveTotal && state.spawnTimer <= 0) {
+      spawnEnemy();
+      state.spawnTimer = Math.max(0.42, 1.25 - state.wave * 0.12);
+    } else if (state.spawned >= state.waveTotal && state.enemies.length === 0) {
+      if (state.wave >= state.maxWaves) {
+        finishRun(true, "Победихте всички 5 вълни и босове в стилизираната арена!");
+      } else {
+        state.wave += 1;
+        state.spawned = 0;
+        state.waveTotal = 7 + state.wave * 2;
+        state.gold += 55;
+        setMsg(`Вълна ${state.wave} / 5! Бос: ${WAVE_BOSSES[state.wave].name}.`, "text-amber-300");
+      }
+    }
+
+    for (const t of state.towers) {
+      t.orb.rotation.y += dt * 2.5;
+      t.cd -= dt;
+      if (t.cd <= 0 && state.enemies.length > 0) {
+        let best = null, bestD = 20;
+        for (const e of state.enemies) {
+          const d = Math.hypot(e.grp.position.x - t.x, e.grp.position.z - t.z);
+          if (d < bestD) { bestD = d; best = e; }
+        }
+        if (best) {
+          t.cd = t.rate;
+          shoot(new THREE.Vector3(t.x, 3.1, t.z), best.grp.position, t.dmg, t.colorHex, true);
+        }
+      }
+    }
+
+    for (let i = state.shots.length - 1; i >= 0; i--) {
+      const s = state.shots[i];
+      s.life -= dt;
+      s.mesh.position.addScaledVector(s.vel, dt);
+      let hit = false;
+      for (let j = state.enemies.length - 1; j >= 0; j--) {
+        const e = state.enemies[j];
+        if (s.mesh.position.distanceTo(e.grp.position) < (e.isBoss ? 3.5 : 1.5)) {
+          e.hp -= s.dmg;
+          if (!s.fromTower) state.mvp += e.isBoss ? 5 : 1;
+          addSparks(s.mesh.position, e.isBoss ? 0xf43f5e : 0xfbbf24, 5);
+          hit = true;
+          if (e.hp <= 0) {
+            addSparks(e.grp.position, e.isBoss ? 0xf59e0b : 0xf43f5e, e.isBoss ? 22 : 9);
+            scene.remove(e.grp);
+            state.enemies.splice(j, 1);
+            state.kills += 1;
+            state.gold += e.isBoss ? 95 : (e.isElite ? 25 : 15);
+            state.mvp += e.isBoss ? 50 : (e.isElite ? 12 : 6);
+          }
+          break;
+        }
+      }
+      if (hit || s.life <= 0) {
+        scene.remove(s.mesh);
+        state.shots.splice(i, 1);
+      }
+    }
+
+    for (let i = state.enemies.length - 1; i >= 0; i--) {
+      const e = state.enemies[i];
+      e.atkCd = Math.max(0, e.atkCd - dt);
+      const distH = Math.hypot(e.grp.position.x - hero.position.x, e.grp.position.z - hero.position.z);
+      if (distH < (e.isBoss ? 3.6 : 2.6) && e.atkCd <= 0) {
+        e.atkCd = 0.85;
+        state.hp -= e.dmgHero;
+        if (state.hp <= 0) {
+          finishRun(false, "Вашият герой падна в бой!");
+          break;
+        }
+      } else {
+        e.grp.position.z += e.speed * dt;
+      }
+
+      if (e.grp.position.z >= 21.2) {
+        state.coreHp -= e.dmgCore;
+        addSparks(new THREE.Vector3(e.grp.position.x, 1.5, 21.5), 0x22d3ee, 10);
+        scene.remove(e.grp);
+        state.enemies.splice(i, 1);
+        if (state.coreHp <= 0) {
+          finishRun(false, "Fortress Core беше разрушен!");
+          break;
+        }
+      }
+    }
+
+    camera.position.lerp(new THREE.Vector3(hero.position.x * 0.55, 16.5, hero.position.z + 15.5), 0.08);
+    camera.lookAt(hero.position.x * 0.45, 1.6, hero.position.z - 5);
+    updateHud();
+  }
+
+  for (let i = state.sparks.length - 1; i >= 0; i--) {
+    const p = state.sparks[i];
+    p.life -= dt;
+    p.vel.y -= 14 * dt;
+    p.mesh.position.addScaledVector(p.vel, dt);
+    if (p.life <= 0) {
+      scene.remove(p.mesh);
+      state.sparks.splice(i, 1);
+    }
+  }
+
+  renderer.render(scene, camera);
+}
+
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / Math.max(window.innerHeight, 1);
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+updateHud();
+animate();
+</script>
+</body>
+</html>
