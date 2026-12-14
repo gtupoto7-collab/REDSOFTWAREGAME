@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>REDSOFTWAREGAME // 4D CONTINENTS, BOSS & BATTLEGROUND</title>
+  <title>REDSOFTWAREGAME // 5-MAN INSTANCES (3-81 LVL) + 4D BG</title>
   <style>
     :root {
       --bg: #04050a;
@@ -203,9 +203,9 @@
   <div class="wrap">
     <div class="topbar">
       <div>
-        <h1>RED<span>SOFTWARE</span>GAME<em>// CONTINENTS + BOSSES + 4D BG</em></h1>
+        <h1>RED<span>SOFTWARE</span>GAME<em>// 5-MAN INSTANCES (3-81 LVL)</em></h1>
         <div class="sub">
-          MEGONIA · PERNIKONIA · SOFONIA · Териториален Boss · 10 героя · 10 робота · 10 дефендъра & кули
+          Инстанси за 5 човека (Tank + Healer + 3 DPS) · 3 боса + ~10 моба на етап · Континенти MEGONIA / PERNIKONIA / SOFONIA
         </div>
       </div>
       <div class="group">
@@ -215,9 +215,19 @@
       </div>
     </div>
 
+    <!-- Континенти и Територии -->
     <div class="world-bar">
       <div class="group" id="continentStrip"></div>
       <div class="group" id="zoneStrip"></div>
+    </div>
+
+    <!-- Инстанси от 3 до 81 ниво -->
+    <div class="world-bar">
+      <div class="group" id="instanceStrip"></div>
+      <div class="group">
+        <button type="button" id="enterInstBtn" onclick="enterSelectedInstance()">⚔️ Влез в инстанс (5p)</button>
+        <button class="btn-sec" type="button" id="exitInstBtn" onclick="exitInstance()">🚪 Изход от инстанс</button>
+      </div>
     </div>
 
     <div class="wow-bar">
@@ -230,12 +240,12 @@
         <div class="bar-track"><div class="bar-fill mana-fill" id="wowManaBar" style="width:100%"></div></div>
       </div>
       <div class="wow-box">
-        <div id="wowXpText">⭐ LEVEL 1 (XP: 0 / 100)</div>
+        <div id="wowXpText">⭐ LEVEL 3 (XP: 0 / 300)</div>
         <div class="bar-track"><div class="bar-fill xp-fill" id="wowXpBar" style="width:0%"></div></div>
       </div>
       <div class="wow-box" style="justify-content:center;">
         <div id="wowGoldText" style="color:var(--gold);">🪙 GOLD: 0g | BG: RED 0 - 0 BLUE</div>
-        <div class="sub" id="wowClassText" style="color:var(--cyan);">Континент: MEGONIA · Бос: ЖИВ</div>
+        <div class="sub" id="wowClassText" style="color:var(--cyan);">Режим: ОТКРИТ СВЯТ · Група: 5 (1T / 1H / 3DPS)</div>
       </div>
     </div>
 
@@ -259,8 +269,8 @@
     <canvas id="fpsView" width="1260" height="520"></canvas>
 
     <div class="hud">
-      <div class="hud-stat" id="hudLeft">Оръжие: AK-47 Калашник (30/30) | Кули: RED vs BLUE</div>
-      <div class="hud-score" id="hudRight">УБИЙСТВА: 0 | СМЪРТИ: 0 | BOSS HP: 360</div>
+      <div class="hud-stat" id="hudLeft">Оръжие: AK-47 Калашник (30/30) | Статус: Свят</div>
+      <div class="hud-score" id="hudRight">УБИЙСТВА: 0 | СМЪРТИ: 0 | ЕТАП: -</div>
       <div class="group">
         <button type="button" onclick="saveScore()">Запиши резултат</button>
       </div>
@@ -272,10 +282,10 @@
         <div id="scoresBox">Зареждане...</div>
       </div>
       <div class="panel">
-        <h3>👹 Териториален Boss</h3>
+        <h3>🏰 5-Man Инстанси (3–81 LVL)</h3>
         <div class="sub">
-          • Всеки континент има свой <strong>Boss / Elite</strong> (по-висок HP, по-силен удар и голям бонус XP + Gold при победа).<br/>
-          • След елиминиране босът се появява отново след няколко секунди.
+          • Група от <strong>5 човека</strong>: <strong>1 Tank + 1 Healer + 3 DPS</strong> (AI съюзниците лекуват и помагат в боя).<br/>
+          • Всеки инстанс има <strong>3 боса</strong> и <strong>по 10 моба между тях</strong> (чистиш мобовете, после излиза босът — 3 етапа до пълно чистене).
         </div>
       </div>
     </div>
@@ -326,6 +336,13 @@
         ]
       }
     };
+
+    const INSTANCES = [
+      { id: 'INST_3_15', label: '🏚️ Криптата (Lvl 3-15)', minLvl: 3, maxLvl: 15, bosses: ['Стражът на костите', 'Гнилия Надзирател', 'Лордът на Криптата'] },
+      { id: 'INST_16_35', label: '⚒️ Железните мини (Lvl 16-35)', minLvl: 16, maxLvl: 35, bosses: ['Майстор Ковач', 'Парният Трол', 'Кралят на Мините'] },
+      { id: 'INST_36_60', label: '🔥 Огнената цитадела (Lvl 36-60)', minLvl: 36, maxLvl: 60, bosses: ['Пепелен Инквизитор', 'Лавов Великън', 'Върховен Пиромант'] },
+      { id: 'INST_61_81', label: '👑 Цитадела 81 (Lvl 61-81)', minLvl: 61, maxLvl: 81, bosses: ['Древен Пазител', 'Астрален Повелител', 'Император 81'] }
+    ];
 
     const HEROES = [
       { key: 'BLOOD_DK', name: 'BLOOD DK TANK', role: 'Танк (Меле + Магия)', hp: 165, dmgMult: 1.15, canHeal: false },
@@ -399,6 +416,11 @@
 
     let continentKey = 'MEGONIA';
     let zoneId = 'MEG_ALLIANCE';
+    let selectedInstanceId = INSTANCES[0].id;
+    let activeInstance = null; // null = открит свят; обект = в инстанс
+    let instStage = 1; // 1, 2 или 3 (3 боса в инстанса)
+    let instBossSpawned = false;
+
     let heroIdx = 0;
     let mapKey = 'DUST_BASTION';
     let myTeam = 'RED';
@@ -414,7 +436,7 @@
     let soundOn = true;
     let audioCtx = null;
 
-    let wowLevel = 1;
+    let wowLevel = 3;
     let wowXp = 0;
     let wowGold = 0;
     let mana = 100;
@@ -430,6 +452,7 @@
     let kills = 0;
     let deaths = 0;
     let units = [];
+    let partyAllies = []; // 4 AI съюзника + играча = 5 човека (Tank + Healer + 3 DPS)
     let lootShards = [];
     const keys = {};
     let mouseDown = false;
@@ -451,13 +474,116 @@
       ).join('');
     }
 
+    function buildInstanceUI() {
+      const iStrip = document.getElementById('instanceStrip');
+      iStrip.innerHTML = INSTANCES.map(inst =>
+        `<button class="btn-sec ${inst.id === selectedInstanceId ? 'active' : ''}" id="inst-${inst.id}" type="button" onclick="selectInstance('${inst.id}')">${inst.label}</button>`
+      ).join('');
+    }
+
+    function selectInstance(id) {
+      selectedInstanceId = id;
+      INSTANCES.forEach(inst => document.getElementById('inst-' + inst.id)?.classList.toggle('active', inst.id === id));
+      beep(680, 0.05);
+    }
+
+    function spawnPartyOfFive() {
+      // Съюзници за 5-членна група (Tank + Healer + 3 DPS)
+      const roles = ['TANK', 'HEALER', 'DPS', 'DPS', 'DPS'];
+      partyAllies = [];
+      for (let i = 0; i < 4; i++) {
+        const role = roles[i + 1] || 'DPS';
+        partyAllies.push({
+          id: `ALLY_${i}`,
+          role,
+          x: cam.x + (i % 2 === 0 ? 0.5 : -0.4),
+          y: cam.y + (i < 2 ? 0.5 : -0.4),
+          hp: role === 'TANK' ? 220 : 120,
+          maxHp: role === 'TANK' ? 220 : 120,
+          alive: true,
+          cd: 28
+        });
+      }
+    }
+
+    function spawnInstanceStage(stageNum) {
+      const inst = activeInstance || INSTANCES[0];
+      const foeTeam = myTeam === 'RED' ? 'BLUE' : 'RED';
+      const scale = 1 + (inst.maxLvl - 3) * 0.03 + (stageNum - 1) * 0.25;
+      const list = [];
+      // 10 моба на етап между босовете
+      for (let i = 0; i < 10; i++) {
+        const spot = randomFreeSpot(foeTeam === 'RED');
+        list.push({
+          id: `INST_MOB_${stageNum}_${i}`,
+          kind: 'MOB',
+          team: foeTeam,
+          x: spot.x,
+          y: spot.y,
+          hp: Math.floor(90 * scale),
+          maxHp: Math.floor(90 * scale),
+          alive: true,
+          respawn: 0,
+          dir: Math.random() * 6.28,
+          stuck: 0,
+          cd: 42
+        });
+      }
+      units = list;
+      instBossSpawned = false;
+    }
+
+    function spawnInstanceBoss(stageNum) {
+      const inst = activeInstance || INSTANCES[0];
+      const foeTeam = myTeam === 'RED' ? 'BLUE' : 'RED';
+      const scale = 1 + (inst.maxLvl - 3) * 0.04 + (stageNum - 1) * 0.35;
+      const spot = randomFreeSpot(foeTeam === 'RED');
+      units.push({
+        id: `INST_BOSS_${stageNum}`,
+        name: inst.bosses[stageNum - 1] || `BOSS ${stageNum}`,
+        kind: 'BOSS',
+        team: foeTeam,
+        x: spot.x,
+        y: spot.y,
+        hp: Math.floor(380 * scale),
+        maxHp: Math.floor(380 * scale),
+        alive: true,
+        respawn: 0,
+        dir: Math.random() * 6.28,
+        stuck: 0,
+        cd: 30
+      });
+      instBossSpawned = true;
+      beep(920, 0.14, 'triangle', 0.06);
+    }
+
+    function enterSelectedInstance() {
+      const inst = INSTANCES.find(i => i.id === selectedInstanceId) || INSTANCES[0];
+      activeInstance = inst;
+      instStage = 1;
+      respawnPlayer();
+      spawnPartyOfFive();
+      spawnInstanceStage(1);
+      beep(860, 0.1, 'triangle', 0.05);
+      updateHud();
+    }
+
+    function exitInstance() {
+      activeInstance = null;
+      partyAllies = [];
+      respawnPlayer();
+      spawnBattlegroundUnits();
+      beep(520, 0.08);
+      updateHud();
+    }
+
     function selectContinent(k) {
       if (!CONTINENTS[k]) return;
       continentKey = k;
       zoneId = CONTINENTS[k].zones[0].id;
       Object.keys(CONTINENTS).forEach(c => document.getElementById('cont-' + c)?.classList.toggle('active', c === k));
       renderZoneUI();
-      spawnBattlegroundUnits();
+      if (!activeInstance) spawnBattlegroundUnits();
       respawnPlayer();
       beep(740, 0.06);
       updateHud();
@@ -466,7 +592,7 @@
     function selectZone(id) {
       zoneId = id;
       CONTINENTS[continentKey].zones.forEach(z => document.getElementById('zone-' + z.id)?.classList.toggle('active', z.id === id));
-      spawnBattlegroundUnits();
+      if (!activeInstance) spawnBattlegroundUnits();
       respawnPlayer();
       beep(680, 0.05);
       updateHud();
@@ -496,6 +622,7 @@
       mana -= 25;
       if (h.canHeal) {
         cam.hp = Math.min(cam.maxHp, cam.hp + 45);
+        for (const a of partyAllies) if (a.alive) a.hp = Math.min(a.maxHp, a.hp + 30);
         beep(960, 0.1, 'sine', 0.05);
       } else {
         for (const u of units) {
@@ -504,9 +631,9 @@
             u.hp -= 55 * h.dmgMult;
             if (u.hp <= 0) {
               u.alive = false;
-              u.respawn = u.kind === 'BOSS' ? 260 : 160;
+              u.respawn = activeInstance ? 999999 : (u.kind === 'BOSS' ? 260 : 160);
               kills++;
-              grantXpAndGold(u.kind === 'BOSS' ? 120 : 40, u.kind === 'BOSS' ? 75 : 20);
+              grantXpAndGold(u.kind === 'BOSS' ? 140 : 40, u.kind === 'BOSS' ? 85 : 20);
             }
           }
         }
@@ -542,7 +669,7 @@
       wowXp += xpGain;
       wowGold += goldGain;
       const needed = wowLevel * 100;
-      while (wowXp >= needed) {
+      while (wowXp >= needed && wowLevel < 81) {
         wowXp -= needed;
         wowLevel++;
         cam.maxHp += 15;
@@ -569,7 +696,7 @@
     function switchTeam() {
       myTeam = myTeam === 'RED' ? 'BLUE' : 'RED';
       document.getElementById('teamBtn').textContent = myTeam === 'RED' ? 'Отбор: RED (Horde)' : 'Отбор: BLUE (Alliance)';
-      spawnBattlegroundUnits();
+      if (!activeInstance) spawnBattlegroundUnits();
       respawnPlayer();
       updateHud();
     }
@@ -578,7 +705,8 @@
       if (!MAPS[k]) return;
       mapKey = k;
       Object.keys(MAPS).forEach(m => document.getElementById('map-' + m)?.classList.toggle('active', m === k));
-      spawnBattlegroundUnits();
+      if (activeInstance) spawnInstanceStage(instStage);
+      else spawnBattlegroundUnits();
       spawnLootShards(6);
       respawnPlayer();
       beep(720, 0.06);
@@ -635,7 +763,6 @@
     function spawnBattlegroundUnits() {
       const list = [];
       const foeTeam = myTeam === 'RED' ? 'BLUE' : 'RED';
-      // 1 Териториален Boss
       const bossSpot = randomFreeSpot(foeTeam === 'RED');
       list.push({
         id: `BOSS_${continentKey}`,
@@ -652,25 +779,21 @@
         stuck: 0,
         cd: 34
       });
-      // 6 ходещи робота
       for (let i = 0; i < 6; i++) {
         const team = i < 3 ? 'RED' : 'BLUE';
         const spot = randomFreeSpot(team === 'RED');
         list.push({ id: `WALKER_${i}`, kind: 'WALKER', team, x: spot.x, y: spot.y, hp: 110, maxHp: 110, alive: true, respawn: 0, dir: Math.random() * 6.28, stuck: 0, cd: 45 });
       }
-      // 2 верижни робота
       for (let i = 0; i < 2; i++) {
         const team = i === 0 ? 'RED' : 'BLUE';
         const spot = randomFreeSpot(team === 'RED');
         list.push({ id: `TRACK_${i}`, kind: 'TRACK', team, x: spot.x, y: spot.y, hp: 145, maxHp: 145, alive: true, respawn: 0, dir: Math.random() * 6.28, stuck: 0, cd: 30 });
       }
-      // 2 дрона
       for (let i = 0; i < 2; i++) {
         const team = i === 0 ? 'RED' : 'BLUE';
         const spot = randomFreeSpot(team === 'RED');
         list.push({ id: `DRONE_${i}`, kind: 'DRONE', team, x: spot.x, y: spot.y, hp: 95, maxHp: 95, alive: true, respawn: 0, dir: Math.random() * 6.28, stuck: 0, cd: 36 });
       }
-      // 10 дефендъра около 2-те бази
       for (let i = 0; i < 10; i++) {
         const team = i < 5 ? 'RED' : 'BLUE';
         const anchor = team === 'RED' ? towers[0] : towers[1];
@@ -734,9 +857,9 @@
             if (h.canHeal) cam.hp = Math.min(cam.maxHp, cam.hp + 6);
             if (u.hp <= 0) {
               u.alive = false;
-              u.respawn = u.kind === 'BOSS' ? 260 : 160;
+              u.respawn = activeInstance ? 999999 : (u.kind === 'BOSS' ? 260 : 160);
               kills += u.kind === 'BOSS' ? 3 : 1;
-              grantXpAndGold(u.kind === 'BOSS' ? 120 : 35, u.kind === 'BOSS' ? 75 : 15);
+              grantXpAndGold(u.kind === 'BOSS' ? 140 : 35, u.kind === 'BOSS' ? 85 : 15);
               beep(980, 0.09);
             }
           }
@@ -822,11 +945,13 @@
         }
         if (mouseDown) shoot();
 
-        for (const t of towers) {
-          if (Math.hypot(t.x - cam.x, t.y - cam.y) < 1.35 && t.owner !== myTeam) {
-            t.owner = myTeam;
-            grantXpAndGold(50, 30);
-            beep(1180, 0.12, 'triangle', 0.06);
+        if (!activeInstance) {
+          for (const t of towers) {
+            if (Math.hypot(t.x - cam.x, t.y - cam.y) < 1.35 && t.owner !== myTeam) {
+              t.owner = myTeam;
+              grantXpAndGold(50, 30);
+              beep(1180, 0.12, 'triangle', 0.06);
+            }
           }
         }
 
@@ -844,23 +969,54 @@
         }
       }
 
-      if (Math.random() < 0.02) {
+      if (!activeInstance && Math.random() < 0.02) {
         for (const t of towers) {
           if (t.owner === 'RED') bgRedScore++;
           else bgBlueScore++;
         }
       }
 
+      // 5-man група AI помощници (Healer лекува, DPS удрят врагове)
+      if (activeInstance && cam.alive) {
+        for (const a of partyAllies) {
+          if (!a.alive) continue;
+          const targetX = cam.x + Math.cos(cam.angle + 2.4) * 0.7;
+          const targetY = cam.y + Math.sin(cam.angle + 2.4) * 0.7;
+          a.x += (targetX - a.x) * 0.06;
+          a.y += (targetY - a.y) * 0.06;
+          a.cd--;
+          if (a.cd <= 0) {
+            a.cd = 45;
+            if (a.role === 'HEALER') {
+              cam.hp = Math.min(cam.maxHp, cam.hp + 10);
+            } else {
+              const foe = units.find(u => u.alive && u.team !== myTeam);
+              if (foe) {
+                foe.hp -= 12;
+                if (foe.hp <= 0) {
+                  foe.alive = false;
+                  foe.respawn = 999999;
+                  kills++;
+                  grantXpAndGold(25, 10);
+                }
+              }
+            }
+          }
+        }
+      }
+
       for (const u of units) {
         if (!u.alive) {
-          u.respawn--;
-          if (u.respawn <= 0) {
-            const s = randomFreeSpot(u.team === 'RED');
-            u.x = u.homeX ?? s.x;
-            u.y = u.homeY ?? s.y;
-            u.hp = u.maxHp;
-            u.alive = true;
-            u.stuck = 0;
+          if (!activeInstance) {
+            u.respawn--;
+            if (u.respawn <= 0) {
+              const s = randomFreeSpot(u.team === 'RED');
+              u.x = u.homeX ?? s.x;
+              u.y = u.homeY ?? s.y;
+              u.hp = u.maxHp;
+              u.alive = true;
+              u.stuck = 0;
+            }
           }
           continue;
         }
@@ -873,11 +1029,28 @@
           if (u.team !== myTeam && cam.alive) {
             const dist = Math.hypot(u.x - cam.x, u.y - cam.y);
             const range = u.kind === 'BOSS' ? 10.5 : (u.kind === 'DRONE' ? 9.5 : (u.kind === 'TRACK' ? 5.2 : 7.5));
-            if (dist < range && Math.random() < (u.kind === 'BOSS' ? 0.38 : 0.28)) {
-              cam.hp -= u.kind === 'BOSS' ? 18 : (u.kind === 'TRACK' ? 12 : 8);
+            if (dist < range && Math.random() < (u.kind === 'BOSS' ? 0.35 : 0.25)) {
+              const dmgTaken = u.kind === 'BOSS' ? 14 : 7;
+              cam.hp -= dmgTaken;
               beep(180, 0.07, 'sawtooth', 0.04);
               if (cam.hp <= 0) { cam.alive = false; cam.respawn = 150; deaths++; }
             }
+          }
+        }
+      }
+
+      // Прогресия на инстанса: 10 моба -> Бос -> следващ етап (1 до 3)
+      if (activeInstance) {
+        const aliveEnemies = units.filter(u => u.alive && u.team !== myTeam).length;
+        if (aliveEnemies === 0) {
+          if (!instBossSpawned) {
+            spawnInstanceBoss(instStage);
+          } else if (instStage < 3) {
+            instStage++;
+            spawnInstanceStage(instStage);
+          } else {
+            grantXpAndGold(200, 120);
+            exitInstance();
           }
         }
       }
@@ -1042,12 +1215,15 @@
 
       document.getElementById('wowGoldText').textContent = `🪙 GOLD: ${wowGold}g | BG: RED ${bgRedScore} - ${bgBlueScore} BLUE`;
 
-      const boss = units.find(u => u.kind === 'BOSS');
-      const bossStatus = boss && boss.alive ? `BOSS: ${boss.name} (${Math.max(0, Math.floor(boss.hp))} HP)` : 'BOSS: ПОБЕДЕН (РЕСПАУН)';
-      document.getElementById('wowClassText').textContent = `Континент: ${continentKey} · ${bossStatus}`;
-
-      hudLeft.textContent = `Оръжие: ${WEAPONS[weaponKey].name} (${mag}/${WEAPONS[weaponKey].mag}) | Кули: RED=${towers[0].owner} / BLUE=${towers[1].owner}`;
-      hudRight.textContent = `УБИЙСТВА: ${kills} | СМЪРТИ: ${deaths} | ${bossStatus}`;
+      if (activeInstance) {
+        document.getElementById('wowClassText').textContent = `ИНСТАНС: ${activeInstance.label} · ЕТАП ${instStage}/3 · 5p (1T/1H/3DPS)`;
+        hudLeft.textContent = `Оръжие: ${WEAPONS[weaponKey].name} (${mag}/${WEAPONS[weaponKey].mag}) | Инстанс: ${activeInstance.label}`;
+        hudRight.textContent = `УБИЙСТВА: ${kills} | СМЪРТИ: ${deaths} | БОС ЕТАП: ${instStage}/3`;
+      } else {
+        document.getElementById('wowClassText').textContent = `Континент: ${continentKey} · Територия: ${zoneId}`;
+        hudLeft.textContent = `Оръжие: ${WEAPONS[weaponKey].name} (${mag}/${WEAPONS[weaponKey].mag}) | Кули: RED=${towers[0].owner} / BLUE=${towers[1].owner}`;
+        hudRight.textContent = `УБИЙСТВА: ${kills} | СМЪРТИ: ${deaths} | СВЯТ`;
+      }
     }
 
     canvas.addEventListener('click', () => {
@@ -1094,7 +1270,7 @@
         await fetch('/api/scores', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ player, game: `${continentKey}_BOSS_${HEROES[heroIdx].key}`, score: pts })
+          body: JSON.stringify({ player, game: `${activeInstance ? activeInstance.id : continentKey}_${HEROES[heroIdx].key}`, score: pts })
         });
         beep(860, 0.1);
         loadScores();
@@ -1102,6 +1278,7 @@
     }
 
     buildContinentUI();
+    buildInstanceUI();
     buildHeroButtons();
     selectHero(0);
     spawnBattlegroundUnits();
