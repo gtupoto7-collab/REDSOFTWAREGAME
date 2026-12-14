@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AETHERIA — Mount Skills, Level 1–100 & Evolution</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 42%),
+      radial-gradient(circle at 85% 20%, rgba(250, 204, 21, 0.14), transparent 45%),
+      radial-gradient(circle at 50% 90%, rgba(168, 85, 247, 0.16), transparent 50%),
+      #060913;
+    color: #f8fafc;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+  .panel {
+    background: rgba(11, 16, 30, 0.78);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  }
+</style>
+</head>
+<body class="p-4 lg:p-6">
+<div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+  <!-- ЛЯВА КОЛОНА: ИЗБОР НА МАУНТ, НИВО 1-100 И ЕВОЛЮЦИЯ -->
+  <div class="lg:col-span-5 panel rounded-2xl p-5 flex flex-col gap-4">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+      <div>
+        <h1 class="text-2xl font-black tracking-wide text-amber-400">MOUNT CLASS & SKILLS</h1>
+        <p class="text-xs text-slate-400">Нива 1–100 • Еволюции на 25 / 50 / 75 / 100</p>
+      </div>
+      <span id="rarityTag" class="px-3 py-1 rounded-full text-xs font-bold uppercase bg-purple-950 text-purple-300 border border-purple-600/50">
+        Epic
+      </span>
+    </div>
+
+    <div>
+      <label class="block text-xs uppercase tracking-wider text-slate-400 mb-1.5">Избери маунт</label>
+      <select id="mountSelect" onchange="switchMount()"
+        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white font-semibold focus:border-amber-400 focus:outline-none">
+        <option value="thunder_wolf">⚡ Thunder Wolf (1 -> Storm Wolf -> Thunder Alpha -> Tempest Beast -> God Wolf)</option>
+        <option value="void_panther">🌌 Void Panther (Shadow Step / Phase Jump / Void Cloak)</option>
+        <option value="frost_dragon">❄️ Frost Dragon (Frozen Wings / Ice Breath / Blizzard)</option>
+        <option value="phoenix">🔥 Phoenix (Flame Trail / Fire Dive / Rebirth 30m)</option>
+        <option value="cosmic_dragon">🌠 Cosmic Dragon (Star Navigation / Warp Flight / Cosmic Gate)</option>
+        <option value="titan_motorcycle">🏍️ Titan Motorcycle (Overclock / Turbo Boost / Titan Charge)</option>
+        <option value="hot_rod_inferno">🚗 Hot Rod Inferno (Hell Engine / Flame Drift / Nitro Inferno +300%)</option>
+        <option value="rocket_scooter">🛴 Rocket Scooter (Urban Rider / Rocket Jump / Hyperspeed)</option>
+        <option value="titan_helicopter">🚁 Titan Helicopter (Heavy Lift x5 / Scan Area / Bombardment)</option>
+        <option value="magic_carpet">🪄 Magic Carpet (Levitate / Sand Wind / Flying Palace)</option>
+        <option value="throne_of_the_first_god">👑 Throne of the First God (Divine 6 умения + Личен остров)</option>
+      </select>
+    </div>
+
+    <!-- НИВО И БЪРЗИ СКОКОВЕ -->
+    <div class="rounded-xl bg-slate-900/85 border border-slate-800 p-4">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs uppercase tracking-wider text-slate-400">Ниво на маунта</span>
+        <span id="levelReadout" class="text-lg font-black text-amber-300">Ниво 1</span>
+      </div>
+      <input id="levelSlider" type="range" min="1" max="100" value="1" oninput="onSliderChange()"
+        class="w-full accent-amber-400 cursor-pointer" />
+
+      <div class="grid grid-cols-5 gap-1.5 mt-3">
+        <button onclick="setMountLevel(1)"  class="py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 cursor-pointer">Lv.1</button>
+        <button onclick="setMountLevel(25)" class="py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 cursor-pointer">Lv.25</button>
+        <button onclick="setMountLevel(50)" class="py-1.5 rounded-lg text-xs font-bold bg-amber-900/70 hover:bg-amber-800 text-amber-200 border border-amber-600/40 cursor-pointer">Lv.50</button>
+        <button onclick="setMountLevel(75)" class="py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 cursor-pointer">Lv.75</button>
+        <button onclick="setMountLevel(100)"class="py-1.5 rounded-lg text-xs font-bold bg-cyan-900/70 hover:bg-cyan-800 text-cyan-200 border border-cyan-500/40 cursor-pointer">Lv.100</button>
+      </div>
+
+      <div class="mt-3 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
+        <span class="text-slate-400">Текуща форма:</span>
+        <span id="currentFormName" class="font-bold text-emerald-300">Thunder Wolf</span>
+      </div>
+      <div id="evolutionChain" class="mt-2 text-[11px] text-slate-400 leading-relaxed"></div>
+    </div>
+
+    <!-- УМЕНИЯ НА МАУНТА -->
+    <div>
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs uppercase tracking-wider text-slate-400">Умения (кликни за активация в 3D)</span>
+        <span id="slotsInfo" class="text-xs text-amber-300 font-semibold">Слотове по редкост: 3</span>
+      </div>
+      <div id="skillsList" class="space-y-2 max-h-[340px] overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- ДЯСНА КОЛОНА: 3D СЦЕНА И БОЕН / ЕВОЛЮЦИОНЕН ЛОГ -->
+  <div class="lg:col-span-7 panel rounded-2xl p-5 flex flex-col justify-between gap-4">
+    <div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 id="stageTitle" class="text-xl font-black text-white">⚡ Thunder Wolf — Ниво 1</h2>
+          <p id="stageSubtitle" class="text-xs text-slate-400">Влачи с мишката за въртене на 3D маунта • Тествай Passive, Active, Ultimate и Evolution</p>
+        </div>
+        <button onclick="grantMountXp(350)"
+          class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer transition">
+          +350 XP (Качи ниво)
+        </button>
+      </div>
+
+      <div id="mount3d" class="w-full h-[390px] rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 relative"></div>
+    </div>
+
+    <!-- ЛОГ ЗА АКТИВИРАНИ УМЕНИЯ И ЕВОЛЮЦИИ -->
+    <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-3.5">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs uppercase tracking-wider text-amber-400 font-bold">Combat & Evolution Log</span>
+        <button onclick="clearLog()" class="text-[11px] text-slate-400 hover:text-white cursor-pointer">Изчисти</button>
+      </div>
+      <div id="combatLog" class="h-28 overflow-y-auto text-xs space-y-1 font-mono text-slate-300"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const RARITY_SLOTS = {
+  common:    { label: "Common",    slots: 1, color: "#9ca3af" },
+  rare:      { label: "Rare",      slots: 2, color: "#38bdf8" },
+  epic:      { label: "Epic",      slots: 3, color: "#a855f7" },
+  legendary: { label: "Legendary", slots: 4, color: "#f97316" },
+  mythic:    { label: "Mythic",    slots: 5, color: "#f43f5e" },
+  divine:    { label: "Divine",    slots: 6, color: "#67e8f9" }
+};
+
+const MOUNTS_DATA = {
+  thunder_wolf: {
+    id: "thunder_wolf",
+    name: "Thunder Wolf",
+    icon: "⚡",
+    rarity: "epic",
+    primaryColor: 0x38bdf8,
+    accentColor: 0xfacc15,
+    auraColor: 0x60a5fa,
+    forms: { 1: "Thunder Wolf", 25: "Storm Wolf", 50: "Thunder Alpha", 75: "Tempest Beast", 100: "God Wolf" },
+    skills: [
+      { key: "passive",   tag: "PASSIVE",   name: "Storm Paws",    desc: "+15% движение", cd: 0,  unlock: 1 },
+      { key: "active",    tag: "ACTIVE",    name: "Lightning Leap",desc: "Скок 20 метра", cd: 15, unlock: 1 },
+      { key: "ultimate",  tag: "ULTIMATE",  name: "Thunderstorm",  desc: "Електрическа буря", cd: 60, unlock: 1 },
+      { key: "evolution", tag: "EVOLUTION", name: "Storm Alpha",   desc: "Еволюция на ниво 50 (Storm Alpha / Thunder Alpha)", cd: 0, unlock: 50 }
+    ]
+  },
+  void_panther: {
+    id: "void_panther",
+    name: "Void Panther",
+    icon: "🌌",
+    rarity: "epic",
+    primaryColor: 0x6b21a8,
+    accentColor: 0xc084fc,
+    auraColor: 0x9333ea,
+    forms: { 1: "Void Panther", 25: "Shadow Stalker", 50: "Nightmare Panther", 75: "Rift Panther", 100: "Abyss Sovereign" },
+    skills: [
+      { key: "passive",   tag: "PASSIVE",   name: "Shadow Step",     desc: "+20% скорост през нощта", cd: 0,  unlock: 1 },
+      { key: "active",    tag: "ACTIVE",    name: "Phase Jump",      desc: "Телепортация 30 метра", cd: 18, unlock: 1 },
+      { key: "ultimate",  tag: "ULTIMATE",  name: "Void Cloak",      desc: "Невидимост 10 сек", cd: 75, unlock: 1 },
+      { key: "evolution", tag: "EVOLUTION", name: "Nightmare Panther", desc: "Еволюция към Nightmare Panther", cd: 0, unlock: 50 }
+    ]
+  },
+  frost_dragon: {
+    id: "frost_dragon",
+    name: "Frost Dragon",
+    icon: "❄️",
+    rarity: "legendary",
+    primaryColor: 0x0284c7,
+    accentColor: 0xbae6fd,
+    auraColor: 0x38bdf8,
+    forms: { 1: "Frost Drake", 25: "Frost Dragon", 50: "Glacier Wyrm", 75: "Rime Monarch", 100: "Eternal Frost Dragon" },
+    skills: [
+      { key: "passive",   tag: "PASSIVE",   name: "Frozen Wings", desc: "+30% летене", cd: 0,  unlock: 1 },
+      { key: "active",    tag: "ACTIVE",    name: "Ice Breath",   desc: "Замразява врагове", cd: 16, unlock: 1 },
+      { key: "ultimate",  tag: "ULTIMATE",  name: "Blizzard",     desc: "Буря в цял район", cd: 90, unlock: 1 },
+      { key: "evolution", tag: "EVOLUTION", name: "Glacier Wyrm", desc: "Ледена еволюция", cd: 0, unlock: 50 }
+    ]
+  },
+  phoenix: {
+    id: "phoenix",
+    name: "Phoenix",
+    icon: "🔥",
+    rarity: "legendary",
+    primaryColor: 0xea580c,
+    accentColor: 0xfde047,
+    auraColor: 0xf97316,
+    forms: { 1: "Ember Hatchling", 25: "Firebird", 50: "Phoenix", 75: "Solar Seraph", 100: "Undying Sunbird" },
+    skills: [
+      { key: "passive",   tag: "PASSIVE",   name: "Flame Trail", desc: "Оставя огън зад себе си", cd: 0,    unlock: 1 },
+      { key: "active",    tag: "ACTIVE",    name: "Fire Dive",   desc: "Небесен удар", cd: 20,   unlock: 1 },
+      { key: "ultimate",  tag: "ULTIMATE",  name: "Rebirth",     desc: "Възкресява играча (30 мин cooldown)", cd: 1800, unlock: 1 },
+      { key: "evolution", tag: "EVOLUTION", name: "Solar Seraph",desc: "Огнена еволюция на ниво 50", cd: 0,    unlock: 50 }
+    ]
+  },
+  cosmic_dragon: {
+    id: "cosmic_dragon",
+    name: "Cosmic Dragon",
+    icon: "🌠",
+    rarity: "mythic",
+    primaryColor: 0x3730a3,
+    accentColor: 0x67e8f9,
+    auraColor: 0x818cf8,
+    forms: { 1: "Starling Drake", 25: "Nebula Wyvern", 50: "Cosmic Dragon", 75: "Astral Leviathan", 100: "Starlord Dragon" },
+    skills: [
+      { key: "passive",   tag: "PASSIVE",   name: "Star Navigation", desc: "Показва тайни места", cd: 0,   unlock: 1 },
+      { key: "active",    tag: "ACTIVE",    name: "Warp Flight",     desc: "Мигновено пътуване", cd: 25,  unlock: 1 },
+      { key: "ultimate",  tag: "ULTIMATE",  name: "Cosmic Gate",     desc: "Отваря портал за партията", cd: 120, unlock: 1 },
+      { key: "evolution", tag: "EVOLUTION", name: "Astral Leviathan",desc: "Астрална еволюция на ниво 50", cd: 0,   unlock: 50 }
+    ]
+  },
+  titan_motorcycle: {
+    id: "titan_motorcycle",
+    name: "Titan Motorcycle",
+    icon: "🏍️",
+    rarity: "legendary",
+    primaryColor: 0xd97706,
+    accentColor: 0xfef08a,
+    auraColor: 0xf59e0b,
+    forms: { 1: "Iron Cruiser", 25: "Titan Motorcycle", 50: "Forge Chopper", 75: "Titan Warbike", 100: "Apex Titan Cycle" },
+    skills: [
+      { key: "passive",   tag: "PASSIVE",   name: "Overclock",    desc: "+40% скорост по пътища", cd: 0,  unlock: 1 },
+      { key: "active",    tag: "ACTIVE",    name: "Turbo Boost",  desc: "3 секунди ускорение", cd: 14, unlock: 1 },
+      { key: "ultimate",  tag: "ULTIMATE",  name: "Titan Charge", desc: "Прегазва противници", cd: 45, unlock: 1 },
+      { key: "evolution", tag: "EVOLUTION", name: "Forge Chopper",desc: "Титански тунинг на ниво 50", cd: 0,  unlock: 50 }
+    ]
+  },
+  hot_rod_inferno: {
+    id: "hot_rod_inferno",
+    name: "Hot Rod Inferno",
+    icon: "🚗",
+    rarity: "legendary",
+    primaryColor: 0x18181b,
+    accentColor: 0xef4444,
+    auraColor: 0xdc2626,
+    forms: { 1: "Street Rod", 25: "V8 Interceptor", 50: "Hot Rod Inferno", 75: "Hellfire Muscle", 100: "Infernal Apex V8" },
+    skills: [
+      { key: "passive",   tag: "PASSIVE",   name: "Hell Engine",   desc: "Не губи скорост", cd: 0,  unlock: 1 },
+      { key: "active",    tag: "ACTIVE",    name: "Flame Drift",   desc: "Завой с огнена следа", cd: 12, unlock: 1 },
+      { key: "ultimate",  tag: "ULTIMATE",  name: "Nitro Inferno", desc: "+300% скорост за 5 секунди", cd: 60, unlock: 1 },
+      { key: "evolution", tag: "EVOLUTION", name: "Hellfire Muscle",desc: "Инфернална еволюция на ниво 50", cd: 0, unlock: 50 }
+    ]
+  },
+  rocket_scooter: {
+    id: "rocket_scooter",
+    name: "Rocket Scooter",
+    icon: "🛴",
+    rarity: "rare",
+    primaryColor: 0x06b6d4,
+    accentColor: 0xfb7185,
+    auraColor: 0x22d3ee,
+    forms: { 1: "Street Scooter", 25: "Rocket Scooter", 50: "Jet Scooter", 75: "Skyhopper", 100: "Hypervolt Glider" },
+    skills: [
+      { key: "passive",   tag: "PASSIVE",   name: "Urban Rider", desc: "Малък размер", cd: 0,  unlock: 1 },
+      { key: "active",    tag: "ACTIVE",    name: "Rocket Jump", desc: "Скок върху покриви", cd: 10, unlock: 1 },
+      { key: "ultimate",  tag: "ULTIMATE",  name: "Hyperspeed",  desc: "10 секунди суперскорост", cd: 50, unlock: 1 },
+      { key: "evolution", tag: "EVOLUTION", name: "Jet Scooter", desc: "Реактивна еволюция на ниво 50", cd: 0, unlock: 50 }
+    ]
+  },
+  titan_helicopter: {
+    id: "titan_helicopter",
+    name: "Titan Helicopter",
+    icon: "🚁",
+    rarity: "mythic",
+    primaryColor: 0xb45309,
+    accentColor: 0xfacc15,
+    auraColor: 0xeab308,
+    forms: { 1: "Scout Rotor", 25: "Heavy Chopper", 50: "Titan Helicopter", 75: "Siege Gunship", 100: "Titan Skyfortress" },
+    skills: [
+      { key: "passive",   tag: "PASSIVE",   name: "Heavy Lift",        desc: "Носи 5 играча", cd: 0,  unlock: 1 },
+      { key: "active",    tag: "ACTIVE",    name: "Scan Area",         desc: "Показва врагове", cd: 18, unlock: 1 },
+      { key: "ultimate",  tag: "ULTIMATE",  name: "Titan Bombardment", desc: "Маркира зона за атака (само PvE събития)", cd: 80, unlock: 1 },
+      { key: "evolution", tag: "EVOLUTION", name: "Siege Gunship",     desc: "Бойна еволюция на ниво 50", cd: 0, unlock: 50 }
+    ]
+  },
+  magic_carpet: {
+    id: "magic_carpet",
+    name: "Magic Carpet",
+    icon: "🪄",
+    rarity: "epic",
+    primaryColor: 0x7c3aed,
+    accentColor: 0xfbbf24,
+    auraColor: 0xa78bfa,
+    forms: { 1: "Silk Carpet", 25: "Magic Carpet", 50: "Dune Weaver", 75: "Astral Loom", 100: "Sovereign Palace Mat" },
+    skills: [
+      { key: "passive",   tag: "PASSIVE",   name: "Water Hover",   desc: "Левитира над вода", cd: 0,  unlock: 1 },
+      { key: "active",    tag: "ACTIVE",    name: "Sand Wind",     desc: "Ускорение", cd: 12, unlock: 1 },
+      { key: "ultimate",  tag: "ULTIMATE",  name: "Flying Palace", desc: "Извиква малка летяща платформа за групата", cd: 90, unlock: 1 },
+      { key: "evolution", tag: "EVOLUTION", name: "Dune Weaver",   desc: "Магическа еволюция на ниво 50", cd: 0, unlock: 50 }
+    ]
+  },
+  throne_of_the_first_god: {
+    id: "throne_of_the_first_god",
+    name: "Throne of the First God",
+    icon: "👑",
+    rarity: "divine",
+    primaryColor: 0xfacc15,
+    accentColor: 0x67e8f9,
+    auraColor: 0xfef08a,
+    forms: { 1: "Star Seat", 25: "Celestial Seat", 50: "Godly Throne", 75: "Primordial Throne", 100: "Throne of the First God" },
+    skills: [
+      { key: "passive",   tag: "PASSIVE",  name: "Divine Stride",  desc: "+50% движение и плаващ трон със звезди около него", cd: 0,   unlock: 1 },
+      { key: "flight",    tag: "ACTIVE",   name: "Летене",         desc: "Свободен полет", cd: 0,   unlock: 1 },
+      { key: "teleport",  tag: "ACTIVE",   name: "Телепорт",       desc: "Мигновен скок", cd: 20,  unlock: 1 },
+      { key: "portal",    tag: "ACTIVE",   name: "Портал",         desc: "Отваря пространствен портал", cd: 60,  unlock: 1 },
+      { key: "ultimate",  tag: "ULTIMATE", name: "Personal Island",desc: "Призовава личен остров", cd: 300, unlock: 1 },
+      { key: "divine",    tag: "DIVINE",   name: "Starhalo Crown", desc: "Плаващ трон със звезди около него", cd: 0,   unlock: 1 }
+    ]
+  }
+};
+
+const state = {
+  mountId: "thunder_wolf",
+  level: 1,
+  xp: 0,
+  cooldowns: {},
+  leapBoost: 0,
+  spinBoost: 0
+};
+
+function getFormName(mount, level) {
+  const keys = [100, 75, 50, 25, 1];
+  for (const k of keys) {
+    if (level >= k && mount.forms[k]) return mount.forms[k];
+  }
+  return mount.name;
+}
+
+function logEvent(msg, tone = "text-slate-300") {
+  const box = document.getElementById("combatLog");
+  const line = document.createElement("div");
+  line.className = tone;
+  const now = new Date().toLocaleTimeString("bg-BG", { hour12: false });
+  line.textContent = `[${now}] ${msg}`;
+  box.prepend(line);
+}
+
+function clearLog() {
+  document.getElementById("combatLog").innerHTML = "";
+}
+
+// 3D Сцена за маунта
+const mountCanvasWrap = document.getElementById("mount3d");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, mountCanvasWrap.clientWidth / Math.max(mountCanvasWrap.clientHeight, 1), 0.1, 100);
+camera.position.set(0, 2.3, 5.6);
+camera.lookAt(0, 1.1, 0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setSize(mountCanvasWrap.clientWidth, mountCanvasWrap.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+mountCanvasWrap.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xfef9c3, 0x0f172a, 1.3));
+const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
+keyLight.position.set(4, 8, 5);
+scene.add(keyLight);
+
+const mountGroup = new THREE.Group();
+scene.add(mountGroup);
+
+const bodyMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.45, roughness: 0.3 });
+const accentMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.6, roughness: 0.25, emissive: 0x3b2f00, emissiveIntensity: 0.35 });
+const auraMat = new THREE.MeshBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.45, side: THREE.DoubleSide });
+
+const coreMesh = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.75, 2.1), bodyMat);
+coreMesh.position.y = 1.0;
+mountGroup.add(coreMesh);
+
+const crestMesh = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.1, 6), accentMat);
+crestMesh.position.set(0, 1.65, 0.55);
+crestMesh.rotation.x = 0.6;
+mountGroup.add(crestMesh);
+
+const auraRing = new THREE.Mesh(new THREE.RingGeometry(1.4, 1.72, 36), auraMat);
+auraRing.rotation.x = -Math.PI / 2;
+auraRing.position.y = 0.05;
+scene.add(auraRing);
+
+const orbitStars = [];
+for (let i = 0; i < 6; i++) {
+  const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), accentMat);
+  scene.add(star);
+  orbitStars.push(star);
+}
+
+let dragging = false;
+let lastX = 0;
+let rotY = 0.45;
+mountCanvasWrap.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; });
+window.addEventListener("pointerup", () => { dragging = false; });
+window.addEventListener("pointermove", (e) => {
+  if (!dragging) return;
+  rotY += (e.clientX - lastX) * 0.012;
+  lastX = e.clientX;
+});
+
+function syncVisuals() {
+  const mount = MOUNTS_DATA[state.mountId];
+  const rarity = RARITY_SLOTS[mount.rarity] || RARITY_SLOTS.common;
+  const formName = getFormName(mount, state.level);
+
+  bodyMat.color.setHex(mount.primaryColor);
+  accentMat.color.setHex(mount.accentColor);
+  auraMat.color.setHex(mount.auraColor);
+
+  const scaleBoost = 0.9 + (state.level / 100) * 0.38;
+  mountGroup.scale.set(scaleBoost, scaleBoost, scaleBoost);
+
+  document.getElementById("rarityTag").textContent = rarity.label;
+  document.getElementById("rarityTag").style.borderColor = rarity.color;
+  document.getElementById("rarityTag").style.color = rarity.color;
+  document.getElementById("levelReadout").textContent = `Ниво ${state.level}`;
+  document.getElementById("levelSlider").value = state.level;
+  document.getElementById("currentFormName").textContent = formName;
+  document.getElementById("slotsInfo").textContent = `Слотове по редкост: ${rarity.slots}`;
+  document.getElementById("stageTitle").textContent = `${mount.icon} ${formName} — Ниво ${state.level}`;
+
+  document.getElementById("evolutionChain").textContent =
+    `Ниво 1: ${mount.forms[1]} → Ниво 25: ${mount.forms[25]} → Ниво 50: ${mount.forms[50]} → Ниво 75: ${mount.forms[75]} → Ниво 100: ${mount.forms[100]}`;
+
+  const list = document.getElementById("skillsList");
+  list.innerHTML = "";
+  const now = Math.floor(Date.now() / 1000);
+
+  mount.skills.forEach((sk, idx) => {
+    const lockedByLevel = state.level < sk.unlock;
+    const cdEnd = state.cooldowns[`${mount.id}_${sk.key}`] || 0;
+    const remCd = Math.max(0, cdEnd - now);
+    const card = document.createElement("div");
+    card.className = `p-3 rounded-xl border transition flex items-center justify-between gap-3 ${
+      lockedByLevel
+        ? "bg-slate-950/60 border-slate-800/70 opacity-60"
+        : "bg-slate-900/90 border-slate-700 hover:border-amber-400 cursor-pointer"
+    }`;
+
+    if (!lockedByLevel) {
+      card.onclick = () => triggerMountSkill(sk);
+    }
+
+    card.innerHTML = `
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] font-black px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">${sk.tag}</span>
+          <span class="text-sm font-bold text-white">${sk.name}</span>
+          <span class="text-[11px] text-slate-400">#${idx + 1}</span>
+        </div>
+        <div class="text-xs text-slate-300 mt-1">${sk.desc}</div>
+        ${lockedByLevel ? `<div class="text-[11px] text-rose-400 mt-0.5">Отключва се на Ниво ${sk.unlock}</div>` : ""}
+      </div>
+      <div class="text-right shrink-0">
+        ${
+          remCd > 0
+            ? `<span class="text-xs font-mono text-rose-400">${remCd}s CD</span>`
+            : `<span class="text-xs font-bold text-emerald-400">${sk.cd > 0 ? `${sk.cd}s CD` : "Готово"}</span>`
+        }
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function triggerMountSkill(skill) {
+  const mount = MOUNTS_DATA[state.mountId];
+  const formName = getFormName(mount, state.level);
+  const cdKey = `${mount.id}_${skill.key}`;
+  const now = Math.floor(Date.now() / 1000);
+
+  if ((state.cooldowns[cdKey] || 0) > now) {
+    logEvent(`${formName} (${skill.name}) е в cooldown: остават ${state.cooldowns[cdKey] - now} сек.`, "text-rose-400");
+    return;
+  }
+
+  if (skill.cd > 0) {
+    state.cooldowns[cdKey] = now + skill.cd;
+  }
+
+  state.leapBoost = 1.0;
+  state.spinBoost = skill.tag === "ULTIMATE" ? 2.2 : 1.1;
+  logEvent(`${mount.icon} ${formName} активира [${skill.tag}] ${skill.name}: ${skill.desc}`, "text-amber-300");
+  syncVisuals();
+}
+
+function setMountLevel(lvl) {
+  const prev = state.level;
+  state.level = Math.max(1, Math.min(100, Number(lvl) || 1));
+  const mount = MOUNTS_DATA[state.mountId];
+  if (prev < 50 && state.level >= 50) {
+    logEvent(`ЕВОЛЮЦИЯ! ${mount.name} достигна Ниво 50 -> ${getFormName(mount, state.level)}!`, "text-emerald-400");
+  } else if (prev < 100 && state.level === 100) {
+    logEvent(`МАКСИМАЛНО НИВО 100! ${getFormName(mount, state.level)} достигна пълна мощ!`, "text-cyan-300");
+  }
+  syncVisuals();
+}
+
+function onSliderChange() {
+  setMountLevel(document.getElementById("levelSlider").value);
+}
+
+function grantMountXp(amount) {
+  state.xp += amount;
+  const gainedLevels = Math.max(1, Math.floor(state.xp / 250));
+  state.xp %= 250;
+  setMountLevel(Math.min(100, state.level + gainedLevels));
+}
+
+function switchMount() {
+  state.mountId = document.getElementById("mountSelect").value;
+  logEvent(`Сменен активен маунт: ${getFormName(MOUNTS_DATA[state.mountId], state.level)}`, "text-sky-300");
+  syncVisuals();
+}
+
+window.addEventListener("resize", () => {
+  if (!mountCanvasWrap.clientWidth || !mountCanvasWrap.clientHeight) return;
+  camera.aspect = mountCanvasWrap.clientWidth / mountCanvasWrap.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(mountCanvasWrap.clientWidth, mountCanvasWrap.clientHeight);
+});
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+
+  if (!dragging) {
+    rotY += 0.005 * (1 + state.spinBoost);
+  }
+  state.spinBoost = Math.max(0, state.spinBoost - 0.025);
+  state.leapBoost = Math.max(0, state.leapBoost - 0.03);
+
+  mountGroup.rotation.y += (rotY - mountGroup.rotation.y) * 0.14;
+  mountGroup.position.y = Math.sin(t * 2.5) * 0.06 + state.leapBoost * 0.65;
+  auraRing.rotation.z = t * 0.8;
+
+  orbitStars.forEach((st, i) => {
+    const angle = t * 1.6 + (i * Math.PI * 2) / orbitStars.length;
+    st.position.set(Math.cos(angle) * 1.65, 1.15 + Math.sin(t * 3 + i) * 0.25, Math.sin(angle) * 1.65);
+    st.rotation.y = t * 2;
+  });
+
+  renderer.render(scene, camera);
+}
+
+logEvent("Зареден е Mount Skills & Evolution модулът за AETHERIA.");
+syncVisuals();
+animate();
+</script>
+</body>
+</html>

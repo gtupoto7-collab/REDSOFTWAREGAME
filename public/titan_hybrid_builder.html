@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AETHERIA — Titan Hybrid Builder & World Titan</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="./edsoftwaregame_world_titan_and_hybrid.js"></script>
+<style>
+  body {
+    background:
+      radial-gradient(circle at 20% 15%, rgba(168, 85, 247, 0.16), transparent 45%),
+      radial-gradient(circle at 80% 25%, rgba(245, 158, 11, 0.14), transparent 45%),
+      #050811;
+    color: #f8fafc;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+  .panel {
+    background: rgba(11, 16, 30, 0.86);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    backdrop-filter: blur(12px);
+  }
+</style>
+</head>
+<body class="min-h-screen p-4 lg:p-6">
+<div class="max-w-6xl mx-auto space-y-5">
+  <header class="panel rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-black text-amber-400">TITAN ASCENSION — CORE + 4 SLOTS BUILDER</h1>
+      <p class="text-xs text-slate-400">EDSOFTWAREGAME • AETHERIA • Конструктор на хибридни титани и проверка на World Titan (60м / 50 души)</p>
+    </div>
+    <button onclick="applyPreset()" class="px-3.5 py-2 rounded-xl bg-purple-900/70 hover:bg-purple-800 border border-purple-400/40 text-xs font-bold text-purple-100 cursor-pointer">
+      Пресет: Void-Frost-Blood-Titan
+    </button>
+  </header>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <!-- КОНСТРУКТОР -->
+    <section class="lg:col-span-6 panel rounded-2xl p-5 space-y-4">
+      <div>
+        <label class="block text-xs uppercase tracking-wider text-slate-400 font-bold mb-1.5">Titan Core (Основен клас/елемент)</label>
+        <select id="coreSelect" onchange="renderBuild()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white">
+          <option value="Void" selected>Void</option>
+          <option value="Fire">Fire</option>
+          <option value="Frost">Frost</option>
+          <option value="Arcane">Arcane</option>
+          <option value="Blood">Blood</option>
+          <option value="Time">Time</option>
+          <option value="Astral">Astral</option>
+          <option value="Tech">Tech</option>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs text-slate-400 font-semibold mb-1">Slot 1</label>
+          <select id="slot1" onchange="renderBuild()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 font-semibold mb-1">Slot 2</label>
+          <select id="slot2" onchange="renderBuild()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 font-semibold mb-1">Slot 3</label>
+          <select id="slot3" onchange="renderBuild()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 font-semibold mb-1">Slot 4</label>
+          <select id="slot4" onchange="renderBuild()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white"></select>
+        </div>
+      </div>
+
+      <div id="buildSummary" class="rounded-xl bg-slate-950/90 border border-amber-500/30 p-4 space-y-2"></div>
+
+      <!-- ПРОВЕРКА НА TITAN WARFARE ПРАВИЛА -->
+      <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-4 space-y-2">
+        <div class="text-xs font-bold uppercase tracking-wider text-cyan-300">Проверка на Titan Warfare цел</div>
+        <div class="flex gap-2">
+          <select id="targetTypeSelect" onchange="renderTargetCheck()" class="flex-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white">
+            <option value="titan">Enemy Titan (Titan vs Titan)</option>
+            <option value="world_boss">World Boss (Titan vs World Boss)</option>
+            <option value="titan_fortress">Titan Fortress (Titan vs Titan Fortress)</option>
+            <option value="foot_player">Играч пеша (Забранено)</option>
+            <option value="low_level">Ниско ниво (Забранено)</option>
+            <option value="mounted_player">Играч на маунт (Забранено)</option>
+          </select>
+        </div>
+        <div id="targetCheckResult" class="text-xs font-semibold"></div>
+      </div>
+    </section>
+
+    <!-- 60М WORLD TITAN (50 ЕКИПАЖ) -->
+    <section class="lg:col-span-6 panel rounded-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-black text-purple-300">WORLD TITAN — 60м Летящ град</h2>
+          <p class="text-xs text-slate-400">Отключва се след 20 успешни рейда • Екипаж: 50 играчи</p>
+        </div>
+        <span class="px-3 py-1 rounded-full text-xs font-bold bg-purple-950 text-purple-200 border border-purple-500/40">
+          50 CREW
+        </span>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex justify-between text-xs">
+          <span class="text-slate-400">Успешни Titan Ascension рейдове:</span>
+          <span id="raidsCountLabel" class="font-bold text-amber-300">20 / 20 (Отключен)</span>
+        </div>
+        <input id="raidsSlider" type="range" min="0" max="30" value="20" oninput="renderWorldTitan()" class="w-full accent-purple-400 cursor-pointer" />
+      </div>
+
+      <div id="departmentsList" class="space-y-2 text-xs"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+const slotOptions = ["Fire", "Frost", "Blood", "Titan", "Void", "Nature", "Arcane", "Gravity", "Astral", "Empty"];
+const slotIds = ["slot1", "slot2", "slot3", "slot4"];
+const defaults = ["Fire", "Frost", "Blood", "Titan"];
+
+slotIds.forEach((id, idx) => {
+  const sel = document.getElementById(id);
+  slotOptions.forEach((opt) => {
+    const o = document.createElement("option");
+    o.value = opt;
+    o.textContent = opt;
+    if (opt === defaults[idx]) o.selected = true;
+    sel.appendChild(o);
+  });
+});
+
+function applyPreset() {
+  document.getElementById("coreSelect").value = "Void";
+  document.getElementById("slot1").value = "Fire";
+  document.getElementById("slot2").value = "Frost";
+  document.getElementById("slot3").value = "Blood";
+  document.getElementById("slot4").value = "Titan";
+  renderBuild();
+}
+
+function renderBuild() {
+  const core = document.getElementById("coreSelect").value;
+  const slots = slotIds.map((id) => document.getElementById(id).value);
+  const res = window.EDSOFTWAREGAME_WORLD_TITAN.createHybridTitanBuild(core, slots);
+  document.getElementById("buildSummary").innerHTML = `
+    <div class="text-base font-black text-amber-300">${res.hybridName}</div>
+    <div class="text-xs text-slate-300">Слотове: <span class="font-mono text-purple-200">[${res.slots.join(" | ")}]</span></div>
+    <div class="text-xs text-emerald-300">Синергия на елементи: +${res.synergyBonusPct}% • Специализация/слоеве: +${res.stackBonusPct}%</div>
+    <div class="text-[11px] text-slate-400">${res.warfareRule}</div>
+  `;
+}
+
+function renderTargetCheck() {
+  const targetType = document.getElementById("targetTypeSelect").value;
+  const check = window.EDSOFTWAREGAME_WORLD_TITAN.validateTitanCombatAction({ attackerIsTitan: true, targetType });
+  const el = document.getElementById("targetCheckResult");
+  el.className = `text-xs font-semibold ${check.allowed ? "text-emerald-400" : "text-rose-400"}`;
+  el.textContent = check.reason;
+}
+
+function renderWorldTitan() {
+  const raids = Number(document.getElementById("raidsSlider").value) || 0;
+  const unlocked = raids >= 20;
+  const lbl = document.getElementById("raidsCountLabel");
+  lbl.textContent = unlocked ? `${raids} / 20 (WORLD TITAN ОТКЛЮЧЕН)` : `${raids} / 20 (Остават ${20 - raids} рейда)`;
+  lbl.className = `font-bold ${unlocked ? "text-emerald-400" : "text-amber-300"}`;
+
+  const depts = window.EDSOFTWAREGAME_WORLD_TITAN.WORLD_TITAN_DEPARTMENTS;
+  document.getElementById("departmentsList").innerHTML = depts.map((d) => `
+    <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3">
+      <div class="flex items-center justify-between font-bold text-white">
+        <span>${d.name}</span>
+        <span class="text-purple-300">${d.crewCount} души • ${d.role}</span>
+      </div>
+      <div class="text-slate-400 mt-1">${d.functions.join(" • ")}</div>
+    </div>
+  `).join("");
+}
+
+renderBuild();
+renderTargetCheck();
+renderWorldTitan();
+</script>
+</body>
+</html>

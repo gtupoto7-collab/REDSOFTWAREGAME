@@ -1,419 +1,66 @@
 <!DOCTYPE html>
 <html lang="bg">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>REDSOFTWAREGAME // NEUTRAL HUBS · HIDDEN VILLAGES · LIVE WORLD</title>
-  <style>
-    :root {
-      --bg: #04060e;
-      --panel: rgba(12, 16, 33, 0.96);
-      --red: #ff1844;
-      --red-dark: #9c0622;
-      --cyan: #00f0ff;
-      --green: #00ff9d;
-      --gold: #ffcc00;
-      --purple: #b56cff;
-      --text: #f5f7ff;
-      --muted: #9aa6c9;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background:
-        radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.14), transparent 35%),
-        radial-gradient(circle at 85% 12%, rgba(255, 24, 68, 0.16), transparent 35%),
-        var(--bg);
-      color: var(--text);
-      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
-      min-height: 100vh;
-    }
-    .wrap {
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 16px 18px 48px;
-    }
-    .faction-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 18px;
-    }
-    .top-link {
-      text-decoration: none;
-      padding: 11px 22px;
-      border-radius: 12px;
-      font-weight: 900;
-      letter-spacing: 1px;
-      font-size: 0.98rem;
-      text-transform: uppercase;
-    }
-    .top-alliance {
-      background: linear-gradient(135deg, #0077b6, #00f0ff);
-      color: #031018;
-    }
-    .top-horde {
-      background: linear-gradient(135deg, #ff1844, #9c0622);
-      color: #ffffff;
-    }
-    .panel {
-      background: var(--panel);
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-    h1 { margin: 0 0 6px; font-size: 1.55rem; text-transform: uppercase; }
-    h1 span { color: var(--red); }
-    .sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
-    .box {
-      background: rgba(6, 10, 20, 0.9);
-      border: 1px solid rgba(147, 158, 192, 0.24);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .box h3 { margin: 0 0 8px; font-size: 0.94rem; color: var(--cyan); text-transform: uppercase; }
-    .meta { font-size: 0.82rem; color: var(--gold); margin-bottom: 8px; font-weight: 700; }
-    ul { margin: 0; padding-left: 18px; font-size: 0.84rem; line-height: 1.52; }
-    .badge-ok { color: var(--green); font-weight: 800; }
-    .badge-locked { color: var(--red); font-weight: 800; }
-    .badge-special { color: var(--purple); font-weight: 800; }
-    label { display: block; font-size: 0.78rem; color: var(--muted); margin: 10px 0 4px; }
-    select, button { border-radius: 9px; font-size: 0.84rem; }
-    select {
-      width: 100%;
-      background: #060913;
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      color: #fff;
-      padding: 8px 10px;
-    }
-    button {
-      background: linear-gradient(135deg, var(--red), var(--red-dark));
-      color: #fff;
-      border: none;
-      padding: 9px 14px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-gold {
-      background: linear-gradient(135deg, #ffcc00, #ea580c);
-      color: #090c14;
-      font-weight: 900;
-    }
-    .btn-sec {
-      background: #141a2e;
-      border: 1px solid rgba(0, 240, 255, 0.32);
-      color: var(--text);
-    }
-    .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
-    canvas#worldCanvas {
-      width: 100%;
-      height: 360px;
-      display: block;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 204, 0, 0.42);
-      background: #050814;
-    }
-    .hud {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: rgba(6, 10, 20, 0.92);
-      border: 1px solid rgba(147, 158, 192, 0.24);
-      font-weight: 800;
-      font-size: 0.84rem;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AETHERIA — EDSOFTWAREGAME Hub</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body {
+    background:
+      radial-gradient(circle at 20% 15%, rgba(245, 158, 11, 0.14), transparent 45%),
+      radial-gradient(circle at 80% 20%, rgba(168, 85, 247, 0.16), transparent 45%),
+      #040711;
+    color: #f8fafc;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+</style>
 </head>
-<body>
-  <div class="wrap">
-    <div class="faction-top">
-      <a class="top-link top-alliance" href="#merchant-island" onclick="focusZone('Merchant Island', event)">ALLIANCE</a>
-      <a class="top-link top-horde" href="#arena-champions" onclick="focusZone('Arena of Champions', event)">HORDE</a>
-    </div>
+<body class="min-h-screen p-6">
+<div class="max-w-5xl mx-auto space-y-6">
+  <header class="rounded-2xl bg-slate-900/80 border border-slate-800 p-6">
+    <div class="text-xs uppercase tracking-wider text-amber-400 font-bold">EDSOFTWAREGAME • REDSOFTWARETEAM-LTD</div>
+    <h1 class="text-3xl font-black text-white mt-1">AETHERIA — Интерактивен хъб</h1>
+    <p class="text-sm text-slate-400 mt-1">Стилизирани 3D арени, 5 зони и 5 боса, анимирана 2D/3D телеметрия и конструктори.</p>
+  </header>
 
-    <section class="panel">
-      <h1>RED<span>SOFTWARE</span>GAME — НЕУТРАЛНИ ЗОНИ &amp; СКРИТИ СЕЛА</h1>
-      <div class="sub">3 Континента · 3 Столици · 30 Основни села · 10 Скрити села · 50+ лагера/постове · 15+ пристанища · 200+ точки · 20+ световни боса · 100+ подземия/руини.</div>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <a href="./aetheria_3d_aq3d_style.html" class="rounded-2xl bg-slate-900/80 hover:bg-slate-900 border border-amber-500/40 p-5 transition block">
+      <div class="text-xs font-bold text-amber-400">AQ3D СТИЛ • MOUNT FORM</div>
+      <div class="text-lg font-black text-white mt-1">AETHERIA AQ3D Arena</div>
+      <p class="text-xs text-slate-400 mt-1">Стилизиран герой с броня, наметало и оръжие, класове [Q], Mount форма [Shift] и 5 боса.</p>
+    </a>
 
-      <div class="grid-3">
-        <div class="box">
-          <h3>Merchant Island</h3>
-          <div class="meta">Неутрален остров между 3-те континента</div>
-          <ul>
-            <li>Огромен пазар и общ аукцион</li>
-            <li>Банка за съхранение и валута</li>
-            <li>Наемници за охрана на кервани</li>
-          </ul>
-        </div>
+    <a href="./aetheria_3d_arena_v5_ultra.html" class="rounded-2xl bg-slate-900/80 hover:bg-slate-900 border border-cyan-500/35 p-5 transition block">
+      <div class="text-xs font-bold text-cyan-400">ULTRA GFX • 5 ЗОНИ</div>
+      <div class="text-lg font-black text-white mt-1">3D Arena v5 ULTRA</div>
+      <p class="text-xs text-slate-400 mt-1">Меки сенки, процедурни текстури, 5 зони към Fortress Core и превключване на графиката.</p>
+    </a>
 
-        <div class="box">
-          <h3>Arena of Champions</h3>
-          <div class="meta">Гигантска неутрална PvP арена</div>
-          <ul>
-            <li>Турнирни скоби и рангове</li>
-            <li>1v1 / групови дуели</li>
-            <li>Сезонни шампионски титли и награди</li>
-          </ul>
-        </div>
+    <a href="./aetheria_edsoftwaregame_connected.html" class="rounded-2xl bg-slate-900/80 hover:bg-slate-900 border border-rose-500/35 p-5 transition block">
+      <div class="text-xs font-bold text-rose-400">АНИМАЦИИ + ТЕЛЕМЕТРИЯ</div>
+      <div class="text-lg font-black text-white mt-1">Connected Arena &amp; Stats</div>
+      <p class="text-xs text-slate-400 mt-1">Откат на AK-47, дулен пламък, гилзи, мини-карта [M], Titan MK рангове и MVP запис.</p>
+    </a>
 
-        <div class="box">
-          <h3>Titan Bridge</h3>
-          <div class="meta">Древен мост над океана</div>
-          <ul>
-            <li>Световни босове по моста</li>
-            <li>Тайни пещери в опорите</li>
-            <li>Подводни храмове под моста</li>
-          </ul>
-        </div>
-      </div>
+    <a href="./aetheria_3d_war_chronicle.html" class="rounded-2xl bg-slate-900/80 hover:bg-slate-900 border border-sky-500/30 p-5 transition block">
+      <div class="text-xs font-bold text-sky-400">ЖИВА КАРТА И СЕЗОНИ</div>
+      <div class="text-lg font-black text-white mt-1">3D War Chronicle</div>
+      <p class="text-xs text-slate-400 mt-1">90-дневен сезон, 5 фази на кампанията и контрол над Forge Alpha, Beta и Gamma.</p>
+    </a>
 
-      <div class="grid-2" style="margin-top:14px;">
-        <div class="box">
-          <h3>Скрити села и условия за достъп</h3>
-          <ul id="hiddenStatusList"></ul>
-        </div>
+    <a href="./titan_hybrid_builder.html" class="rounded-2xl bg-slate-900/80 hover:bg-slate-900 border border-purple-500/30 p-5 transition block">
+      <div class="text-xs font-bold text-purple-400">КОНСТРУКТОР</div>
+      <div class="text-lg font-black text-white mt-1">Titan Hybrid Builder</div>
+      <p class="text-xs text-slate-400 mt-1">Комбинации Core + 4 Slots, проверка на цели и 60м World Titan с 50 екипаж.</p>
+    </a>
 
-        <div class="box">
-          <h3>Контрол на събития и пътуване</h3>
-          <label for="zoneSelect">Избери активна зона / маршрут</label>
-          <select id="zoneSelect" onchange="onZoneChange()">
-            <option value="Merchant Island">Merchant Island (Пазар · Аукцион · Банка · Наемници)</option>
-            <option value="Arena of Champions">Arena of Champions (Турнири · Дуели · Шампиони)</option>
-            <option value="Titan Bridge">Titan Bridge (Световни босове · Пещери · Подводни храмове)</option>
-            <option value="Port Evergreen <-> Titan Port">Морски маршрут: Port Evergreen ↔ Titan Port</option>
-            <option value="Port Evergreen <-> Ice Harbor">Морски маршрут: Port Evergreen ↔ Ice Harbor</option>
-            <option value="Titan Port <-> Glacier Port">Морски маршрут: Titan Port ↔ Glacier Port</option>
-            <option value="Void Refuge">Скрито село: Void Refuge (Измерение на Безднта)</option>
-            <option value="Skyreach">Скрито село: Skyreach (Летящ остров)</option>
-            <option value="Bloodmoon Hamlet">Скрито село: Bloodmoon Hamlet (Кървава Луна)</option>
-            <option value="Chronos Camp">Скрито село: Chronos Camp (Времева аномалия)</option>
-          </select>
-
-          <div class="bar">
-            <button class="btn-gold" type="button" onclick="cycleWorldState()">🌓 Смени състояние на света</button>
-            <button class="btn-sec" type="button" onclick="toggleVoidKey()">🔑 Ключ за Void Refuge</button>
-            <button class="btn-sec" type="button" onclick="advanceVessel()">🚢 Движи кораб / въздушен кораб</button>
-          </div>
-          <div class="meta" id="worldStateSummary" style="margin-top:10px;"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="panel">
-      <canvas id="worldCanvas"></canvas>
-      <div class="hud">
-        <div id="hudZone" style="color:var(--green);"></div>
-        <div id="hudState" style="color:var(--gold);"></div>
-        <div id="hudHidden" style="color:var(--cyan);"></div>
-      </div>
-    </section>
+    <a href="./aetheria_3d_arena_v4_5zones.html" class="rounded-2xl bg-slate-900/80 hover:bg-slate-900 border border-slate-700 p-5 transition block">
+      <div class="text-xs font-bold text-slate-400">5 ЗОНИ &amp; 5 БОСА</div>
+      <div class="text-lg font-black text-white mt-1">3D Arena v4</div>
+      <p class="text-xs text-slate-400 mt-1">Пълно трасе през 5-те зони с босове от Bone Crusher до Abyss Titan.</p>
+    </a>
   </div>
-
-  <script>
-    const WORLD_STATES = ['NORMAL', 'BLOOD_MOON', 'TIME_ANOMALY', 'SKY_BRIDGE_OPEN'];
-
-    const canvas = document.getElementById('worldCanvas');
-    const ctx = canvas.getContext('2d');
-
-    let state = {
-      zone: 'Merchant Island',
-      worldState: 'NORMAL',
-      hasVoidKey: false,
-      vesselProgress: 0.35,
-      cssW: 1260,
-      cssH: 360
-    };
-
-    function resizeCanvas() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-      const rect = canvas.getBoundingClientRect();
-      state.cssW = Math.max(600, Math.round(rect.width || 1260));
-      state.cssH = Math.max(280, Math.round(rect.height || 360));
-      canvas.width = Math.round(state.cssW * dpr);
-      canvas.height = Math.round(state.cssH * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    function getHiddenAvailability() {
-      return {
-        bloodmoon: state.worldState === 'BLOOD_MOON',
-        chronos: state.worldState === 'TIME_ANOMALY',
-        skyreach: state.worldState === 'SKY_BRIDGE_OPEN' || state.worldState === 'TIME_ANOMALY',
-        voidRefuge: state.hasVoidKey
-      };
-    }
-
-    function focusZone(zoneName, ev) {
-      if (ev) ev.preventDefault();
-      state.zone = zoneName;
-      const sel = document.getElementById('zoneSelect');
-      if (sel) sel.value = zoneName;
-      refreshUi();
-    }
-
-    function onZoneChange() {
-      const sel = document.getElementById('zoneSelect');
-      if (sel) state.zone = sel.value;
-      refreshUi();
-    }
-
-    function cycleWorldState() {
-      const idx = WORLD_STATES.indexOf(state.worldState);
-      state.worldState = WORLD_STATES[(idx + 1) % WORLD_STATES.length];
-      refreshUi();
-    }
-
-    function toggleVoidKey() {
-      state.hasVoidKey = !state.hasVoidKey;
-      refreshUi();
-    }
-
-    function advanceVessel() {
-      state.vesselProgress = (state.vesselProgress + 0.18) % 1;
-      refreshUi();
-    }
-
-    function stateLabel(s) {
-      if (s === 'BLOOD_MOON') return 'Кървава Луна';
-      if (s === 'TIME_ANOMALY') return 'Времева аномалия';
-      if (s === 'SKY_BRIDGE_OPEN') return 'Отворени въздушни коридори';
-      return 'Нормален цикъл';
-    }
-
-    function refreshUi() {
-      const h = getHiddenAvailability();
-      const activeHidden = [
-        h.voidRefuge ? 'Void Refuge' : null,
-        h.skyreach ? 'Skyreach' : null,
-        h.bloodmoon ? 'Bloodmoon Hamlet' : null,
-        h.chronos ? 'Chronos Camp' : null
-      ].filter(Boolean);
-
-      const listEl = document.getElementById('hiddenStatusList');
-      if (listEl) {
-        listEl.innerHTML = `
-          <li><strong>Void Refuge</strong> (Бездна): <span class="${h.voidRefuge ? 'badge-ok' : 'badge-locked'}">${h.voidRefuge ? 'ДОСТЪПНО (Ключ активен)' : 'ЗАКЛЮЧЕНО (Нужен ключ от Бездната)'}</span></li>
-          <li><strong>Skyreach</strong> (Летящ остров): <span class="${h.skyreach ? 'badge-ok' : 'badge-locked'}">${h.skyreach ? 'ДОСТЪПНО (Въздушен път отворен)' : 'СКРИТО (Активира се при Въздушни коридори / Аномалия)'}</span></li>
-          <li><strong>Bloodmoon Hamlet</strong> (Кървава Луна): <span class="${h.bloodmoon ? 'badge-special' : 'badge-locked'}">${h.bloodmoon ? 'АКТИВНО СЕГА (Кървава Луна)' : 'ПОЯВЯВА СЕ САМО ПРИ КЪРВАВА ЛУНА'}</span></li>
-          <li><strong>Chronos Camp</strong> (Времева аномалия): <span class="${h.chronos ? 'badge-special' : 'badge-locked'}">${h.chronos ? 'АКТИВНО СЕГА (Времева аномалия)' : 'ПОЯВЯВА СЕ САМО ПРИ ВРЕМЕВА АНОМАЛИЯ'}</span></li>
-        `;
-      }
-
-      const summaryEl = document.getElementById('worldStateSummary');
-      if (summaryEl) {
-        summaryEl.textContent = `Състояние: ${stateLabel(state.worldState)} · Отворени скрити села: ${activeHidden.length ? activeHidden.join(', ') : 'няма (0/4)'}`;
-      }
-
-      document.getElementById('hudZone').textContent = `ЗОНА / МАРШРУТ: ${state.zone}`;
-      document.getElementById('hudState').textContent = `СЪСТОЯНИЕ: ${stateLabel(state.worldState)}`;
-      document.getElementById('hudHidden').textContent =
-        `СКРИТИ СЕЛА: ${activeHidden.length ? activeHidden.join(' · ') : 'Само при специални условия / ключ'}`;
-    }
-
-    function drawNode(x, y, r, fill, label, sub) {
-      ctx.save();
-      ctx.fillStyle = fill;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 12px Segoe UI, Arial';
-      ctx.textAlign = 'center';
-      ctx.fillText(label, x, y - r - 8);
-
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = '700 10.5px Segoe UI, Arial';
-      ctx.fillText(sub, x, y + r + 14);
-      ctx.restore();
-    }
-
-    function renderCanvas() {
-      const w = state.cssW;
-      const h = state.cssH;
-      const hidden = getHiddenAvailability();
-
-      const grad = ctx.createLinearGradient(0, 0, 0, h);
-      if (state.worldState === 'BLOOD_MOON') {
-        grad.addColorStop(0, '#3b0918');
-        grad.addColorStop(1, '#09040a');
-      } else if (state.worldState === 'TIME_ANOMALY') {
-        grad.addColorStop(0, '#141b4d');
-        grad.addColorStop(1, '#050817');
-      } else {
-        grad.addColorStop(0, '#071a33');
-        grad.addColorStop(1, '#040914');
-      }
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
-
-      const nMerchant = { x: w * 0.22, y: h * 0.62 };
-      const nArena = { x: w * 0.5, y: h * 0.64 };
-      const nBridge = { x: w * 0.78, y: h * 0.62 };
-
-      // Връзки между неутралните зони и морските линии
-      ctx.save();
-      ctx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
-      ctx.setLineDash([7, 7]);
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(nMerchant.x, nMerchant.y);
-      ctx.lineTo(nArena.x, nArena.y);
-      ctx.lineTo(nBridge.x, nBridge.y);
-      ctx.stroke();
-      ctx.restore();
-
-      // Движещ се кораб по маршрута
-      const vx = nMerchant.x + (nBridge.x - nMerchant.x) * state.vesselProgress;
-      const vy = nMerchant.y + (nBridge.y - nMerchant.y) * state.vesselProgress;
-      ctx.fillStyle = '#ffcc00';
-      ctx.beginPath();
-      ctx.arc(vx, vy, 7, 0, Math.PI * 2);
-      ctx.fill();
-
-      drawNode(nMerchant.x, nMerchant.y, 30, '#0d9488', 'Merchant Island', 'Пазар · Аукцион · Банка');
-      drawNode(nArena.x, nArena.y, 30, '#dc2626', 'Arena of Champions', 'Турнири · Дуели · Шампиони');
-      drawNode(nBridge.x, nBridge.y, 30, '#d97706', 'Titan Bridge', 'Босове · Пещери · Храмове');
-
-      // Скрити села (визуализират се активно когато са отключени/появили се)
-      if (hidden.skyreach) {
-        drawNode(w * 0.34, h * 0.24, 22, '#0284c7', 'Skyreach', 'Летящ остров (Активен)');
-      }
-      if (hidden.bloodmoon) {
-        drawNode(w * 0.5, h * 0.22, 22, '#be123c', 'Bloodmoon Hamlet', 'Кървава Луна (Активно)');
-      }
-      if (hidden.chronos) {
-        drawNode(w * 0.66, h * 0.24, 22, '#7c3aed', 'Chronos Camp', 'Времева аномалия (Активно)');
-      }
-      if (hidden.voidRefuge) {
-        drawNode(w * 0.5, h * 0.9, 18, '#4c1d95', 'Void Refuge', 'Бездна (Отключено)');
-      }
-    }
-
-    function loop() {
-      renderCanvas();
-      requestAnimationFrame(loop);
-    }
-
-    window.addEventListener('resize', () => {
-      resizeCanvas();
-      refreshUi();
-    });
-
-    resizeCanvas();
-    refreshUi();
-    loop();
-  </script>
+</div>
 </body>
 </html>

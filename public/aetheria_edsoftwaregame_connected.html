@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AETHERIA × EDSOFTWAREGAME — Connected Arena & Telemetry</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #050811;
+    color: #f8fafc;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    gap: 10px;
+  }
+  .shell {
+    width: 100%;
+    max-width: 1140px;
+    background: #090e1a;
+    border: 1px solid rgba(245, 158, 11, 0.28);
+    border-radius: 16px;
+    padding: 12px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+  }
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: #050811;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    font-size: 12px;
+  }
+  .brand { font-weight: 900; color: #fbbf24; letter-spacing: 0.4px; }
+  .aetheria-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+    font-weight: 700;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 520px;
+    border-radius: 12px;
+    cursor: crosshair;
+    background: #1a0b14;
+  }
+  .hud {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: #050811;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+  .hud-left { font-weight: 800; color: #34d399; }
+  .hud-mid { font-weight: 800; color: #fbbf24; }
+  .hud-right { display: flex; align-items: center; gap: 8px; }
+  .btn-save {
+    background: #dc2626;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-save:hover { background: #ef4444; }
+  .btn-reset {
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .hint { font-size: 11px; color: #94a3b8; text-align: center; }
+</style>
+</head>
+<body>
+  <div class="shell">
+    <div class="top-bar">
+      <div class="brand">EDSOFTWAREGAME • AETHERIA CONNECTED ARENA</div>
+      <div class="aetheria-pill" id="aetheriaProgressionPill">
+        Titan: MK-I | Mount XP: 0 | MVP: 0 | 3 Free Fortress Rewards Ready
+      </div>
+    </div>
+
+    <canvas id="gameCanvas" width="1100" height="520"></canvas>
+
+    <div class="hud">
+      <div class="hud-left" id="weaponHud">Оръжие: АК-47 Калашник (30/30) | AETHERIA [Fortress Line]</div>
+      <div class="hud-mid" id="statsHud">УБИЙСТВА: 0 | СМЪРТИ: 0 | КАРТА: [M]</div>
+      <div class="hud-right">
+        <button class="btn-reset" onclick="resetRun()">Нов рунд</button>
+        <button class="btn-save" onclick="saveScore()">Запиши резултат</button>
+      </div>
+    </div>
+  </div>
+  <div class="hint">WASD / Стрелки — ход • Мишка + Клик / Space — стрелба • R — презареждане • M — мини-карта • Всеки 15 убийства вдига Titan MK ранг</div>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const TITAN_TIERS = ["MK-I", "MK-II", "MK-III", "MK-IV", "MK-V", "Titan Emperor"];
+
+const state = {
+  ammo: 30,
+  maxAmmo: 30,
+  reloading: 0,
+  kills: 0,
+  deaths: 0,
+  mvp: 0,
+  mountXp: 0,
+  showMinimap: false,
+  mouseX: canvas.width / 2,
+  mouseY: canvas.height / 2,
+  firing: false,
+  fireCd: 0,
+  recoil: 0,
+  muzzleFlash: 0,
+  walkPhase: 0,
+  playerX: 550,
+  playerY: 350,
+  bullets: [],
+  enemies: [],
+  sparks: [],
+  shells: [],
+  spawnTimer: 1.0,
+  savedToast: 0
+};
+
+const keys = {};
+window.addEventListener("keydown", (e) => {
+  const k = e.key.toLowerCase();
+  keys[k] = true;
+  if (k === "m") state.showMinimap = !state.showMinimap;
+  if (k === "r") startReload();
+});
+window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
+
+canvas.addEventListener("pointermove", (e) => {
+  const rect = canvas.getBoundingClientRect();
+  state.mouseX = ((e.clientX - rect.left) / rect.width) * canvas.width;
+  state.mouseY = ((e.clientY - rect.top) / rect.height) * canvas.height;
+});
+canvas.addEventListener("pointerdown", () => { state.firing = true; });
+window.addEventListener("pointerup", () => { state.firing = false; });
+
+function getTitanTier() {
+  const idx = Math.min(TITAN_TIERS.length - 1, Math.floor(state.kills / 15));
+  return TITAN_TIERS[idx];
+}
+
+function startReload() {
+  if (state.reloading > 0 || state.ammo === state.maxAmmo) return;
+  state.reloading = 1.05;
+}
+
+function saveScore() {
+  const payload = {
+    studio: "REDSOFTWARETEAM-LTD",
+    brand: "EDSOFTWAREGAME",
+    universe: "AETHERIA",
+    kills: state.kills,
+    deaths: state.deaths,
+    mvp: state.mvp,
+    mountXp: state.mountXp,
+    titanTier: getTitanTier(),
+    freeFortressRewards: ["1 Random Epic", "Mount XP / Token", "Pet / Fortress Skin"],
+    ts: new Date().toISOString()
+  };
+  localStorage.setItem("aetheria_edsoftwaregame_stats", JSON.stringify(payload));
+  state.savedToast = 2.2;
+}
+
+function resetRun() {
+  state.ammo = state.maxAmmo;
+  state.reloading = 0;
+  state.kills = 0;
+  state.deaths = 0;
+  state.mvp = 0;
+  state.mountXp = 0;
+  state.bullets = [];
+  state.enemies = [];
+  state.sparks = [];
+  state.shells = [];
+  state.playerX = canvas.width / 2;
+  state.playerY = canvas.height * 0.68;
+  updateHud();
+}
+
+function spawnEnemy() {
+  const side = Math.floor(Math.random() * 4);
+  let x = 60, y = 60;
+  if (side === 0) { x = Math.random() * canvas.width; y = -20; }
+  if (side === 1) { x = Math.random() * canvas.width; y = canvas.height + 20; }
+  if (side === 2) { x = -20; y = Math.random() * canvas.height; }
+  if (side === 3) { x = canvas.width + 20; y = Math.random() * canvas.height; }
+
+  const isBrute = Math.random() < 0.25;
+  state.enemies.push({
+    x, y,
+    isBrute,
+    radius: isBrute ? 21 : 15,
+    hp: isBrute ? 120 : 60,
+    speed: isBrute ? 58 : 82,
+    animOffset: Math.random() * Math.PI * 2,
+    hitFlash: 0
+  });
+}
+
+function spawnSparks(x, y, color, count = 8) {
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 65 + Math.random() * 195;
+    state.sparks.push({
+      x, y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      life: 0.25 + Math.random() * 0.2,
+      color
+    });
+  }
+}
+
+function fireWeapon() {
+  if (state.reloading > 0 || state.fireCd > 0) return;
+  if (state.ammo <= 0) {
+    startReload();
+    return;
+  }
+  state.ammo -= 1;
+  state.fireCd = 0.11;
+  state.recoil = 10;
+  state.muzzleFlash = 0.06;
+
+  const angle = Math.atan2(state.mouseY - state.playerY, state.mouseX - state.playerX);
+  const muzzleX = state.playerX + Math.cos(angle) * 52;
+  const muzzleY = state.playerY + Math.sin(angle) * 52;
+
+  state.bullets.push({
+    x: muzzleX,
+    y: muzzleY,
+    vx: Math.cos(angle) * 780,
+    vy: Math.sin(angle) * 780,
+    life: 1.2
+  });
+
+  const shellAng = angle + Math.PI / 2 + (Math.random() - 0.5) * 0.4;
+  state.shells.push({
+    x: state.playerX + Math.cos(angle) * 16,
+    y: state.playerY + Math.sin(angle) * 16,
+    vx: Math.cos(shellAng) * 95,
+    vy: Math.sin(shellAng) * 95 - 35,
+    rot: Math.random() * Math.PI,
+    vRot: (Math.random() - 0.5) * 18,
+    life: 0.9
+  });
+
+  spawnSparks(muzzleX, muzzleY, "#fde047", 4);
+}
+
+function updateHud() {
+  const reloadTxt = state.reloading > 0 ? " [ПРЕЗАРЕЖДА...]" : "";
+  document.getElementById("weaponHud").textContent =
+    `Оръжие: АК-47 Калашник (${state.ammo}/${state.maxAmmo})${reloadTxt} | AETHERIA [Fortress Line]`;
+  document.getElementById("statsHud").textContent =
+    `УБИЙСТВА: ${state.kills} | СМЪРТИ: ${state.deaths} | КАРТА: [M]`;
+  document.getElementById("aetheriaProgressionPill").textContent =
+    `Titan: ${getTitanTier()} | Mount XP: ${state.mountXp} | MVP: ${state.mvp} | 3 Free Fortress Rewards Ready`;
+}
+
+function drawArenaBackground(t) {
+  const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  grad.addColorStop(0, "#5c1b3b");
+  grad.addColorStop(0.5, "#8f244c");
+  grad.addColorStop(1, "#43142b");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
+  ctx.lineWidth = 1;
+  const shiftX = -(state.playerX * 0.15) % 60;
+  const shiftY = -(state.playerY * 0.15) % 60;
+  for (let x = shiftX; x < canvas.width; x += 60) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+  }
+  for (let y = shiftY; y < canvas.height; y += 60) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+  }
+
+  ctx.strokeStyle = `rgba(251, 191, 36, ${0.14 + Math.sin(t * 2.5) * 0.04})`;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(canvas.width / 2, canvas.height / 2, 170 + Math.sin(t * 1.8) * 8, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
+function drawAnimatedPlayerAndAK47() {
+  const angle = Math.atan2(state.mouseY - state.playerY, state.mouseX - state.playerX);
+  const bobY = Math.sin(state.walkPhase) * 2.5;
+
+  ctx.save();
+  ctx.translate(state.playerX, state.playerY + bobY);
+
+  ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+  ctx.beginPath();
+  ctx.ellipse(0, 18, 22, 10, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.rotate(angle);
+
+  const rk = -state.recoil;
+  ctx.fillStyle = "#7c3f1d";
+  ctx.fillRect(rk - 24, -4, 18, 9);
+
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(rk - 6, -3.5, 36, 7);
+  ctx.fillStyle = "#475569";
+  ctx.fillRect(rk + 30, -2, 18, 4);
+
+  ctx.fillStyle = "#b45309";
+  ctx.fillRect(rk + 10, 3, 7, 11);
+
+  ctx.fillStyle = "#ef4444";
+  ctx.fillRect(rk + 12, -5.5, 8, 2.5);
+
+  ctx.fillStyle = "#0f172a";
+  ctx.beginPath();
+  ctx.arc(-4, 0, 14, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (state.muzzleFlash > 0) {
+    ctx.fillStyle = "#fde047";
+    ctx.beginPath();
+    ctx.moveTo(rk + 48, 0);
+    ctx.lineTo(rk + 68, -9);
+    ctx.lineTo(rk + 62, 0);
+    ctx.lineTo(rk + 68, 9);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function drawEnemies(t) {
+  for (const e of state.enemies) {
+    const legSwing = Math.sin(t * 9 + e.animOffset) * 5;
+    ctx.save();
+    ctx.translate(e.x, e.y);
+
+    ctx.fillStyle = "#311024";
+    ctx.fillRect(-10, e.radius - 4 + legSwing * 0.4, 7, 9);
+    ctx.fillRect(3, e.radius - 4 - legSwing * 0.4, 7, 9);
+
+    ctx.fillStyle = e.hitFlash > 0 ? "#ffffff" : (e.isBrute ? "#7f1d1d" : "#991b1b");
+    ctx.beginPath();
+    ctx.arc(0, 0, e.radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = e.isBrute ? "#fbbf24" : "#fca5a5";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+}
+
+function drawCrosshair() {
+  const { mouseX: x, mouseY: y } = state;
+  ctx.save();
+  ctx.strokeStyle = "#2dd4bf";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x - 12, y); ctx.lineTo(x - 4, y);
+  ctx.moveTo(x + 4, y);  ctx.lineTo(x + 12, y);
+  ctx.moveTo(x, y - 12); ctx.lineTo(x, y - 4);
+  ctx.moveTo(x, y + 4);  ctx.lineTo(x, y + 12);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawMinimap() {
+  if (!state.showMinimap) return;
+  const mw = 156, mh = 86, mx = canvas.width - mw - 14, my = 14;
+  ctx.save();
+  ctx.fillStyle = "rgba(5, 8, 17, 0.85)";
+  ctx.fillRect(mx, my, mw, mh);
+  ctx.strokeStyle = "#38bdf8";
+  ctx.strokeRect(mx, my, mw, mh);
+
+  const px = mx + (state.playerX / canvas.width) * mw;
+  const py = my + (state.playerY / canvas.height) * mh;
+  ctx.fillStyle = "#34d399";
+  ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = "#f43f5e";
+  for (const e of state.enemies) {
+    ctx.beginPath();
+    ctx.arc(mx + (e.x / canvas.width) * mw, my + (e.y / canvas.height) * mh, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+let lastTime = performance.now();
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+  const elapsed = now / 1000;
+
+  let vx = 0, vy = 0;
+  if (keys["a"] || keys["arrowleft"]) vx -= 1;
+  if (keys["d"] || keys["arrowright"]) vx += 1;
+  if (keys["w"] || keys["arrowup"]) vy -= 1;
+  if (keys["s"] || keys["arrowdown"]) vy += 1;
+
+  if (vx !== 0 || vy !== 0) {
+    const len = Math.hypot(vx, vy);
+    state.playerX = Math.max(30, Math.min(canvas.width - 30, state.playerX + (vx / len) * 245 * dt));
+    state.playerY = Math.max(30, Math.min(canvas.height - 30, state.playerY + (vy / len) * 245 * dt));
+    state.walkPhase += dt * 14;
+  }
+
+  if (state.reloading > 0) {
+    state.reloading = Math.max(0, state.reloading - dt);
+    if (state.reloading === 0) state.ammo = state.maxAmmo;
+  }
+
+  state.fireCd = Math.max(0, state.fireCd - dt);
+  state.recoil = Math.max(0, state.recoil - dt * 65);
+  state.muzzleFlash = Math.max(0, state.muzzleFlash - dt);
+  state.savedToast = Math.max(0, state.savedToast - dt);
+
+  if (state.firing || keys[" "]) fireWeapon();
+
+  state.spawnTimer -= dt;
+  if (state.spawnTimer <= 0 && state.enemies.length < 9) {
+    spawnEnemy();
+    state.spawnTimer = 1.15;
+  }
+
+  for (let i = state.bullets.length - 1; i >= 0; i--) {
+    const b = state.bullets[i];
+    b.life -= dt;
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+
+    let hit = false;
+    for (let j = state.enemies.length - 1; j >= 0; j--) {
+      const e = state.enemies[j];
+      if (Math.hypot(b.x - e.x, b.y - e.y) < e.radius + 4) {
+        e.hp -= 30;
+        e.hitFlash = 0.08;
+        state.mvp += 1;
+        spawnSparks(b.x, b.y, "#fbbf24", 6);
+        hit = true;
+        if (e.hp <= 0) {
+          spawnSparks(e.x, e.y, "#f43f5e", e.isBrute ? 18 : 12);
+          state.enemies.splice(j, 1);
+          state.kills += 1;
+          state.mvp += e.isBrute ? 15 : 5;
+          state.mountXp += e.isBrute ? 35 : 15;
+        }
+        break;
+      }
+    }
+    if (hit || b.life <= 0) state.bullets.splice(i, 1);
+  }
+
+  for (let i = state.enemies.length - 1; i >= 0; i--) {
+    const e = state.enemies[i];
+    e.hitFlash = Math.max(0, e.hitFlash - dt);
+    const ang = Math.atan2(state.playerY - e.y, state.playerX - e.x);
+    e.x += Math.cos(ang) * e.speed * dt;
+    e.y += Math.sin(ang) * e.speed * dt;
+
+    if (Math.hypot(e.x - state.playerX, e.y - state.playerY) < e.radius + 10) {
+      state.deaths += 1;
+      spawnSparks(state.playerX, state.playerY, "#ef4444", 16);
+      state.enemies.splice(i, 1);
+    }
+  }
+
+  for (let i = state.shells.length - 1; i >= 0; i--) {
+    const s = state.shells[i];
+    s.life -= dt;
+    s.x += s.vx * dt;
+    s.y += s.vy * dt;
+    s.rot += s.vRot * dt;
+    if (s.life <= 0) state.shells.splice(i, 1);
+  }
+  for (let i = state.sparks.length - 1; i >= 0; i--) {
+    const sp = state.sparks[i];
+    sp.life -= dt;
+    sp.x += sp.vx * dt;
+    sp.y += sp.vy * dt;
+    if (sp.life <= 0) state.sparks.splice(i, 1);
+  }
+
+  drawArenaBackground(elapsed);
+
+  for (const s of state.shells) {
+    ctx.save();
+    ctx.translate(s.x, s.y);
+    ctx.rotate(s.rot);
+    ctx.fillStyle = "#f59e0b";
+    ctx.fillRect(-3, -1.5, 6, 3);
+    ctx.restore();
+  }
+
+  for (const b of state.bullets) {
+    ctx.fillStyle = "#fde047";
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  drawEnemies(elapsed);
+  drawAnimatedPlayerAndAK47();
+
+  for (const sp of state.sparks) {
+    ctx.fillStyle = sp.color;
+    ctx.fillRect(sp.x - 2, sp.y - 2, 4, 4);
+  }
+
+  drawCrosshair();
+  drawMinimap();
+
+  if (state.savedToast > 0) {
+    ctx.fillStyle = "rgba(16, 185, 129, 0.92)";
+    ctx.fillRect(canvas.width / 2 - 145, 18, 290, 34);
+    ctx.fillStyle = "#050811";
+    ctx.font = "bold 13px system-ui";
+    ctx.textAlign = "center";
+    ctx.fillText("Статистиката за AETHERIA е записана!", canvas.width / 2, 40);
+  }
+
+  updateHud();
+}
+
+updateHud();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

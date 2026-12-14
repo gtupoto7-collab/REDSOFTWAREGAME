@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AETHERIA — 3D Mount Arena & Balance Workbench</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 18% 15%, rgba(56, 189, 248, 0.13), transparent 42%),
+      radial-gradient(circle at 82% 22%, rgba(250, 204, 21, 0.13), transparent 45%),
+      radial-gradient(circle at 50% 92%, rgba(168, 85, 247, 0.15), transparent 50%),
+      #060913;
+    color: #f8fafc;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+  .glass {
+    background: rgba(11, 16, 30, 0.80);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  }
+</style>
+</head>
+<body class="p-3 lg:p-5">
+<div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+  <!-- ЛЯВА КОЛОНА: МАУНТОВЕ, НИВА, BOND И БАЛАНС -->
+  <div class="lg:col-span-5 glass rounded-2xl p-4 lg:p-5 flex flex-col gap-3.5">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+      <div>
+        <h1 class="text-xl font-black tracking-wide text-amber-400">AETHERIA 3D MOUNTS</h1>
+        <p class="text-[11px] text-slate-400">Нови 5 маунта • Балансирани стойности • PvE/PvP</p>
+      </div>
+      <div class="flex rounded-xl overflow-hidden border border-slate-700 text-xs font-bold">
+        <button id="btnPvE" onclick="setMode(false)" class="px-3 py-1.5 bg-emerald-500 text-slate-950 cursor-pointer">PvE</button>
+        <button id="btnPvP" onclick="setMode(true)"  class="px-3 py-1.5 bg-slate-900 text-slate-300 cursor-pointer">PvP</button>
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Избор на маунт</label>
+      <select id="mountPicker" onchange="selectMount(this.value)"
+        class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-semibold focus:border-amber-400 focus:outline-none">
+        <option value="cosmic_whale">🌌🐋 Cosmic Whale (Divine • 25000 HP)</option>
+        <option value="void_leviathan">🌌 Void Leviathan (Mythic • 18000 HP)</option>
+        <option value="nightmare_wyvern">🦇 Nightmare Wyvern (Epic • 13500 HP)</option>
+        <option value="titan_beetle">🪲 Titan Beetle (Legendary • 17500 HP)</option>
+        <option value="flying_dutchman">👻🚢 Flying Dutchman (Mythic • 21000 HP)</option>
+        <option value="sovereign_sun_chariot">☀️👑 Sovereign Sun Chariot (Divine • 18000 HP)</option>
+        <option value="titan_siege_ram">🐏 Titan Siege Ram (Legendary • 16500 HP)</option>
+        <option value="astral_star_manta">✨ Astral Star Manta (Mythic • 15000 HP)</option>
+      </select>
+    </div>
+
+    <!-- СТАТОВЕ И СКОРОСТ -->
+    <div id="statsBox" class="rounded-xl bg-slate-900/85 border border-slate-800 p-3 text-xs space-y-1.5"></div>
+
+    <!-- НИВО (1-100) И BOND (1-100) -->
+    <div class="grid grid-cols-2 gap-3">
+      <div class="rounded-xl bg-slate-900/85 border border-slate-800 p-3">
+        <div class="flex justify-between text-xs mb-1">
+          <span class="text-slate-400">Ниво</span>
+          <span id="lvlVal" class="font-bold text-amber-300">Lv.1</span>
+        </div>
+        <input id="lvlRange" type="range" min="1" max="100" value="1" oninput="onLvlInput(this.value)" class="w-full accent-amber-400 cursor-pointer" />
+        <div id="lvlPerk" class="text-[11px] text-emerald-300 mt-1 truncate">Base Form</div>
+      </div>
+
+      <div class="rounded-xl bg-slate-900/85 border border-slate-800 p-3">
+        <div class="flex justify-between text-xs mb-1">
+          <span class="text-slate-400">Mount Bond</span>
+          <span id="bondVal" class="font-bold text-cyan-300">Bond 1</span>
+        </div>
+        <input id="bondRange" type="range" min="1" max="100" value="1" oninput="onBondInput(this.value)" class="w-full accent-cyan-400 cursor-pointer" />
+        <div id="bondPerk" class="text-[11px] text-cyan-200 mt-1 truncate">Начална връзка</div>
+      </div>
+    </div>
+
+    <!-- УМЕНИЯ -->
+    <div>
+      <div class="text-[11px] uppercase tracking-wider text-slate-400 mb-1.5">Умения (кликни за тест в 3D)</div>
+      <div id="skillsBox" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
+    </div>
+
+    <!-- COMBAT LOCK & KNOCKDOWN ТЕСТОВЕ -->
+    <div class="grid grid-cols-2 gap-2 pt-1">
+      <button onclick="triggerCombatLock()" class="py-2 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-200 text-xs font-bold cursor-pointer">
+        ⚔️ Удар (Combat Lock 10s)
+      </button>
+      <button onclick="triggerKnockdown()" class="py-2 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/50 text-rose-200 text-xs font-bold cursor-pointer">
+        💥 Dismount (20s CD)
+      </button>
+    </div>
+  </div>
+
+  <!-- ДЯСНА КОЛОНА: 3D СЦЕНА И ЛОГ -->
+  <div class="lg:col-span-7 glass rounded-2xl p-4 lg:p-5 flex flex-col justify-between gap-3.5">
+    <div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div>
+          <h2 id="sceneTitle" class="text-lg font-black text-white">🌌🐋 Cosmic Whale</h2>
+          <p id="sceneSub" class="text-xs text-slate-400">Влачи с мишката за въртене • Скрол за приближаване</p>
+        </div>
+        <span id="statusPill" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-950 text-emerald-300 border border-emerald-700/60">
+          Ready
+        </span>
+      </div>
+      <div id="viewport3d" class="w-full h-[410px] rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 relative"></div>
+    </div>
+
+    <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-3">
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="text-[11px] uppercase tracking-wider text-amber-400 font-bold">Combat & Balance Log</span>
+        <button onclick="document.getElementById('logBox').innerHTML=''" class="text-[11px] text-slate-400 hover:text-white cursor-pointer">Изчисти</button>
+      </div>
+      <div id="logBox" class="h-24 overflow-y-auto text-xs font-mono space-y-1 text-slate-300"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const RARITY_CONFIG = {
+  common:    { label: "Common",    baseSpeed: 1.00, capSpeed: 1.05, color: "#9ca3af" },
+  rare:      { label: "Rare",      baseSpeed: 1.20, capSpeed: 1.25, color: "#38bdf8" },
+  epic:      { label: "Epic",      baseSpeed: 1.40, capSpeed: 1.45, color: "#a855f7" },
+  legendary: { label: "Legendary", baseSpeed: 1.60, capSpeed: 1.65, color: "#f97316" },
+  mythic:    { label: "Mythic",    baseSpeed: 1.80, capSpeed: 1.85, color: "#f43f5e" },
+  divine:    { label: "Divine",    baseSpeed: 2.00, capSpeed: 2.00, color: "#67e8f9" }
+};
+
+const LEVEL_MILESTONES = [
+  { lvl: 1,   label: "Base Form",     bonusSpeed: 0 },
+  { lvl: 10,  label: "+5% speed",     bonusSpeed: 0.05 },
+  { lvl: 25,  label: "New Skin",      bonusSpeed: 0.05 },
+  { lvl: 50,  label: "New Effect",    bonusSpeed: 0.05 },
+  { lvl: 75,  label: "New Animation", bonusSpeed: 0.05 },
+  { lvl: 100, label: "Ascended Form", bonusSpeed: 0.05 }
+];
+
+const BOND_MILESTONES = [
+  { bond: 1,   perk: "Начална връзка" },
+  { bond: 10,  perk: "Брони за маунта" },
+  { bond: 25,  perk: "Нови цветове" },
+  { bond: 50,  perk: "Нови частици" },
+  { bond: 75,  perk: "Нови брони и детайли" },
+  { bond: 100, perk: "Титли (без бонус DPS)" }
+];
+
+const MOUNTS_3D = {
+  cosmic_whale: {
+    id: "cosmic_whale",
+    name: "Cosmic Whale",
+    icon: "🌌🐋",
+    rarity: "divine",
+    hp: 25000,
+    armor: 1900,
+    shape: "whale",
+    primary: 0x312e81,
+    secondary: 0x67e8f9,
+    aura: 0x818cf8,
+    skills: [
+      { key: "passive",  tag: "PASSIVE",  name: "Star Navigation",  pve: "Вижда тайни зони", pvp: "Вижда тайни зони", cd: 0 },
+      { key: "active",   tag: "ACTIVE",   name: "Nebula Jump",      pve: "Телепорт 50м (20s CD)", pvp: "Телепорт 25м (30s CD)", cd: 20 },
+      { key: "ultimate", tag: "ULTIMATE", name: "Astral Migration", pve: "Цялата група се телепортира (30 мин CD)", pvp: "Забранено в Arena/BG", cd: 1800 }
+    ]
+  },
+  void_leviathan: {
+    id: "void_leviathan",
+    name: "Void Leviathan",
+    icon: "🌌",
+    rarity: "mythic",
+    hp: 18000,
+    armor: 1350,
+    shape: "leviathan",
+    primary: 0x4c1d95,
+    secondary: 0xd946ef,
+    aura: 0xa855f7,
+    skills: [
+      { key: "passive",  tag: "PASSIVE",  name: "Void Drift", pve: "+25% Speed", pvp: "+15% Speed", cd: 0 },
+      { key: "active",   tag: "ACTIVE",   name: "Abyss Dive", pve: "250% damage (18s CD)", pvp: "Само мобилност / лек тласък (25s CD)", cd: 18 },
+      { key: "ultimate", tag: "ULTIMATE", name: "Black Tide", pve: "350% AoE (120s CD)", pvp: "30% забавяне за 3s (140s CD)", cd: 120 }
+    ]
+  },
+  nightmare_wyvern: {
+    id: "nightmare_wyvern",
+    name: "Nightmare Wyvern",
+    icon: "🦇",
+    rarity: "epic",
+    hp: 13500,
+    armor: 950,
+    shape: "wyvern",
+    primary: 0x1e1b4b,
+    secondary: 0xf43f5e,
+    aura: 0xe11d48,
+    skills: [
+      { key: "passive",  tag: "PASSIVE",  name: "Fear Presence",  pve: "Аура на ужас", pvp: "Ограничено до визуална аура", cd: 0 },
+      { key: "active",   tag: "ACTIVE",   name: "Shadow Scream",  pve: "Страх на чудовища 6s (40s CD)", pvp: "Забавяне 20% за 2.5s (55s CD)", cd: 40 },
+      { key: "ultimate", tag: "ULTIMATE", name: "Nightmare Storm",pve: "280% damage (90s CD)", pvp: "Само за мобилност извън бой (120s CD)", cd: 90 }
+    ]
+  },
+  titan_beetle: {
+    id: "titan_beetle",
+    name: "Titan Beetle",
+    icon: "🪲",
+    rarity: "legendary",
+    hp: 17500,
+    armor: 1650,
+    shape: "beetle",
+    primary: 0x78350f,
+    secondary: 0xfacc15,
+    aura: 0xeab308,
+    skills: [
+      { key: "passive",  tag: "PASSIVE",  name: "Living Armor", pve: "+35% Armor", pvp: "+15% Armor", cd: 0 },
+      { key: "active",   tag: "ACTIVE",   name: "Shell Charge", pve: "180% damage (15s CD)", pvp: "15м тласък без тежък damage (22s CD)", cd: 15 },
+      { key: "ultimate", tag: "ULTIMATE", name: "Titan Fortress",pve: "-30% incoming damage за 8s (100s CD)", pvp: "-12% incoming damage за 5s (130s CD)", cd: 100 }
+    ]
+  },
+  flying_dutchman: {
+    id: "flying_dutchman",
+    name: "Flying Dutchman",
+    icon: "👻🚢",
+    rarity: "mythic",
+    hp: 21000,
+    armor: 1450,
+    shape: "ship",
+    primary: 0x0f766e,
+    secondary: 0x5eead4,
+    aura: 0x2dd4bf,
+    skills: [
+      { key: "passive",  tag: "PASSIVE",  name: "Ghost Winds",   pve: "+20% Speed", pvp: "+10% Speed", cd: 0 },
+      { key: "active",   tag: "ACTIVE",   name: "Phantom Dash",  pve: "Призрачен тласък (25s CD)", pvp: "Призрачен тласък (35s CD)", cd: 25 },
+      { key: "ultimate", tag: "ULTIMATE", name: "Call of the Dead",pve: "Призовава NPC екипаж за 20s (120s CD)", pvp: "Забранено в PvP", cd: 120 }
+    ]
+  },
+  sovereign_sun_chariot: {
+    id: "sovereign_sun_chariot",
+    name: "Sovereign Sun Chariot",
+    icon: "☀️👑",
+    rarity: "divine",
+    hp: 18000,
+    armor: 1600,
+    shape: "chariot",
+    primary: 0xb45309,
+    secondary: 0xfef08a,
+    aura: 0xfacc15,
+    skills: [
+      { key: "rally", tag: "ACTIVE",   name: "Sunburst Rally", pve: "+10% Move & +5% AtkSpd за 10s (120s CD)", pvp: "+8% Move за 6s (140s CD)", cd: 120 },
+      { key: "aoe",   tag: "ULTIMATE", name: "Solar Wave",     pve: "180% AoE Damage (25s CD)", pvp: "Само осветление и 15% slow (45s CD)", cd: 25 }
+    ]
+  },
+  titan_siege_ram: {
+    id: "titan_siege_ram",
+    name: "Titan Siege Ram",
+    icon: "🐏",
+    rarity: "legendary",
+    hp: 16500,
+    armor: 1500,
+    shape: "beetle",
+    primary: 0x475569,
+    secondary: 0xf59e0b,
+    aura: 0xfbbf24,
+    skills: [
+      { key: "horn",  tag: "ACTIVE",   name: "Horn Breaker",  pve: "220% damage (22s CD)", pvp: "Мобилност и малък knockback (30s CD)", cd: 22 },
+      { key: "quake", tag: "ULTIMATE", name: "Seismic Quake", pve: "200% AoE + 1.5s stun (90s CD)", pvp: "20% slow за 2.5s (110s CD)", cd: 90 }
+    ]
+  },
+  astral_star_manta: {
+    id: "astral_star_manta",
+    name: "Astral Star Manta",
+    icon: "✨",
+    rarity: "mythic",
+    hp: 15000,
+    armor: 1100,
+    shape: "leviathan",
+    primary: 0x1d4ed8,
+    secondary: 0x38bdf8,
+    aura: 0x60a5fa,
+    skills: [
+      { key: "pulse", tag: "ULTIMATE", name: "Astral Tide", pve: "240% AoE + 6% Max HP Heal (120s CD)", pvp: "3% Max HP Heal само извън арена (150s CD)", cd: 120 }
+    ]
+  }
+};
+
+const appState = {
+  mountId: "cosmic_whale",
+  level: 1,
+  bond: 1,
+  isPvp: false,
+  combatLockUntil: 0,
+  dismountUntil: 0,
+  impulse: 0
+};
+
+function pushLog(text, cls = "text-slate-300") {
+  const box = document.getElementById("logBox");
+  const el = document.createElement("div");
+  el.className = cls;
+  el.textContent = `[${new Date().toLocaleTimeString("bg-BG", { hour12: false })}] ${text}`;
+  box.prepend(el);
+}
+
+// 3D Сцена
+const vp = document.getElementById("viewport3d");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, vp.clientWidth / Math.max(vp.clientHeight, 1), 0.1, 100);
+camera.position.set(0, 2.5, 6.2);
+camera.lookAt(0, 1.1, 0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setSize(vp.clientWidth, vp.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+vp.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xf8fafc, 0x0f172a, 1.35));
+const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.8);
+dirLight.position.set(4, 8, 5);
+scene.add(dirLight);
+
+const mountRig = new THREE.Group();
+scene.add(mountRig);
+
+const matPrimary = new THREE.MeshStandardMaterial({ color: 0x312e81, metalness: 0.45, roughness: 0.3 });
+const matSecondary = new THREE.MeshStandardMaterial({ color: 0x67e8f9, metalness: 0.6, roughness: 0.25, emissive: 0x164e63, emissiveIntensity: 0.35 });
+const matAura = new THREE.MeshBasicMaterial({ color: 0x818cf8, transparent: true, opacity: 0.45, side: THREE.DoubleSide });
+
+const auraDisc = new THREE.Mesh(new THREE.RingGeometry(1.5, 1.85, 40), matAura);
+auraDisc.rotation.x = -Math.PI / 2;
+auraDisc.position.y = 0.05;
+scene.add(auraDisc);
+
+function rebuildMountMesh(shape) {
+  while (mountRig.children.length > 0) mountRig.remove(mountRig.children[0]);
+
+  if (shape === "whale") {
+    const hull = new THREE.Mesh(new THREE.SphereGeometry(1.05, 24, 20), matPrimary);
+    hull.scale.set(0.95, 0.85, 1.65);
+    hull.position.y = 1.25;
+    mountRig.add(hull);
+    const finL = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.12, 0.55), matSecondary);
+    finL.position.set(-1.1, 1.05, 0.1);
+    mountRig.add(finL);
+    const finR = finL.clone();
+    finR.position.x = 1.1;
+    mountRig.add(finR);
+  } else if (shape === "ship") {
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.65, 2.3), matPrimary);
+    hull.position.y = 1.1;
+    mountRig.add(hull);
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.9, 10), matSecondary);
+    mast.position.set(0, 2.2, 0);
+    mountRig.add(mast);
+  } else if (shape === "beetle") {
+    const shell = new THREE.Mesh(new THREE.SphereGeometry(0.95, 20, 16), matPrimary);
+    shell.scale.set(1.05, 0.72, 1.35);
+    shell.position.y = 1.0;
+    mountRig.add(shell);
+    const horn = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.9, 8), matSecondary);
+    horn.position.set(0, 1.3, 1.35);
+    horn.rotation.x = Math.PI / 2.6;
+    mountRig.add(horn);
+  } else if (shape === "chariot") {
+    const cart = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.7, 1.4), matPrimary);
+    cart.position.y = 1.0;
+    mountRig.add(cart);
+    const sunDisc = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.1, 12, 28), matSecondary);
+    sunDisc.position.set(0, 1.85, -0.5);
+    mountRig.add(sunDisc);
+  } else {
+    const body = new THREE.Mesh(new THREE.ConeGeometry(0.85, 2.4, 14), matPrimary);
+    body.rotation.x = Math.PI / 2;
+    body.position.y = 1.25;
+    mountRig.add(body);
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.08, 0.7), matSecondary);
+    wing.position.set(0, 1.4, 0.1);
+    mountRig.add(wing);
+  }
+}
+
+let isDrag = false;
+let prevX = 0;
+let yaw = 0.4;
+vp.addEventListener("pointerdown", (e) => { isDrag = true; prevX = e.clientX; });
+window.addEventListener("pointerup", () => { isDrag = false; });
+window.addEventListener("pointermove", (e) => {
+  if (!isDrag) return;
+  yaw += (e.clientX - prevX) * 0.012;
+  prevX = e.clientX;
+});
+vp.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  camera.position.z = Math.max(3.5, Math.min(11, camera.position.z + e.deltaY * 0.004));
+}, { passive: false });
+
+function getCurrentSpeed() {
+  const m = MOUNTS_3D[appState.mountId];
+  const rc = RARITY_CONFIG[m.rarity] || RARITY_CONFIG.common;
+  const lvlBonus = appState.level >= 10 ? 0.05 : 0;
+  return Math.min(rc.capSpeed, Number((rc.baseSpeed + lvlBonus).toFixed(2)));
+}
+
+function renderUI() {
+  const m = MOUNTS_3D[appState.mountId];
+  const rc = RARITY_CONFIG[m.rarity];
+  const spd = getCurrentSpeed();
+  const lvlMilestone = [...LEVEL_MILESTONES].reverse().find((x) => appState.level >= x.lvl) || LEVEL_MILESTONES[0];
+  const bondMilestone = [...BOND_MILESTONES].reverse().find((x) => appState.bond >= x.bond) || BOND_MILESTONES[0];
+
+  matPrimary.color.setHex(m.primary);
+  matSecondary.color.setHex(m.secondary);
+  matAura.color.setHex(m.aura);
+  rebuildMountMesh(m.shape);
+
+  const s = 0.92 + (appState.level / 100) * 0.35;
+  mountRig.scale.set(s, s, s);
+
+  document.getElementById("btnPvE").className = `px-3 py-1.5 cursor-pointer ${!appState.isPvp ? "bg-emerald-500 text-slate-950" : "bg-slate-900 text-slate-300"}`;
+  document.getElementById("btnPvP").className = `px-3 py-1.5 cursor-pointer ${appState.isPvp ? "bg-rose-500 text-slate-950" : "bg-slate-900 text-slate-300"}`;
+
+  document.getElementById("sceneTitle").textContent = `${m.icon} ${m.name} (${rc.label})`;
+  document.getElementById("lvlVal").textContent = `Lv.${appState.level}`;
+  document.getElementById("lvlPerk").textContent = `${lvlMilestone.label} (Lv.${lvlMilestone.lvl})`;
+  document.getElementById("bondVal").textContent = `Bond ${appState.bond}`;
+  document.getElementById("bondPerk").textContent = bondMilestone.perk;
+
+  document.getElementById("statsBox").innerHTML = `
+    <div class="flex justify-between">
+      <span class="text-slate-400">HP / Armor:</span>
+      <span class="font-bold text-white">${m.hp} HP • ${m.armor} Armor</span>
+    </div>
+    <div class="flex justify-between">
+      <span class="text-slate-400">Скорост (таван ${Math.round(rc.capSpeed * 100)}%):</span>
+      <span class="font-bold text-amber-300">${Math.round(spd * 100)}%</span>
+    </div>
+    <div class="flex justify-between">
+      <span class="text-slate-400">Режим на баланс:</span>
+      <span class="font-bold ${appState.isPvp ? "text-rose-400" : "text-emerald-400"}">${appState.isPvp ? "PvP (ограничени бойни умения)" : "PvE (пълни ефекти)"}</span>
+    </div>
+  `;
+
+  const skillsBox = document.getElementById("skillsBox");
+  skillsBox.innerHTML = "";
+  m.skills.forEach((sk) => {
+    const desc = appState.isPvp ? sk.pvp : sk.pve;
+    const row = document.createElement("button");
+    row.className = "w-full text-left p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 hover:border-amber-400 transition cursor-pointer";
+    row.onclick = () => useSkill(sk, desc);
+    row.innerHTML = `
+      <div class="flex items-center justify-between text-xs">
+        <span class="font-bold text-amber-300">[${sk.tag}] ${sk.name}</span>
+        <span class="text-[11px] text-slate-400">${sk.cd > 0 ? `${sk.cd}s CD` : "Passive"}</span>
+      </div>
+      <div class="text-xs text-slate-200 mt-0.5">${desc}</div>
+    `;
+    skillsBox.appendChild(row);
+  });
+
+  refreshStatusPill();
+}
+
+function refreshStatusPill() {
+  const now = Math.floor(Date.now() / 1000);
+  const pill = document.getElementById("statusPill");
+  if (now < appState.dismountUntil) {
+    pill.textContent = `Dismounted (${appState.dismountUntil - now}s)`;
+    pill.className = "px-3 py-1 rounded-full text-xs font-bold bg-rose-950 text-rose-300 border border-rose-600/60";
+  } else if (now < appState.combatLockUntil) {
+    pill.textContent = `Combat Lock (${appState.combatLockUntil - now}s)`;
+    pill.className = "px-3 py-1 rounded-full text-xs font-bold bg-amber-950 text-amber-300 border border-amber-500/60";
+  } else {
+    pill.textContent = appState.isPvp ? "PvP Ready" : "PvE Ready";
+    pill.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-950 text-emerald-300 border border-emerald-700/60";
+  }
+}
+
+function useSkill(sk, desc) {
+  const now = Math.floor(Date.now() / 1000);
+  const m = MOUNTS_3D[appState.mountId];
+  if (now < appState.dismountUntil) {
+    pushLog(`Не може да използваш умения докато си Dismounted (${appState.dismountUntil - now}s).`, "text-rose-400");
+    return;
+  }
+  appState.impulse = 1.0;
+  pushLog(`${m.name} (${appState.isPvp ? "PvP" : "PvE"}) -> ${sk.name}: ${desc}`, "text-amber-300");
+}
+
+function triggerCombatLock() {
+  const now = Math.floor(Date.now() / 1000);
+  appState.combatLockUntil = now + 10;
+  pushLog("Получен удар! Активиран е Combat Lock за 10 секунди.", "text-amber-300");
+  refreshStatusPill();
+}
+
+function triggerKnockdown() {
+  const now = Math.floor(Date.now() / 1000);
+  const m = MOUNTS_3D[appState.mountId];
+  appState.dismountUntil = now + 20;
+  pushLog(`${m.name} падна (Dismounted)! Не може да бъде призован 20 секунди.`, "text-rose-400");
+  refreshStatusPill();
+}
+
+function selectMount(id) { appState.mountId = id; renderUI(); }
+function onLvlInput(v) { appState.level = Math.max(1, Math.min(100, Number(v) || 1)); renderUI(); }
+function onBondInput(v) { appState.bond = Math.max(1, Math.min(100, Number(v) || 1)); renderUI(); }
+function setMode(pvp) { appState.isPvp = Boolean(pvp); renderUI(); }
+
+setInterval(refreshStatusPill, 500);
+
+window.addEventListener("resize", () => {
+  if (!vp.clientWidth || !vp.clientHeight) return;
+  camera.aspect = vp.clientWidth / vp.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(vp.clientWidth, vp.clientHeight);
+});
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+  if (!isDrag) yaw += 0.005 * (1 + appState.impulse * 2);
+  appState.impulse = Math.max(0, appState.impulse - 0.03);
+  mountRig.rotation.y += (yaw - mountRig.rotation.y) * 0.14;
+  mountRig.position.y = Math.sin(t * 2.2) * 0.07 + appState.impulse * 0.55;
+  auraDisc.rotation.z = t * 0.7;
+  renderer.render(scene, camera);
+}
+
+pushLog("3D Mount Arena & Balance Workbench е готов.");
+renderUI();
+animate();
+</script>
+</body>
+</html>

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AETHERIA — 3D War Chronicle & Forge Control</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.14), transparent 42%),
+      radial-gradient(circle at 85% 20%, rgba(239, 68, 68, 0.14), transparent 45%),
+      radial-gradient(circle at 50% 92%, rgba(245, 158, 11, 0.14), transparent 50%),
+      #050811;
+    color: #f8fafc;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+  .glass {
+    background: rgba(10, 15, 28, 0.82);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  }
+</style>
+</head>
+<body class="p-3 lg:p-5">
+<div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+  <!-- ЛЯВА КОЛОНА: СЕЗОН (90 ДНИ), ФАЗИ И КОНТРОЛ НА FORGE ЗАВОДИТЕ -->
+  <div class="lg:col-span-5 glass rounded-2xl p-4 lg:p-5 flex flex-col gap-3.5">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+      <div>
+        <h1 class="text-xl font-black tracking-wide text-amber-400">AETHERIA WAR CHRONICLE</h1>
+        <p class="text-[11px] text-slate-400">Сезон 1: Войната за Titan Dominion • EDSOFTWAREGAME</p>
+      </div>
+      <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-950 text-amber-300 border border-amber-500/40">
+        90-ДНЕВЕН СЕЗОН
+      </span>
+    </div>
+
+    <!-- ДЕН ОТ СЕЗОНА (1-90) И ФАЗА НА ГРАНД КАМПАНИЯТА -->
+    <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 space-y-2">
+      <div class="flex items-center justify-between text-xs">
+        <span class="text-slate-400">Ден от сезона:</span>
+        <span id="dayLabel" class="font-bold text-amber-300">Ден 1 / 90 (Седмица 1)</span>
+      </div>
+      <input id="daySlider" type="range" min="1" max="90" value="1" oninput="onDayChange(this.value)"
+        class="w-full accent-amber-400 cursor-pointer" />
+      <div id="phaseBanner" class="rounded-lg bg-slate-950/90 border border-slate-800 p-2.5 text-xs">
+        <div id="phaseTitle" class="font-bold text-emerald-300">Фаза 1 (PvE): Titan Gate</div>
+        <div id="phaseDesc" class="text-slate-300 mt-0.5">Всички играчи строят Titan Gate.</div>
+      </div>
+      <div id="antiSnowballBox" class="text-[11px] text-cyan-300 font-medium"></div>
+    </div>
+
+    <!-- КОНТРОЛ НА FORGE ALPHA, FORGE BETA И FORGE GAMMA -->
+    <div class="space-y-2.5">
+      <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">
+        Жива карта — Контрол на заводите (+20% производство)
+      </div>
+
+      <!-- FORGE ALPHA -->
+      <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-bold text-white">🏭 Forge Alpha</span>
+          <span id="owner_alpha" class="font-bold text-emerald-400">Emerald Alliance</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+          <button onclick="setForgeOwner('forge_alpha', 'emerald_alliance')" class="py-1.5 px-2 rounded-lg bg-emerald-950/70 hover:bg-emerald-900 border border-emerald-600/50 text-emerald-200 cursor-pointer">Emerald</button>
+          <button onclick="setForgeOwner('forge_alpha', 'blood_empire')" class="py-1.5 px-2 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-600/50 text-rose-200 cursor-pointer">Blood</button>
+          <button onclick="setForgeOwner('forge_alpha', 'titan_dominion')" class="py-1.5 px-2 rounded-lg bg-amber-950/70 hover:bg-amber-900 border border-amber-500/50 text-amber-200 cursor-pointer">Titan</button>
+        </div>
+      </div>
+
+      <!-- FORGE BETA -->
+      <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-bold text-white">🏭 Forge Beta (Център)</span>
+          <span id="owner_beta" class="font-bold text-amber-300">Titan Dominion</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+          <button onclick="setForgeOwner('forge_beta', 'emerald_alliance')" class="py-1.5 px-2 rounded-lg bg-emerald-950/70 hover:bg-emerald-900 border border-emerald-600/50 text-emerald-200 cursor-pointer">Emerald</button>
+          <button onclick="setForgeOwner('forge_beta', 'blood_empire')" class="py-1.5 px-2 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-600/50 text-rose-200 cursor-pointer">Blood</button>
+          <button onclick="setForgeOwner('forge_beta', 'titan_dominion')" class="py-1.5 px-2 rounded-lg bg-amber-950/70 hover:bg-amber-900 border border-amber-500/50 text-amber-200 cursor-pointer">Titan</button>
+        </div>
+      </div>
+
+      <!-- FORGE GAMMA -->
+      <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-bold text-white">🏭 Forge Gamma</span>
+          <span id="owner_gamma" class="font-bold text-rose-400">Blood Empire</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+          <button onclick="setForgeOwner('forge_gamma', 'emerald_alliance')" class="py-1.5 px-2 rounded-lg bg-emerald-950/70 hover:bg-emerald-900 border border-emerald-600/50 text-emerald-200 cursor-pointer">Emerald</button>
+          <button onclick="setForgeOwner('forge_gamma', 'blood_empire')" class="py-1.5 px-2 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-600/50 text-rose-200 cursor-pointer">Blood</button>
+          <button onclick="setForgeOwner('forge_gamma', 'titan_dominion')" class="py-1.5 px-2 rounded-lg bg-amber-950/70 hover:bg-amber-900 border border-amber-500/50 text-amber-200 cursor-pointer">Titan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- СТАТУС НА ЗНАМЕНА, NPC И КУЕСТОВЕ -->
+    <div id="livingStateBox" class="rounded-xl bg-slate-950/85 border border-slate-800 p-3 text-xs space-y-1"></div>
+  </div>
+
+  <!-- ДЯСНА КОЛОНА: 3D СЦЕНА НА ЗАВОДИТЕ, РЕАКТОРА И ХРОНИКА -->
+  <div class="lg:col-span-7 glass rounded-2xl p-4 lg:p-5 flex flex-col justify-between gap-3.5">
+    <div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div>
+          <h2 class="text-lg font-black text-white">3D Фронт: Forge Alpha, Beta & Gamma</h2>
+          <p class="text-xs text-slate-400">Влачи с мишката за въртене • Скрол за приближаване • Цветовете показват владетеля на завода</p>
+        </div>
+        <div class="flex items-center gap-2 text-[11px]">
+          <span class="px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700/60">Emerald</span>
+          <span class="px-2.5 py-1 rounded-full bg-rose-950 text-rose-300 border border-rose-700/60">Blood</span>
+          <span class="px-2.5 py-1 rounded-full bg-amber-950 text-amber-300 border border-amber-600/60">Titan</span>
+        </div>
+      </div>
+      <div id="scene3d" class="w-full h-[420px] rounded-2xl overflow-hidden border border-slate-800 bg-slate-950"></div>
+    </div>
+
+    <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-3">
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="text-[11px] uppercase tracking-wider text-amber-400 font-bold">Chronicle & Territory Log</span>
+        <button onclick="document.getElementById('chronicleLog').innerHTML=''" class="text-[11px] text-slate-400 hover:text-white cursor-pointer">Изчисти</button>
+      </div>
+      <div id="chronicleLog" class="h-24 overflow-y-auto text-xs font-mono space-y-1 text-slate-300"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const FACTIONS = {
+  emerald_alliance: {
+    name: "Emerald Alliance",
+    hex: 0x10b981,
+    emissive: 0x064e3b,
+    textClass: "text-emerald-400",
+    npc: "Горски ковачи и разузнавачи на Emerald Alliance",
+    quest: "Защита на зелените коридори и снабдяване на завода"
+  },
+  blood_empire: {
+    name: "Blood Empire",
+    hex: 0xef4444,
+    emissive: 0x7f1d1d,
+    textClass: "text-rose-400",
+    npc: "Кървави надзиратели и ударни инженери",
+    quest: "Саботаж на вражески линии и събиране на Blood Fuel"
+  },
+  titan_dominion: {
+    name: "Titan Dominion",
+    hex: 0xf59e0b,
+    emissive: 0x78350f,
+    textClass: "text-amber-300",
+    npc: "Титански архи-инженери и стражи на ядрото",
+    quest: "Изграждане на тежки големи и стабилизиране на Titan Core"
+  }
+};
+
+const CAMPAIGN_PHASES = [
+  { maxDay: 18, phase: "Фаза 1 (PvE)", title: "Titan Gate", desc: "Всички играчи строят Titan Gate и подготвят тиловите линии." },
+  { maxDay: 45, phase: "Фаза 2 (PvP)", title: "Titan War (40v40)", desc: "Активна война за Forge Alpha, Forge Beta, Forge Gamma и Titan Core." },
+  { maxDay: 65, phase: "Фаза 3 (World Event)", title: "World Breaker", desc: "Появява се World Breaker — масови сблъсъци и обсадни операции." },
+  { maxDay: 82, phase: "Фаза 4 (PvE Raid)", title: "200-Player Raid", desc: "200 играчи се изправят срещу титана в решаващия рейд." },
+  { maxDay: 90, phase: "Фаза 5 (World Result)", title: "Съдбата на Titan Dominion", desc: "Победа освобождава нови градове; загуба превръща половината континент в опасна зона." }
+];
+
+const state = {
+  day: 1,
+  forges: {
+    forge_alpha: "emerald_alliance",
+    forge_beta: "titan_dominion",
+    forge_gamma: "blood_empire"
+  }
+};
+
+function logEvent(msg, cls = "text-slate-300") {
+  const box = document.getElementById("chronicleLog");
+  const item = document.createElement("div");
+  item.className = cls;
+  item.textContent = `[Ден ${state.day}] ${msg}`;
+  box.prepend(item);
+}
+
+// 3D Сцена
+const container = document.getElementById("scene3d");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, container.clientWidth / Math.max(container.clientHeight, 1), 0.1, 100);
+camera.position.set(0, 5.2, 10.5);
+camera.lookAt(0, 0.8, 0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setSize(container.clientWidth, container.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+container.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xf8fafc, 0x0f172a, 1.35));
+const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.8);
+keyLight.position.set(6, 10, 6);
+scene.add(keyLight);
+
+// Бойна платформа и централен Titan Reactor маяк
+const ground = new THREE.Mesh(
+  new THREE.CylinderGeometry(6.2, 6.6, 0.35, 36),
+  new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.4, roughness: 0.7 })
+);
+ground.position.y = -0.2;
+scene.add(ground);
+
+const reactorCore = new THREE.Mesh(
+  new THREE.OctahedronGeometry(0.65, 1),
+  new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.6, wireframe: false })
+);
+reactorCore.position.set(0, 1.6, -0.4);
+scene.add(reactorCore);
+
+const forgeNodes = {};
+const forgePositions = {
+  forge_alpha: { x: -3.4, z: 1.2 },
+  forge_beta:  { x: 0.0,  z: -2.2 },
+  forge_gamma: { x: 3.4,  z: 1.2 }
+};
+
+Object.entries(forgePositions).forEach(([id, pos]) => {
+  const grp = new THREE.Group();
+  grp.position.set(pos.x, 0, pos.z);
+
+  const base = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.05, 1.25, 0.45, 16),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.35 })
+  );
+  base.position.y = 0.22;
+  grp.add(base);
+
+  const towerMat = new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.5, roughness: 0.3 });
+  const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.62, 1.8, 12), towerMat);
+  tower.position.y = 1.3;
+  grp.add(tower);
+
+  const beaconMat = new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.32, side: THREE.DoubleSide });
+  const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 3.6, 20, 1, true), beaconMat);
+  beacon.position.y = 2.1;
+  grp.add(beacon);
+
+  const bannerMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x064e3b, emissiveIntensity: 0.4 });
+  const banner = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.42, 0.08), bannerMat);
+  banner.position.set(0.52, 2.05, 0);
+  grp.add(banner);
+
+  scene.add(grp);
+  forgeNodes[id] = { grp, towerMat, beaconMat, bannerMat, banner };
+});
+
+let dragging = false;
+let lastX = 0;
+let sceneYaw = 0;
+container.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; });
+window.addEventListener("pointerup", () => { dragging = false; });
+window.addEventListener("pointermove", (e) => {
+  if (!dragging) return;
+  sceneYaw += (e.clientX - lastX) * 0.01;
+  lastX = e.clientX;
+});
+container.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  camera.position.z = Math.max(6, Math.min(18, camera.position.z + e.deltaY * 0.005));
+}, { passive: false });
+
+function syncVisuals() {
+  const week = Math.ceil(state.day / 7);
+  document.getElementById("dayLabel").textContent = `Ден ${state.day} / 90 (Седмица ${week})`;
+
+  const phaseObj = CAMPAIGN_PHASES.find((p) => state.day <= p.maxDay) || CAMPAIGN_PHASES[CAMPAIGN_PHASES.length - 1];
+  document.getElementById("phaseTitle").textContent = `${phaseObj.phase}: ${phaseObj.title}`;
+  document.getElementById("phaseDesc").textContent = phaseObj.desc;
+
+  const counts = { emerald_alliance: 0, blood_empire: 0, titan_dominion: 0 };
+  for (const [id, factionKey] of Object.entries(state.forges)) {
+    counts[factionKey] += 1;
+    const f = FACTIONS[factionKey];
+    const node = forgeNodes[id];
+    if (node) {
+      node.towerMat.color.setHex(f.hex);
+      node.beaconMat.color.setHex(f.hex);
+      node.bannerMat.color.setHex(f.hex);
+      node.bannerMat.emissive.setHex(f.emissive);
+    }
+  }
+
+  const setLabel = (elId, factionKey) => {
+    const el = document.getElementById(elId);
+    const f = FACTIONS[factionKey];
+    el.textContent = f.name;
+    el.className = `font-bold ${f.textClass}`;
+  };
+  setLabel("owner_alpha", state.forges.forge_alpha);
+  setLabel("owner_beta", state.forges.forge_beta);
+  setLabel("owner_gamma", state.forges.forge_gamma);
+
+  // Анти-снежна топка статус
+  const maxOwned = Math.max(counts.emerald_alliance, counts.blood_empire, counts.titan_dominion);
+  const minOwned = Math.min(counts.emerald_alliance, counts.blood_empire, counts.titan_dominion);
+  const underdogActive = maxOwned - minOwned >= 2;
+  document.getElementById("antiSnowballBox").textContent = underdogActive
+    ? "Anti-Snowball активен: изоставащите фракции получават ускорени резерви и по-евтин ремонт."
+    : "Anti-Snowball в готовност: контролът между фракциите е балансиран.";
+
+  // Актуализация на знамена, NPC и куестове за активните фракции
+  const activeLines = Object.entries(counts)
+    .filter(([, c]) => c > 0)
+    .map(([key, c]) => {
+      const f = FACTIONS[key];
+      return `<div><span class="font-bold ${f.textClass}">${f.name} (${c} завод/а):</span> знамена сменени • NPC: <em>${f.npc}</em> • Куест: <em>${f.quest}</em></div>`;
+    });
+  document.getElementById("livingStateBox").innerHTML = activeLines.join("");
+}
+
+function setForgeOwner(forgeId, factionKey) {
+  state.forges[forgeId] = factionKey;
+  const f = FACTIONS[factionKey];
+  const labelMap = { forge_alpha: "Forge Alpha", forge_beta: "Forge Beta", forge_gamma: "Forge Gamma" };
+  logEvent(`${labelMap[forgeId]} премина към ${f.name} (+20% производство, нови знамена, NPC и куестове).`, f.textClass);
+  syncVisuals();
+}
+
+function onDayChange(val) {
+  state.day = Math.max(1, Math.min(90, Number(val) || 1));
+  syncVisuals();
+}
+
+window.addEventListener("resize", () => {
+  if (!container.clientWidth || !container.clientHeight) return;
+  camera.aspect = container.clientWidth / container.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(container.clientWidth, container.clientHeight);
+});
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+  if (!dragging) sceneYaw += 0.0025;
+  ground.rotation.y = sceneYaw;
+  Object.values(forgeNodes).forEach((n, idx) => {
+    n.grp.rotation.y = sceneYaw;
+    n.banner.position.y = 2.05 + Math.sin(t * 2.5 + idx) * 0.06;
+  });
+  reactorCore.rotation.y = t * 1.4;
+  reactorCore.position.y = 1.6 + Math.sin(t * 2.0) * 0.15;
+  renderer.render(scene, camera);
+}
+
+logEvent("Инициализиран е 3D фронтът за Forge Alpha, Forge Beta и Forge Gamma (Сезон 1 — 90 дни).");
+syncVisuals();
+animate();
+</script>
+</body>
+</html>
